@@ -128,7 +128,6 @@ details.full[open] summary::after{content:"▴"}
     <div class="row sb"><h2>Pontos de vida</h2><span class="chev">›</span></div>
     <div class="row" style="align-items:baseline;gap:6px"><span style="font-family:Spectral,serif;font-size:44px;font-weight:700;line-height:1" id="mHp">22</span><span class="mut" id="mHpMax">/ 22</span><span class="pill" id="mTmp" hidden></span></div>
     <div class="hpbar"><i id="mHpBar"></i></div>
-    <p class="hint">Toque para dano, cura ou PV temporário.</p>
   </div>
   <div class="card tap" role="button" tabindex="0" data-o="conds">
     <div class="row sb"><h2>Condições e efeitos</h2><span class="chev">›</span></div>
@@ -137,7 +136,6 @@ details.full[open] summary::after{content:"▴"}
   <div class="card">
     <h2>Defesas e bônus</h2>
     <div class="grid" id="mDefs"></div>
-    <p class="hint">Já contam nível, condições e efeitos ativos.</p>
   </div>
   <div class="card">
     <div class="row sb"><h2>Recursos do dia</h2></div>
@@ -170,7 +168,7 @@ details.full[open] summary::after{content:"▴"}
   </div>
   <div class="card" data-sub="aprender">
     <h2>Aprender magia</h2>
-    <p class="mut" style="margin:0 0 8px">Todas as magias arcanas do Player Core, mais as do plano. Toque numa para ler e pôr no grimório.</p>
+    <p class="mut" style="margin:0 0 8px">Magias arcanas do Player Core e do plano.</p>
     <input id="lSearch" class="w" placeholder="Buscar magia (nome ou efeito)">
     <div class="row" id="lFilter" style="margin:8px 0"></div>
     <div id="learn"></div>
@@ -198,7 +196,6 @@ details.full[open] summary::after{content:"▴"}
   </div>
   <div class="card" data-sub="pericias">
     <h2>Perícias</h2>
-    <p class="mut" style="margin:0 0 8px">Toque numa perícia para mudar o grau.</p>
     <div id="skills"></div>
   </div>
   <div class="card" data-sub="talentos" id="pendCard">
@@ -241,7 +238,6 @@ details.full[open] summary::after{content:"▴"}
     <div class="row sb"><h2>Dinheiro</h2><span class="chev">›</span></div>
     <div style="font-family:Spectral,serif;font-size:40px;font-weight:700;line-height:1.1" id="mTot"></div>
     <div class="grid g4" id="coins" style="margin-top:8px"></div>
-    <p class="hint">Toque para ganhar, gastar ou corrigir.</p>
   </div>
   <div class="card" data-sub="najini">
     <h2>Najini</h2>
@@ -1045,7 +1041,7 @@ function spellBody(n,rank){const sp=spell(n);if(!sp)return"";const rk=rank??(sp.
   if(sp.atk)info.push(`ataque ${sign(spAtk())}`);dmgList(n,sp,rk).forEach(([l,e])=>info.push(`${l}: ${e}`));
   if(!sp.all&&n!=="Elemental Counter")info.unshift(`CD ${DCv()}`);
   const lab=sp.r===0?"truque":`${sp.r}º círculo${rank&&rank>sp.r?" (elevada para "+rank+"º)":""}`;
-  return`<p class="mut" style="margin:0">${esc(sp.a)} · ${lab}</p>${sp.m?`<p class="mut" style="margin:4px 0 0">${gl(sp.m)}</p>`:""}<p style="font-size:16px">${gl(sp.d)}</p>${info.length?`<p style="font-weight:700">${info.join(" · ")}</p>`:""}${spTx(n,true)}`}
+  return`<p class="mut" style="margin:0">${esc(sp.a)} · ${lab}</p>${PT("sp",n)?"":sp.m?`<p class="mut" style="margin:4px 0 0">${gl(sp.m)}</p>`:""}${PT("sp",n)?"":`<p style="font-size:16px">${gl(sp.d)}</p>`}${info.length?`<p style="font-weight:700">${info.join(" · ")}</p>`:""}${spTx(n,true)}`}
 
 /* ====== textos oficiais (texts.json) ====== */
 let TX=null;
@@ -1095,7 +1091,7 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     save(){Object.assign(S,{hp:hpMax(),tmp:0,focus:1,drain:{},naj:false,sn:14,mystic:false,shield:false,cond:{},used:{}})}};
   case"slot":{const[r,i]=arg.split("-");const n=(S.prep[r]||[])[+i],u=S.used[arg];return{t:esc(n),info:1,label:u?"Recuperar espaço":"Gastar espaço",done:u?"Espaço recuperado.":"Espaço gasto.",b:spellBody(n,+r)+`<p class="mut">${u?"Este espaço já foi gasto hoje.":"Espaço disponível."}</p>`,save(){S.used[arg]=!u;if(!u&&spell(n)?.mystic)S.mystic=true}}}
   case"sp":return{t:esc(arg),info:1,b:spellBody(arg)};
-  case"react":{const[n,t]=REACT[+arg];const tx=n==="Shield"?spTx("Shield",true):n==="Elemental Counter"?spTx("Elemental Counter",true):ftTx(n,true);return{t:n,info:1,b:`<p style="font-size:16px">${gl(t==="SHIELDTXT"?shieldTxt():t)}</p>${tx}`}}
+  case"react":{const[n,t]=REACT[+arg];const tx=n==="Shield"?spTx("Shield",true):n==="Elemental Counter"?spTx("Elemental Counter",true):ftTx(n,true);return{t:n,info:1,b:`${t==="SHIELDTXT"?`<p style="font-weight:700">Dureza atual: ${shHard()}</p>`:(PT("ft",n)||PT("sp",n))?"":`<p style="font-size:16px">${gl(t)}</p>`}${tx}`}}
   case"prep":{let h="";for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;const opts=S.book.filter(x=>spell(x)&&spell(x).r>0&&spell(x).r<=r).sort((a,b)=>spell(b).r-spell(a).r||a.localeCompare(b));
       h+=`<div class="rk">${r}º círculo · ${n} espaços</div>`;for(let i=0;i<n;i++){const cur=(S.prep[r]||[])[i]||"";h+=`<select class="w" data-ps="${r}-${i}" style="margin-bottom:6px"><option value="">— vazio —</option>${opts.map(o=>`<option ${o===cur?"selected":""} value="${esc(o)}">${esc(o)}${spell(o).r<r?" (elevada de "+spell(o).r+"º)":""}</option>`).join("")}</select>`}}
     const cm=5+(+S.extraC||0);
@@ -1105,11 +1101,11 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
         const p={};document.querySelectorAll("[data-ps]").forEach(s=>{const[r,i]=s.dataset.ps.split("-");(p[r]=p[r]||[])[+i]=s.value||null});S.prep=p;S.cants=cc;S.used={}}}}
   case"attrs":return{t:"Atributos",b:`<p class="mut">Use nos aumentos dos níveis 5, 10, 15 e 20 (4 atributos diferentes; acima de +4 cada aumento vale meio ponto).</p>`+Object.entries(S.attr).map(([k,v])=>`<div class="erow"><b>${k}</b>${stp("at:"+k,sign(v))}</div>`).join("")};
   case"skill":{const s=SKL.find(x=>x[0]===arg),r=S.sk[arg]||0,cap=L()>=15?4:L()>=7?3:2;return{t:esc(arg),b:`<p class="mut">Atributo: ${s[1]}. Bônus atual: <b>${sign(skMod(s))}</b>.</p>`+RANKS.map((n,i)=>`<button class="w tog${i===r?" on":""}" data-a="skr:${i}" style="margin-bottom:6px" ${i>cap?"disabled":""}>${n}${i?` (+${2*i+L()})`:""}${i>cap?` · nível ${i===3?7:15}`:""}</button>`).join("")}}
-  case"feat":{const f=S.feats.find(x=>x.id===arg);if(!f)return null;const fixed=FEATS0.some(x=>x.n===f.n);return{t:esc(f.n),info:1,b:`<p class="mut">${esc(f.t)} · pego no nível ${f.l}</p>${f.d?`<p style="font-size:16px">${gl(f.d)}</p>`:""}${ftTx(f.n,true)}${fixed?`<p class="mut">Veio na ficha original; não dá para remover aqui.</p>`:""}`,
+  case"feat":{const f=S.feats.find(x=>x.id===arg);if(!f)return null;const fixed=FEATS0.some(x=>x.n===f.n);return{t:esc(f.n),info:1,b:`<p class="mut">${esc(f.t)} · pego no nível ${f.l}</p>${f.d&&!(PT("ft",FTEN[f.n]||f.n)||PT("cls",CLS[f.n])||PT("sp",f.n))?`<p style="font-size:16px">${gl(f.d)}</p>`:""}${ftTx(f.n,true)}${fixed?`<p class="mut">Veio na ficha original; não dá para remover aqui.</p>`:""}`,
     ...(fixed?{}:{label:"Remover talento",done:"Talento removido.",save(){if(f.n==="Cantrip Expansion")S.extraC=Math.max(0,(+S.extraC||0)-2);S.feats=S.feats.filter(x=>x.id!==f.id)}})}}
   case"cat":{const f=CAT.find(x=>x.n===arg),have=S.feats.some(x=>x.n.toLowerCase()===f.n.toLowerCase()),ok=reqOk(f.p),lv=f.l<=L(),sp=room(f.t)>0||(f.t==="Perícia"&&room("Geral")>0);
     const why=have?"Você já tem este talento.":!lv?`Libera no nível ${f.l}.`:ok===false?`Requer ${reqTxt(f.p)}.`:!sp?`Sem espaço livre de talento ${f.t==="Ancestralidade"?"de ancestralidade":f.t.toLowerCase()} agora.`:"";
-    return{t:esc(f.n),info:1,b:`<p class="mut">${f.t==="Ancestralidade"?"Humano":f.t} · nível ${f.l}${PLANF.includes(f.n)?" · está no plano":""}</p>${f.p?`<p class="mut">Requer: ${esc(reqTxt(f.p))}</p>`:""}<p style="font-size:16px">${gl(f.d)}</p>${ftTx(f.n,true)}${why?`<p style="color:var(--bad)">${why}</p>`:""}`,
+    return{t:esc(f.n),info:1,b:`<p class="mut">${f.t==="Ancestralidade"?"Humano":f.t} · nível ${f.l}${PLANF.includes(f.n)?" · está no plano":""}</p>${f.p?`<p class="mut">Requer: ${esc(reqTxt(f.p))}</p>`:""}${PT("ft",f.n)?"":`<p style="font-size:16px">${gl(f.d)}</p>`}${ftTx(f.n,true)}${why?`<p style="color:var(--bad)">${why}</p>`:""}`,
       ...(why?{}:{label:"Pegar talento",done:"Talento adicionado.",save(){const t=room(f.t)>0?f.t:"Geral";S.feats.push({id:uid(),n:f.n,t,l:L(),d:f.d+(t!==f.t?" (pego no espaço de talento geral)":"")});if(f.n==="Cantrip Expansion")S.extraC=(+S.extraC||0)+2}})}}
   case"book":{const fixed=BOOK0.includes(arg);return{t:esc(arg),info:1,b:spellBody(arg)+(fixed?"":`<p class="mut">Adicionada por você.</p>`),...(fixed?{}:{label:"Remover do grimório",done:"Magia removida.",save(){S.book=S.book.filter(x=>x!==arg);delete S.custom[arg]}})}}
   case"learn":{const sp=SP[arg],mr=maxRank(L());return{t:esc(arg),info:1,b:spellBody(arg)+(sp.unc?`<p style="color:var(--acc)">Incomum: precisa de liberação do mestre.</p>`:"")+(sp.r>mr?`<p style="color:var(--bad)">Libera no nível ${2*sp.r-1}.</p>`:""),...(sp.r>mr?{}:{label:"Pôr no grimório",done:"Magia adicionada ao grimório.",save(){if(!S.book.includes(arg))S.book.push(arg)}})}}
@@ -1161,7 +1157,7 @@ function render(){
   $("mDefs").innerHTML=[["CA",AC(),0],["Fortitude",fort(),1],["Reflexos",ref(),1],["Vontade",will(),1],["Percepção",per(),1],["CD de magia",DCv(),0],["Ataque de magia",spAtk(),1],["Adaga",dag(),1],["Iniciativa",per(),1]].map(([k,v,r])=>`<div class="stat"><div class="k">${k}</div><div class="v${red?" mod":""}">${r?sign(v):v}</div></div>`).join("");
   const dl=Array.from({length:maxRank(L())},(_,i)=>i+1).filter(r=>!S.drain[r]);
   $("mRes").innerHTML=row("focus",`<b>Ponto de foco</b><small>Hand of the Apprentice ${sign(spAtk())} · 1d4+${A("INT")}</small>`,S.focus?"1 / 1":"0 / 1")+row("drain",`<b>Drain Bonded Item</b><small>1 por círculo por dia</small>`,dl.length?dl.map(r=>r+"º").join(" ")+" livre":"usado")+row("naj",`<b>Najini</b><small>serpente ${S.sn}/14 PV</small>`,S.naj?"usada":"disponível");
-  $("mSpTxt").textContent=`CD ${DCv()} · ataque ${sign(spAtk())}. Toque numa magia para ler ou gastar.`;
+  $("mSpTxt").textContent=`CD ${DCv()} · ataque ${sign(spAtk())}.`;
   let sh="";for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;sh+=`<div class="rk">${r}º círculo</div>`;for(let i=0;i<n;i++){const sn=(S.prep[r]||[])[i],k=r+"-"+i,u=S.used[k];sh+=sn&&spell(sn)?row("slot:"+k,`<b>${esc(sn)}</b><small>${esc(spell(sn).a)}${spell(sn).r<r?" · elevada":""}</small>`,u?"gasta":"",u?"used":""):`<button class="it2" data-o="prep"><span class="l mut">Espaço vazio · preparar</span><span class="r"><span class="chev">›</span></span></button>`}}
   $("mSlots").innerHTML=sh;
   $("mCants").innerHTML=S.cants.filter(spell).map(n=>{const sp=spell(n),dm=dmgList(n,sp,cRank())[0];return row("sp:"+n,`<b>${esc(n)}</b><small>${esc(sp.a)}${dm?" · "+dm[1]:""}</small>`,"")}).join("")+`<p class="hint">Inatos à vontade: Shield (dureza ${shHard()}) e Detect Magic. Truques no ${cRank()}º círculo.</p>`;
@@ -1199,7 +1195,7 @@ function render(){
   const m=S.money,tot=m.pp*10+m.gp+m.sp/10+m.cp/100;$("mTot").textContent=tot.toLocaleString("pt-BR",{maximumFractionDigits:2})+" PO";
   $("coins").innerHTML=[["pp","PL"],["gp","PO"],["sp","PP"],["cp","PC"]].map(([k,l])=>`<div class="stat"><div class="k">${l}</div><div class="v">${m[k]}</div></div>`).join("");
   $("najTxt").innerHTML=gl("Staff of the Python · item 4 · incomum · versão do mestre. ◆◆, 1 vez por dia: o cajado vira uma serpente num espaço adjacente por 1 minuto. Ela age depois de você e precisa de 1 ação sua por rodada para receber comandos; sem comando, só se defende. Fica a até 9 m, sem reações, não flanqueia, sem veneno, não pode ser curada. Com 0 PV volta a ser cajado até o descanso.");
-  $("najState").textContent=S.naj?"Ativação de hoje: usada":"Ativação de hoje: disponível";$("najHp").textContent=`Serpente ${S.sn}/14 PV · toque para mudar`;
+  $("najState").textContent=S.naj?"Ativação de hoje: usada":"Ativação de hoje: disponível";$("najHp").textContent=`Serpente ${S.sn}/14 PV`;
   $("najRule").innerHTML=gl("Agarrar: depois de acertar a mordida. Constrição: alvo agarrado; Atletismo +8 contra a CD de Fortitude dele. Sucesso: dano e imobilizado até o próximo turno da serpente. Falha: continua agarrado. Falha crítica: escapa.");
   /* mais */
   renderNotes();
