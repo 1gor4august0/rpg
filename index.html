@@ -117,6 +117,7 @@ details.full[open] summary::after{content:"▴"}
 .tx{font-size:15px;line-height:1.55;padding-bottom:10px}
 .tx p{margin:0 0 8px}
 .tx .trt{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.tx .trt .trb{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:#3a2a52;color:#e9dcff;border:1px solid #5b4385;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
 .tx .trt span{font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 6px;border-radius:4px;background:#3a2a52;color:#e9dcff}
 .tx .src{font-size:12px;color:var(--mut)}
 .txl{font-size:13px;color:var(--acc);background:none;border:0;min-height:32px;padding:0;text-decoration:underline}
@@ -1045,12 +1046,75 @@ function spellBody(n,rank){const sp=spell(n);if(!sp)return"";const rk=rank??(sp.
   return`<p class="mut" style="margin:0">${esc(sp.a)} · ${lab}</p>${PT("sp",n)?"":sp.m?`<p class="mut" style="margin:4px 0 0">${gl(sp.m)}</p>`:""}${PT("sp",n)?"":`<p style="font-size:16px">${gl(sp.d)}</p>`}${info.length?`<p style="font-weight:700">${info.join(" · ")}</p>`:""}${spTx(n,true)}`}
 
 /* ====== textos oficiais (texts.json) ====== */
+const TRAITS={
+CONCENTRATE:["Concentrar","Ação que exige foco mental. Não dá para usar estando fascinado (a não ser sobre o que fascina você). No remaster, substitui a antiga parte falada/mental da conjuração. Raramente atrapalha."],
+MANIPULATE:["Manipular","Ação que usa as mãos (gestos, mexer em objetos). Provoca Reactive Strike (ataque de oportunidade) de inimigos adjacentes que tenham essa reação. Agarrado, você faz teste puro CD 5 ou perde a ação."],
+ATTACK:["Ataque","Conta como ataque: soma na penalidade de ataques múltiplos (−5 no 2º, −10 no 3º; −4/−8 com arma ágil). Usa ataque de magia ou de arma contra a CA."],
+MENTAL:["Mental","Mexe com a mente. Criaturas sem mente (constructos, mortos-vivos sem inteligência, oozes) são imunes."],
+INCAPACITATION:["Incapacitação","Se o alvo tiver nível maior que o dobro do círculo da magia, o resultado do teste dele melhora um grau (falha vira sucesso, etc.). Se for você atacando com isso contra um alvo alto, seu resultado piora um grau. Fraca contra chefes."],
+CANTRIP:["Truque","Magia à vontade, sem gastar espaço. Sobe sozinha de círculo: metade do seu nível, arredondado para cima."],
+UNCOMMON:["Incomum","Não está disponível normalmente: precisa de liberação do mestre, de um professor, de uma história ou de achar a magia/talento na aventura."],
+ILLUSION:["Ilusão","Cria imagens, sons ou sensações falsas. Quem interage pode tentar desacreditar (normalmente Percepção ou Vontade contra sua CD)."],
+POLYMORPH:["Polimorfia","Muda a forma do corpo. Você só pode ter um efeito de polimorfia por vez; um novo encerra o anterior."],
+EMOTION:["Emoção","Mexe com sentimentos. Costuma ser também mental; algumas criaturas sem emoções são imunes."],
+SPELLSHAPE:["Spellshape","Ação que modifica a próxima magia. Tem que ser usada logo antes de Conjurar; você só pode usar uma por magia."],
+EARTH:["Terra","Elemento terra. Relevante para o Elemental Counter: terra vence água e é vencida por planta/madeira."],
+WATER:["Água","Elemento água. Para o Elemental Counter: água vence fogo e é vencida por terra."],
+FIRE:["Fogo","Elemento fogo / dano de fogo. Para o Elemental Counter: fogo vence metal e é vencido por água."],
+AIR:["Ar","Elemento ar. Não entra no ciclo do Elemental Counter."],
+WOOD:["Madeira","Elemento madeira. Para o Elemental Counter: madeira vence terra e é vencida por metal."],
+PLANT:["Planta","Efeito com plantas. Para o Elemental Counter, conta como madeira."],
+METAL:["Metal","Elemento metal. Para o Elemental Counter: metal vence planta/madeira e é vencido por fogo."],
+VISUAL:["Visual","Só afeta quem consegue ver. Criaturas cegas são imunes."],
+AUDITORY:["Auditivo","Só afeta quem consegue ouvir. Criaturas surdas são imunes."],
+LINGUISTIC:["Linguístico","Depende de palavras: só afeta quem entende o idioma que você usa."],
+OLFACTORY:["Olfativo","Afeta pelo cheiro. Quem não tem olfato é imune."],
+SUBTLE:["Sutil","Conjuração discreta: quem olha não percebe que você está conjurando, só o efeito (se ele for visível)."],
+MOVE:["Movimento","Ação em que você se desloca. Pode provocar reações de inimigos (como Reactive Strike ao sair de um espaço)."],
+EXPLORATION:["Exploração","Atividade usada fora do combate, enquanto o grupo viaja ou explora. Leva minutos ou mais."],
+DOWNTIME:["Tempo livre","Atividade de dias, entre aventuras (estudar, trabalhar, fabricar)."],
+SECRET:["Secreto","O mestre rola o dado por você em segredo; você não sabe se o resultado foi bom."],
+FORTUNE:["Sorte","Você rola duas vezes e fica com o melhor. Não acumula com outro efeito de sorte."],
+MISFORTUNE:["Azar","Você rola duas vezes e fica com o pior. Não acumula com outro efeito de azar."],
+VOID:["Vazio","Energia do vazio (antiga energia negativa): fere seres vivos e costuma curar mortos-vivos."],
+NEGATIVE:["Negativo","Termo antigo para vazio: fere vivos, cura mortos-vivos."],
+TELEPORTATION:["Teleporte","Move instantaneamente de um lugar a outro. Não provoca reações de movimento."],
+CURSE:["Maldição","Efeito duradouro e difícil de remover; só some com a duração ou com magias de remover maldição."],
+DETECTION:["Detecção","Revela algo (magia, criaturas, objetos)."],
+SCRYING:["Espionagem","Observa à distância com um sensor mágico. Algumas magias detectam ou bloqueiam."],
+REVELATION:["Revelação","Mostra o que está oculto ou é falso; ajuda a ver através de ilusões."],
+PREDICTION:["Previsão","Olha o futuro para dar vantagem."],
+FEAR:["Medo","Efeito de medo (costuma dar amedrontado). Criaturas imunes a medo não são afetadas."],
+DEATH:["Morte","Pode matar direto. Quem é imune a efeitos de morte não é afetado."],
+SUMMON:["Invocação","Traz uma criatura para lutar. Ela age assim que surge e depois no seu turno; você gasta ações para Sustentar e comandar. O nível máximo dela sobe com o círculo."],
+EXTRADIMENSIONAL:["Extradimensional","Cria um espaço fora do mundo normal. Não funciona dentro de outro espaço extradimensional."],
+HEALING:["Cura","Recupera PV ou tira condições."],
+LIGHT:["Luz","Cria luz. Pode anular ou ser anulado por efeitos de escuridão."],
+DARKNESS:["Escuridão","Cria escuridão. Pode anular ou ser anulada por efeitos de luz."],
+SHADOW:["Sombra","Usa sombras ou a Sombra (plano). Costuma ter relação com escuridão."],
+COLD:["Frio","Dano de frio."],ELECTRICITY:["Eletricidade","Dano elétrico."],ACID:["Ácido","Dano de ácido."],SONIC:["Sônico","Dano sônico (som)."],POISON:["Veneno","Dano de veneno ou efeito de veneno; constructos e mortos-vivos costumam ser imunes."],
+FORCE:["Força","Dano de força: energia mágica pura, quase nada resiste."],
+DISEASE:["Doença","Aflição com estágios que pioram ou melhoram com testes de Fortitude ao longo do tempo."],
+NONLETHAL:["Não letal","Derruba sem matar: o alvo cai inconsciente em vez de morrendo."],
+SLEEP:["Sono","Faz dormir. Quem não dorme (alguns constructos, elfos em parte) pode ser imune ou resistente."],
+MORPH:["Mutação","Muda parte do corpo sem mudar a forma toda. Pode coexistir com polimorfia."],
+AURA:["Aura","Efeito em volta de você que se move junto."],
+TRANSMUTATION:["Transmutação","Termo antigo de escola de magia (pré-remaster)."],
+FOCUS:["Foco","Magia de foco: gasta Ponto de Foco, recuperado com Refocus (10 min). Sobe de círculo sozinha como truque."],
+ARCANE:["Arcano","Da tradição arcana, a do mago: magia estudada, lógica, do mundo material e das energias."],
+WIZARD:["Mago","Talento ou habilidade da classe mago."],
+GENERAL:["Geral","Talento geral: qualquer classe pode pegar nos níveis de talento geral."],
+SKILL:["Perícia","Talento de perícia: pego nos níveis de talento de perícia (ou num espaço geral)."],
+HUMAN:["Humano","Talento da ancestralidade humana."],
+ACTIVITIES:["Atividade","Leva mais de uma ação ou mais tempo."]
+};
+
 let TX=null;
 try{TX=JSON.parse(document.getElementById("txdata").textContent)}catch(_){TX={}}
 const TXB=/^(Traditions|Range|Area|Targets|Defense|Duration|Trigger|Requirements|Cost|Frequency|Prerequisites|Access|Cast|Critical Success|Critical Failure|Success|Failure|Special|Effect|Heightened \([^)]*\)|Tradições|Alcance|Área|Alvos|Defesa|Duração|Gatilho|Requisitos|Frequência|Pré-requisitos|Sucesso crítico|Falha crítica|Sucesso|Falha|Especial|Elevada \([^)]*\)|Sem currículo|Conjuração|Conjuradores com magias de foco|• \S+)/;
 function txParas(x){return x.map(p=>{let h=esc(p).replace(TXB,"<b>$1</b>").replace(/; (Targets|Duration|Area|Defense|Alvos|Duração|Área|Defesa)\b/g,"; <b>$1</b>");if(p.startsWith("•"))h="&nbsp;&nbsp;"+h;return`<p>${h}</p>`}).join("")}
 function txHtml(e,open,label,pt){if(!e&&!pt)return"";e=e||{x:[]};const tr=(e.tr||"").split(/\s+/).filter(w=>w&&!/^\[/.test(w));
-  const trH=tr.length?`<div class="trt">${tr.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"";
+  const trH=tr.length?`<div class="trt">${tr.map(t=>TRAITS[t]?`<button class="trb" data-trait="${esc(t)}">${esc(TRAITS[t][0])}</button>`:`<span>${esc(t)}</span>`).join("")}</div>`:"";
   const body=pt?`${trH}${txParas(pt)}<div class="src">Tradução do texto oficial (${esc(e.src||"Player Core")}).</div>${e.x.length?`<details class="full" style="margin:8px 0 4px"><summary>Original em inglês</summary><div class="tx">${txParas(e.x)}</div></details>`:""}`:`${trH}${txParas(e.x)}<div class="src">Fonte: ${esc(e.src||"Player Core")} (em inglês; tradução ainda não feita)</div>`;
   return`<details class="full"${open?" open":""}><summary>${label||"Texto oficial"}${e.lvl?` · ${esc(e.lvl.toLowerCase().replace("spell","magia").replace("cantrip","truque").replace("feat","talento").replace("focus","foco"))}`:""}</summary><div class="tx">${body}</div></details>`}
 function txWait(){return TX===null?`<p class="mut">Carregando texto oficial…</p>`:`<p class="mut">Texto oficial não encontrado nos PDFs.</p>`}
@@ -1233,6 +1297,7 @@ function renderNotes(){const q=$("nSearch").value.trim().toLowerCase();
 document.addEventListener("click",e=>{
   const tm=e.target.closest("[data-term]");if(tm){e.preventDefault();showTerm(+tm.dataset.term);return}
   if(e.target.closest("[data-tclose]")){$("tsheet").classList.remove("on");return}
+  const trb=e.target.closest("[data-trait]");if(trb){const t=TRAITS[trb.dataset.trait];$("tsheetIn").innerHTML=`<h2>${esc(t[0])} <span class="mut" style="font-size:14px">(${esc(trb.dataset.trait.toLowerCase())})</span></h2><p style="font-size:17px">${esc(t[1])}</p><button class="acc w" data-tclose="1" style="margin-top:8px">Entendi</button>`;$("tsheet").classList.add("on");return}
   const cx=e.target.closest("[data-ctx]");if(cx){showCondTx(cx.dataset.ctx);return}
   const b=e.target.closest("button,[data-o]");if(!b)return;const ds=b.dataset;
   if(ds.x==="cancel"){closeEd(false);return}
