@@ -1118,8 +1118,12 @@ function netStart(){NET.es.forEach(e=>e.close());NET.es=[];NET.combat=null;if(!n
   netSSE("/gm/combat",d=>netCombat(d));netPush()}
 function netStatus(){const tb=$("netTest");if(tb)tb.hidden=!NET.cfg.test;const nd=$("netDot");if(nd)nd.textContent=NET.cfg.test?"● teste":"●";const el=$("netSt");if(el)el.innerHTML=!netOn()?"Desconectado.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.lastErr||"Conectando…")}`;
   const d=$("netDot");if(d){d.hidden=!netOn();d.style.color=NET.ok?"var(--good)":"var(--bad)"}}
-function netTurnBanner(){if(!NET.combat)return"";const c=NET.combat,cur=(c.order||[]).find(o=>o.id===c.cur);const me=c.cur===APPID;
-  return`<div style="margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:${me?"var(--acc)":"var(--acc2)"};color:${me?"var(--on)":"var(--ink)"};font-weight:700">${me?"É a sua vez!":`Vez de ${esc(cur?cur.n:"…")}`}<span style="float:right;font-weight:400">rodada ${c.round||1}</span></div>`}
+const netMine=()=>!NET.combat||NET.combat.cur===APPID;
+const netDelayed=()=>!!(NET.combat&&(NET.combat.delayed||[]).some(o=>o.id===APPID));
+function netReq(k){if(!netOn())return;fetch(netBase()+"/gm/req.json",{method:"PUT",body:JSON.stringify({id:APPID,k,t:Date.now()})}).then(()=>toast(k==="delay"?"Você atrasou o turno.":"Pedido enviado: você age depois de quem está agindo.")).catch(()=>toast("Sem conexão com a mesa."))}
+function netTurnBanner(){if(!NET.combat)return"";const c=NET.combat,cur=(c.order||[]).find(o=>o.id===c.cur);const me=c.cur===APPID,dl=netDelayed();
+  return`<div style="margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:${me?"var(--acc)":"var(--acc2)"};color:${me?"var(--on)":"var(--ink)"};font-weight:700">${me?"É a sua vez!":dl?"Você atrasou o turno":`Vez de ${esc(cur?cur.n:"…")}`}<span style="float:right;font-weight:400">rodada ${c.round||1}</span>
+  ${me?`<div style="font-weight:400;font-size:14px;margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:space-between"><span>Quer agir mais tarde?</span><button data-tt="delay" style="min-height:36px;background:var(--on);color:var(--acc);border-color:var(--on)">Atrasar</button></div>`:dl?`<div style="font-weight:400;font-size:14px;margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:space-between"><span>Vez de ${esc(cur?cur.n:"…")}. Quando ele terminar, você pode entrar.</span><button class="acc" data-tt="back" style="min-height:36px">Voltar agora</button></div>`:`<div style="font-weight:400;font-size:14px;margin-top:4px">Fora da sua vez, só reações e ações livres.</div>`}</div>`}
 
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}netPush()};
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
@@ -1183,11 +1187,11 @@ function turnActs(){ensureTurn();const L2=[],w=WPN[S.weapon||"machado"];
   L2.push({id:"aidr",g:"Reações",n:"Ajudar",cost:"r",tr:"",info:()=>"CD 15",d:"Se você se preparou no seu turno: +1 no teste do aliado (+2 no crítico)."});
   // livre
   return L2}
-function actState(a){if(!S.turn.on)return"Comece o combate";const b=block(a.tr||"");if(b)return b;const nd=a.need&&a.need();if(nd)return nd;
+function actState(a){if(!S.turn.on)return"Comece o combate";if(!netMine()&&a.cost!=="r"&&a.cost!=="free")return netDelayed()?"Você atrasou: toque em Voltar agora":"Espere a sua vez";const b=block(a.tr||"");if(b)return b;const nd=a.need&&a.need();if(nd)return nd;
   if(a.cost==="r")return S.turn.react?"":"Reação já usada";if(a.cost==="free")return"";const min=a.cost==="var"?1:a.cost;return S.turn.left>=min?"":`Precisa de ${min} ${min>1?"ações":"ação"}`}
 function renderTurn(){ensureTurn();const t=S.turn;
   $("tHead").innerHTML=netTurnBanner()+(t.on?`<div class="row sb" style="flex-wrap:nowrap"><div><div class="mut">Rodada</div><div class="lvl">${t.round}</div></div><div style="text-align:right"><div class="pips">${Array.from({length:t.max},(_,i)=>`<span class="pip${i<t.left?" on":""}">◆</span>`).join("")}<span class="pip r${t.react?" on":""}" title="reação">⟲</span></div><div class="mut" style="font-size:13px">${t.left} ${t.left===1?"ação":"ações"} · reação ${t.react?"livre":"usada"}${t.atk?` · ${t.atk} ataque${t.atk>1?"s":""}`:""}</div></div></div>
-    <div class="row" style="margin-top:10px"><button data-tt="undo" ${t.hist.length?"":"disabled"} style="flex:1">Desfazer</button><button class="acc" data-o="endturn" style="flex:2">Passar o turno</button></div>
+    <div class="row" style="margin-top:10px"><button data-tt="undo" ${t.hist.length?"":"disabled"} style="flex:1">Desfazer</button><button class="acc" data-o="endturn" style="flex:2" ${netMine()?"":"disabled"}>Passar o turno</button></div>
     ${canAct()?`<p style="color:var(--bad);margin:10px 0 0">${canAct()} (veja as condições na Mesa).</p>`:""}${c("morrendo")?`<button class="w" data-o="hp" style="margin-top:8px">Teste de recuperação (CD ${10+c("morrendo")})</button>`:""}
     ${(c("lento")||c("atordoado")||c("acelerado"))?`<p class="hint">${c("acelerado")?"Acelerado: +1 ação. ":""}${c("lento")?`Lento ${c("lento")}: −${c("lento")} ação. `:""}${c("atordoado")?`Atordoado ${c("atordoado")} ainda.`:""}</p>`:""}`
     :netOn()?`<p style="margin:0 0 10px">Fora de combate. Quando o mestre começar, seu turno aparece aqui sozinho. Sua iniciativa: Percepção ${sign(init())}.</p><button class="w" data-tt="start">Começar sem o mestre</button>`:`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`);
@@ -1522,6 +1526,7 @@ document.addEventListener("click",e=>{
   else if(ds.pick){S.catT=ds.pick;$("cSearch").value="";$("cNow").checked=true;persist();render();$("catCard").scrollIntoView({behavior:"smooth"});return}
   else if(ds.acat){S.aCat=ds.acat}
   else if(ds.tt==="start"){ensureTurn();S.turn.on=true;S.fx.forEach(f=>f.sust=true);startRound(true)}
+  else if(ds.tt==="delay"||ds.tt==="back"){netReq(ds.tt);return}
   else if(ds.tt==="undo"){const h=S.turn.hist.pop();if(h){const keep=S.turn.hist,u=UISAVE();S=JSON.parse(h);Object.assign(S,u);S.turn.hist=keep;toast("Desfeito.")}}
   else if(ds.tg){S.tg=ds.tg}
   else if(ds.ctp){S.catT=ds.ctp;$("cSearch").value=""}
