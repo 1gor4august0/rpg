@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mgrid .mini{min-height:44px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.atk{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);line-height:1.35}.atk:last-of-type{border:0}.atk .ac{color:var(--acc);flex:none}
 .lgi{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}.lgi:last-child{border:0}.lgi .mut{font-size:13px;margin-right:4px}.lgi.rd{color:var(--acc);font-weight:700}.off{color:var(--bad);font-weight:700}
 
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0a0f1c;--card:#121a2c;--ink:#e6ebf5;--mut:#98a4bd;--acc:#b99be0;--on:#0a0f1c;--acc2:#262446;--line:#222d45;--bad:#f08a8a;--good:#8fd3a5}
@@ -251,8 +253,8 @@ const BEST0=[
  {id:"b10",n:"Hobgoblin soldado",lvl:1,ac:18,hp:20,fort:5,ref:6,will:5,per:7,spd:"7,5 m",tp:"Humanoide · hobgoblin",atk:"Espada longa +9 · 1d8+3 cortante\nArco curto +7 · 1d6 perfurante",notes:"CA 20 com o escudo erguido.\nFormação: ao lado de pelo menos dois aliados, +1 de circunstância na CA e nas resistências.\nVisão no escuro."},
  {id:"b11",n:"Goblin comando",lvl:1,ac:17,hp:18,fort:7,ref:8,will:5,per:5,spd:"7,5 m",tp:"Humanoide · goblin",atk:"Corta-cavalo +8 (alcance 3 m, derrubar, versátil P) · 1d8+3 cortante\nArco curto +8 (letal d10) · 1d6 perfurante",notes:"Escapulida goblin ⟲.\nVisão no escuro."},
  {id:"b12",n:"Aranha caçadora",lvl:1,ac:17,hp:16,fort:6,ref:9,will:5,per:7,spd:"7,5 m, escalar 7,5 m",tp:"Animal",atk:"Presas +9 (acuidade) · 1d6+2 perfurante + veneno\nTeia +7 (incremento 9 m) · imobilizado (Escapar CD 17)",notes:"Veneno (Fortitude CD 16, até 6 rodadas): dano de veneno e desprevenido; estágios 2-3 também desajeitado.\nDescer na teia ◆. Visão no escuro, sente vibrações na teia."},
- {id:"b13",n:"Diabrete",lvl:1,ac:17,hp:15,fort:5,ref:9,will:7,per:7,spd:"6 m, voar 9 m",tp:"Ínfero",atk:"Ferrão +9 (ágil, acuidade, mágico, profano) · 1d4−1 perfurante + veneno",notes:"Veneno (Fortitude CD 16, até 6 rodadas): 1d6 e desajeitado 1; estágio 2 também lento 1.\nInvisibilidade à vontade (só em si). Cura ínfera ◆: recupera 1d6 PV.\nResistência 3 a veneno, fraqueza 3 a sagrado."},
- {id:"b14",n:"Carniçal maior (ghast)",lvl:2,ac:18,hp:30,fort:6,ref:10,will:8,per:8,spd:"9 m, escavar 1,5 m",tp:"Morto-vivo",atk:"Mandíbula +11 · 1d6+3 perfurante + febre + paralisia\nGarra +11 (ágil, acuidade) · 1d4+3 cortante + paralisia",notes:"Fedor (aura 3 m): Fortitude ou enjoado 1.\nParalisia como o carniçal. Come cadáver para recuperar 3d6 PV.\nCura com vazio."},
+ {id:"b13",n:"Diabrete",lvl:1,ac:17,hp:15,fort:5,ref:9,will:7,per:7,spd:"6 m, voar 9 m",tp:"Ínfero",atk:"Ferrão +9 (ágil, acuidade, mágico, profano) · 1d4−1 perfurante + veneno",notes:"Veneno (Fortitude CD 16, até 6 rodadas): 1d6 e desajeitado 1; estágio 2 também lento 1.\nInvisibilidade ◆◆ à vontade (só em si mesmo).\nResistência 3 a veneno, fraqueza 3 a sagrado."},
+ {id:"b14",n:"Carniçal maior (ghast)",lvl:2,ac:18,hp:30,fort:6,ref:10,will:8,per:8,spd:"9 m, escavar 1,5 m",tp:"Morto-vivo",atk:"Mandíbula +11 · 1d6+3 perfurante + febre + paralisia\nGarra +11 (ágil, acuidade) · 1d4+3 cortante + paralisia",notes:"Fedor (aura 3 m): Fortitude ou enjoado 1.\nParalisia como o carniçal.\nComer carne ◆: ao lado de um cadáver fresco, recupera PV.\nCura com vazio."},
  {id:"b15",n:"Warg",lvl:2,ac:17,hp:36,fort:11,ref:9,will:6,per:8,spd:"12 m",tp:"Besta",atk:"Mandíbula +11 · 1d8+4 perfurante + Agarrar",notes:"Ataque em matilha: +1d4 de dano contra quem está ao alcance de 2+ aliados.\nMordida vingativa ⟲: morde quem ataca um aliado ao seu alcance.\nEngolir inteiro ◆ (Pequeno, 1d6+2, ruptura 9). Fala Comum, Goblin e Orc."},
  {id:"b16",n:"Crocodilo",lvl:2,ac:17,hp:30,fort:9,ref:7,will:5,per:7,spd:"6 m, nadar 7,5 m",tp:"Animal",atk:"Mandíbula +10 · 1d10+4 perfurante + Agarrar\nCauda +10 (ágil) · 1d6+4 concussão",notes:"Rolar da morte ◆ (com alguém agarrado): Mandíbula com +2; se acertar, derruba.\nEmboscada aquática ◆. Prende a respiração por umas 2 horas."},
  {id:"b17",n:"Bugbear espreitador",lvl:2,ac:17,hp:34,fort:9,ref:8,will:5,per:7,spd:"7,5 m",tp:"Humanoide · bugbear",atk:"Espada bastarda +10 (2 mãos d12) · 1d8+4 cortante\nPunho +10 (ágil, não letal) · 1d4+4 concussão\nAzagaia +8 (arremessada 9 m) · 1d6+4 perfurante",notes:"Emboscada ◆: anda 3 m e tenta agarrar quem não o detectou; se conseguir, dá dano de punho.\nBrutal: +3 de dano contra quem ele está agarrando.\nVisão no escuro, faro."},
@@ -268,7 +270,7 @@ function loadS(c){let raw=localStorage.getItem(skey(c));if(!raw&&c&&c.sala&&!loc
 let MESAS;try{MESAS=JSON.parse(localStorage.getItem("mesas-gm")||"[]")}catch(_){MESAS=[]}
 const saveMesas=()=>localStorage.setItem("mesas-gm",JSON.stringify(MESAS));
 let S=loadS(ldCfg());
-S.bestDel=S.bestDel||[];S.npcs=S.npcs||[];S.sub.monstros=S.sub.monstros||"enc";if((S.bestV||0)<2){BEST0.forEach(b=>{const i=S.best.findIndex(x=>x.id===b.id);if(i>=0&&!S.best[i].ed)S.best[i]=structuredClone(b)});S.bestV=2}
+S.bestDel=S.bestDel||[];S.npcs=S.npcs||[];S.sub.monstros=S.sub.monstros||"enc";if((S.bestV||0)<3){BEST0.forEach(b=>{const i=S.best.findIndex(x=>x.id===b.id);if(i>=0&&!S.best[i].ed)S.best[i]=structuredClone(b)});S.bestV=3}
 BEST0.forEach(b=>{if(!S.best.some(x=>x.id===b.id)&&!S.bestDel.includes(b.id))S.best.push(structuredClone(b))});S.best.forEach(b=>{const d=BEST0.find(x=>x.id===b.id);if(d&&!b.tp)b.tp=d.tp});
 const persist=(local)=>{if(!local)S._t=Date.now();try{localStorage.setItem(skey(NET.cfg),JSON.stringify(S))}catch(_){}if(!local)gmPush()};
 /* ---------- rede ---------- */
@@ -306,12 +308,32 @@ function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os 
 /* ---------- utilidades ---------- */
 const SVN={fort:"Fortitude",ref:"Reflexos",will:"Vontade"};
 function saveInfo(m){const v=["fort","ref","will"].map(k=>[k,+m[k]||0]),mx=Math.max(...v.map(x=>x[1])),mn=Math.min(...v.map(x=>x[1]));const all=mx===mn;return{v,mx,mn,all,weak:all?[]:v.filter(x=>x[1]===mn).map(x=>x[0]),strong:all?[]:v.filter(x=>x[1]===mx).map(x=>x[0])}}
+function atkHtml(t){return String(t).split("\n").filter(x=>x.trim()).map(l=>{const x=l.trim().replace(/^◆\s*/,""),m=x.match(/^(.+?)\s([+−-])(\d+)(.*)$/);
+  if(!m)return`<div class="atk"><span class="ac">◆</span><span>${esc(x)}</span></div>`;const b=(m[2]==="+"?1:-1)*+m[3],ag=/ágil|agile/i.test(m[4]),a=ag?4:5;
+  return`<div class="atk"><span class="ac">◆</span><span><b>${esc(m[1])} ${sign(b)}</b> <span class="mut">/ ${sign(b-a)} / ${sign(b-2*a)}</span>${esc(m[4])}</span></div>`}).join("")}
+const MCOST={"◆◆◆":3,"◆◆":2,"◆":1,"⟲":"r"};
+function monActs(m){const L=[];String(m.atk||"").split("\n").map(x=>x.trim().replace(/^◆\s*/,"")).filter(Boolean).forEach((x,i)=>{const k=x.match(/^(.+?)\s([+−-])(\d+)(.*)$/);if(k)L.push({id:"s"+i,n:k[1],b:(k[2]==="+"?1:-1)*+k[3],ag:/ágil|agile/i.test(k[4]),c:1,st:1});else L.push({id:"s"+i,n:x.split(/[·(]/)[0].trim(),c:1,st:1})});
+  String(m.notes||"").split("\n").forEach((x,i)=>{const k=x.match(/^(.+?)\s*(◆◆◆|◆◆|◆|⟲)/);if(k&&k[1].length<40)L.push({id:"a"+i,n:k[1].replace(/[:.]$/,"").trim(),c:MCOST[k[2]]})});
+  [["Andar",1],["Passo",1],["Outra ação",1]].forEach(([n,c],i)=>L.push({id:"g"+i,n,c,gen:1}));return L}
+function monPanel(m){const t=m.turn||{max:3,left:3,atk:0,react:true,h:[]};const A=monActs(m);
+  const pip=`<div class="row" style="gap:4px;margin:8px 0 6px;align-items:center">${Array.from({length:t.max},(_,i)=>`<span style="font-size:22px;color:${i<t.left?"var(--acc)":"var(--line)"}">◆</span>`).join("")}<span style="font-size:20px;margin-left:8px;color:${t.react?"var(--good)":"var(--line)"}">⟲</span><span class="mut" style="font-size:14px;margin-left:8px">${t.left} ${t.left===1?"ação":"ações"}${t.atk?` · ${t.atk} ataque${t.atk>1?"s":""} feito${t.atk>1?"s":""}`:""}</span></div>`;
+  const btn=a=>{const r=a.c==="r",dis=r?!t.react:t.left<a.c;let lb=esc(a.n);if(a.b!==undefined){const pen=Math.min(t.atk,2)*(a.ag?4:5);lb+=` <b>${sign(a.b-pen)}</b>`}
+    return`<button class="mini" data-x="ma:${a.id}" ${dis?"disabled":""} style="text-align:left;justify-content:flex-start"><span style="color:var(--acc)">${r?"⟲":"◆".repeat(a.c)}</span> ${lb}</button>`};
+  const st=A.filter(a=>a.st),ab=A.filter(a=>!a.st&&!a.gen&&a.c!=="r"),re=A.filter(a=>a.c==="r"),ge=A.filter(a=>a.gen);
+  return pip+(m.tn&&/[(]/.test(m.tn)?`<div class="mut" style="font-size:13px;margin:-2px 0 6px">${esc(m.tn)}</div>`:"")+`<div class="mgrid">${st.map(btn).join("")}${ab.map(btn).join("")}${ge.map(btn).join("")}</div>
+  <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="mini" data-x="ma:react" ${t.react?"":"disabled"} style="flex:1">⟲ ${re.length?esc(re.map(a=>a.n).join(" / ")):"Usar reação"}</button><button class="mini" data-x="ma:undo" ${(t.h||[]).length?"":"disabled"}>Desfazer</button></div>`}
+function monAct(k){const c=S.combat;const m=S.mons.find(x=>x.id===c.cur);if(!m)return;const t=m.turn=m.turn||{max:3,left:3,atk:0,react:true,h:[]};t.h=t.h||[];
+  if(k==="undo"){const p=t.h.pop();if(p)Object.assign(t,JSON.parse(p),{h:t.h});persist();render();return}
+  const snap=JSON.stringify({left:t.left,atk:t.atk,react:t.react});
+  if(k==="react"){if(!t.react)return;t.react=false;t.h.push(snap);persist();render();return}
+  const a=monActs(m).find(x=>x.id===k);if(!a)return;if(a.c==="r"){if(!t.react)return;t.react=false}else{if(t.left<a.c){toast("Sem ações suficientes.");return}t.left-=a.c;if(a.st)t.atk++}
+  t.h.push(snap);if(t.h.length>12)t.h.shift();persist();render();if(t.left===0)toast(`${m.n} usou todas as ações. Toque em Próximo.`)}
 function statBlock(m,cur){const si=saveInfo(m);
   return`<p class="mut" style="margin:0">Nível ${m.lvl??"?"}${m.tp?" · "+esc(m.tp):""}</p>
   <div class="kv"><span>CA <b>${m.ac}</b></span><span>PV <b>${cur?m.hp+" / "+m.max:m.hp}</b></span><span>Percepção <b>${sign(+m.per||0)}</b></span>${m.spd?`<span>${esc(m.spd)}</span>`:""}</div>
   <div class="rk">Resistências</div><div class="sv">${si.v.map(([k,x])=>`<div><small>${SVN[k]}</small><b>${sign(x)}</b></div>`).join("")}</div>
 
-  ${m.atk?`<div class="rk">Ataques</div><p style="white-space:pre-line;margin:0">${esc(m.atk)}</p>`:""}${m.notes?`<div class="rk">Habilidades</div><p style="white-space:pre-line;margin:0">${esc(m.notes)}</p>`:""}`}
+  ${m.atk?`<div class="rk">Golpes</div>${atkHtml(m.atk)}<p class="hint" style="margin:6px 0 0">Cada Golpe custa ◆. Os números em cinza são o 2º e o 3º ataque no mesmo turno (−5/−10, ou −4/−8 se for ágil).</p>`:""}${m.notes?`<div class="rk">Habilidades</div><p style="white-space:pre-line;margin:0">${esc(m.notes)}</p>`:""}`}
 const pname=id=>{const p=NET.P[id];if(p&&p.n)return p.n;const m=S.mons.find(x=>x.id===id);if(m)return m.n;return(PLAYERS.find(x=>x[0]===id)||[0,id])[1]};
 /* ---------- histórico e presença ---------- */
 function lg(x){S.log=S.log||[];S.log.push({t:Date.now(),r:S.combat&&S.combat.on?S.combat.round:0,x});if(S.log.length>400)S.log.splice(0,S.log.length-400)}
@@ -337,9 +359,10 @@ function npcEnd(o,id){const m=o.mons.find(x=>x.id===id);if(!m||!m.cond)return[];
   Object.keys(m.dur).forEach(k=>{m.dur[k]--;if(m.dur[k]<=0){delete m.dur[k];if(c[k]){delete c[k];out.push(CN(k)+" acabou")}}});
   return out.length?[`${m.n}: ${out.join(", ")}`]:[]}
 function npcStart(o,id){const m=o.mons.find(x=>x.id===id);if(!m)return[];const c=m.cond=m.cond||{};m.tn="";
-  const no=["paralisado","inconsciente","petrificado"].filter(k=>c[k]);if(no.length){m.tn="não pode agir ("+no.map(CN).join(", ").toLowerCase()+")";return[`${m.n} ${m.tn}`]}
+  const no=["paralisado","inconsciente","petrificado"].filter(k=>c[k]);if(no.length){m.tn="não pode agir ("+no.map(CN).join(", ").toLowerCase()+")";m.turn={max:3,left:0,atk:0,react:false,h:[]};return[`${m.n} ${m.tn}`]}
   const base=3+(c.acelerado?1:0),st=Math.min(c.atordoado||0,base),sl=Math.min(c.lento||0,base),left=base-Math.max(st,sl);
   if(st){c.atordoado-=st;if(!c.atordoado){delete c.atordoado;if(m.dur)delete m.dur.atordoado}}
+  m.turn={max:base,left,atk:0,react:!/sem reaç/i.test(m.notes||""),h:[]};
   const why=[st?`atordoado ${st}`:"",sl?`lento ${sl}`:"",c.acelerado?"acelerado":""].filter(Boolean);
   m.tn=`${left} ${left===1?"ação":"ações"}${why.length?" ("+why.join(", ")+")":""}`;
   const fx=[c.amedrontado?`amedrontado ${c.amedrontado}`:"",c.enjoado?`enjoado ${c.enjoado}`:"",c.fugindo?"fugindo":"",c.confuso?"confuso":"",c.controlado?"controlado":""].filter(Boolean);
@@ -364,7 +387,7 @@ function renderCombat(){const c=S.combat;$("hRound").textContent=c.on?c.round:""
     $("cTop").innerHTML=`<h2>Preparar combate</h2><p class="hint" style="margin:4px 0 8px">Digite a iniciativa que cada um tirou e toque em Começar. Em empate, o inimigo age antes.</p>`+(L.map(o=>`<div class="erow"><span><b>${esc(o.n)}</b> ${o.kind==="pc"?`<span class="pc">jogador</span>`:""}<small class="mut" style="display:block;font-size:13px">Percepção ${sign(+((o.kind==="pc"?NET.P[o.id]:S.mons.find(x=>x.id===o.id))||{}).per||0)}</small></span><input class="ini" type="number" inputmode="numeric" data-ini="${esc(o.id)}" value="${S.inits[o.id]??""}" placeholder="–"></div>`).join("")||`<p class="mut">Nenhum jogador conectado e nenhum inimigo. Conecte a mesa em Config. e coloque monstros em Monstros.</p>`)+`<button class="acc w big" data-x="start" style="margin-top:10px" ${L.length?"":"disabled"}>Começar combate</button>`;
     $("cOrder").innerHTML=`<p class="mut" style="margin:0">A ordem aparece quando o combate começar.</p>`;$("cHint").textContent="";return}
   const cur=S.order.find(o=>o.id===c.cur);
-  $("cTop").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><div><div class="mut">Rodada ${c.round}</div><div style="font-size:22px;font-weight:700">Vez de ${esc(cur?pname(cur.id):"–")}</div>${(()=>{if(!cur)return"";if(cur.kind==="npc"){const m=S.mons.find(x=>x.id===cur.id);return m&&m.tn?`<div class="mut" style="font-size:14px;margin-top:2px">${esc(m.tn)}</div>`:""}const off=offP(cur.id);return off?`<div class="off" style="font-size:14px;margin-top:4px">${esc(pname(cur.id))} está com ${off.startsWith("saiu")?"o app fechado ou em segundo plano":"a conexão caída ("+off+")"}. Chame no grupo ou toque em Próximo para pular.</div>`:""})()}</div></div><div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="w" data-x="end" style="flex:1">Encerrar</button><button class="acc big" data-x="next" style="flex:2">Próximo ›</button></div>`;
+  $("cTop").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><div><div class="mut">Rodada ${c.round}</div><div style="font-size:22px;font-weight:700">Vez de ${esc(cur?pname(cur.id):"–")}</div>${(()=>{if(!cur)return"";if(cur.kind==="npc"){const m=S.mons.find(x=>x.id===cur.id);return m?monPanel(m):""}const off=offP(cur.id);return off?`<div class="off" style="font-size:14px;margin-top:4px">${esc(pname(cur.id))} está com ${off.startsWith("saiu")?"o app fechado ou em segundo plano":"a conexão caída ("+off+")"}. Chame no grupo ou toque em Próximo para pular.</div>`:""})()}</div></div><div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="w" data-x="end" style="flex:1">Encerrar</button><button class="acc big" data-x="next" style="flex:2">Próximo ›</button></div>`;
   $("cHint").textContent="Quando um jogador toca em Passar o turno, a vez avança sozinha. Inimigos com 0 PV são pulados.";
   const dl=S.delayed||[];
   $("cOrder").innerHTML=S.order.map((o,i)=>{const isC=o.id===c.cur;let hp="",chips="",extra="";
@@ -421,7 +444,7 @@ function ED(k){const [t,id]=k.split(/:(.+)/);
       label:"Enviar",save(){const k=D.k||"dmg";if(k==="cond")send(id,{k,c:$("cSel").value,v:+$("cVal").value||0});else if(k==="msg"){const x=$("mTxt").value.trim();if(!x)return err("Escreva o recado.");send(id,{k,t:x})}else{const v=+$("vIn").value;if(!(v>0))return err("Digite um número.");send(id,{k,v})}D={};return"Enviado para "+p.n+"."}}}
   if(t==="npc"){const m=S.mons.find(x=>x.id===id);if(!m)return null;
     return{t:esc(m.n),b:statBlock(m,true)+`
-      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Atrasar a vez</button>`:""}<div class="rk">Mudar PV (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
+      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Atrasar a vez</button>`:""}${S.combat.on&&S.combat.cur!==m.id?`<button class="w" data-a="mreact" style="margin-top:10px" ${m.turn&&m.turn.react===false?"disabled":""}>${m.turn&&m.turn.react===false?"Reação já usada nesta rodada":"⟲ Usar a reação"}</button>`:""}<div class="rk">Mudar PV (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
       <div class="rk">Condições</div>${condChips(m.cond,m.dur)||`<p class="mut" style="margin:0">Nenhuma.</p>`}${condSel.replace('style="width:64px">','style="width:58px" aria-label="Valor"><input id="cDur" type="number" inputmode="numeric" placeholder="rod." aria-label="Rodadas" style="width:66px">').replace("Valor 0 remove a condição.","Valor 0 remove. Em “rod.” ponha quantas rodadas dura (vazio = até você tirar); conta no fim do turno dele. Amedrontado já cai 1 sozinho.")}<button class="w" data-a="mcond" style="margin-top:4px">Aplicar condição</button>
       <button class="w" data-a="mdel" style="margin-top:14px;color:var(--bad)">${D.del?"Será removido ao salvar (toque para desfazer)":"Remover do encontro"}</button>`,
       save(){if(D.del){S.mons=S.mons.filter(x=>x.id!==id);S.order=S.order.filter(o=>o.id!==id);if(S.combat.on&&S.combat.cur===id)S.combat.cur=(S.order[0]||{}).id||"";pushCombat()}}}}
@@ -466,6 +489,7 @@ function act(a){const [k,v]=a.split(/:(.+)/),[t,id]=EDIT.split(/:(.+)/);
   if(k==="pnjenc"||k==="addp"){const n=S.npcs.find(x=>x.id===(k==="addp"?v:id));const m={id:uid(),pnj:n.id,n:n.n,lvl:n.lvl,ac:n.ac,max:n.hp,hp:n.hp,fort:n.fort,ref:n.ref,will:n.will,per:n.per,spd:n.spd,atk:n.atk,notes:n.who||"",cond:{},ally:n.role==="Aliado"};S.mons.push(m);if(S.combat.on){S.order.push({id:m.id,kind:"npc",n:m.n,init:0});pushCombat()}lg(n.n+" entrou no encontro");persist();SNAP=JSON.stringify(S);toast(n.n+" entrou no encontro.");if(k==="addp")drawEd();else closeEd(true);render();return}
   if(k==="mdel"||k==="bdel"||k==="ndel"||k==="pdel"){D.del=!D.del;drawEd();return}
   if(k==="mdmg"||k==="mheal"){const m=S.mons.find(x=>x.id===id),n=+$("vIn").value;if(!(n>0)){$("edErr").textContent="Digite um número.";return}m.hp=k==="mdmg"?Math.max(0,m.hp-n):Math.min(m.max,m.hp+n);if(m.hp===0)toast(m.n+" caiu.");drawEd();render();return}
+  if(k==="mreact"){const m=S.mons.find(x=>x.id===id);m.turn=Object.assign({max:3,left:3,atk:0,react:true,h:[]},m.turn||{},{react:false});if(SNAP){const o=JSON.parse(SNAP),mm=o.mons.find(x=>x.id===id);if(mm)mm.turn=m.turn;SNAP=JSON.stringify(o)}persist();drawEd();render();return}
   if(k==="mcond"){const m=S.mons.find(x=>x.id===id);m.cond=m.cond||{};m.dur=m.dur||{};const c=$("cSel").value,n=+$("cVal").value||0,du=Math.max(0,Math.round(+($("cDur")||{}).value||0));if(n){m.cond[c]=n;if(du)m.dur[c]=du;else delete m.dur[c]}else{delete m.cond[c];delete m.dur[c]}drawEd();render();return}
   if(k==="toenc"||k==="add1"){const b=S.best.find(x=>x.id===(k==="toenc"?id:v)),q=k==="toenc"?Math.max(1,Math.min(12,+$("qty").value||1)):1;const same=S.mons.filter(m=>m.tpl===b.id).length;
     for(let i=0;i<q;i++){const m=Object.assign({},b,{id:uid(),tpl:b.id,n:q>1||same?`${b.n} ${same+i+1}`:b.n,max:b.hp,hp:b.hp,cond:{}});S.mons.push(m);if(S.combat.on){S.order.push({id:m.id,kind:"npc",n:m.n,init:0})}}
@@ -480,6 +504,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]"
   if(ds.blv){S.bLv=ds.blv;persist(true);renderMons();return}
   if(ds.x==="start"){if(startCombat()){lg("Combate começou · "+S.order.map(o=>`${pname(o.id)} ${o.init}`).join(", "));lg("— Rodada 1 —");const ms=turnHooks("",S.combat.cur);persist();pushCombat();render();toast(["Combate começou."].concat(ms).join(" · "),ms.length?4500:2200)}return}
   if(ds.x==="clrlog"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Limpar"}},2500);return}S.log=[];persist();render();toast("Histórico limpo.");return}
+  if(ds.x&&ds.x.startsWith("ma:")){monAct(ds.x.slice(3));return}
   if(ds.x==="next"){const ms=next();if(ms.length)toast(ms.join(" · "),4500);return}
   if(ds.back){if(backAct(ds.back))toast(`${pname(ds.back)} volta depois de ${pname(S.combat.cur)}.`);return}
   if(ds.x==="end"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Encerrar"}},2500);return}endCombat();toast("Combate encerrado.");return}
