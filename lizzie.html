@@ -253,6 +253,10 @@ details.full[open] summary::after{content:"▴"}
 <!-- ITENS -->
 <section class="tab" id="t-itens">
   <div class="subnav" data-for="itens"></div>
+  <div class="card tap" role="button" tabindex="0" data-sub="inventario" data-o="armor">
+    <div class="row sb"><h2>Armadura</h2><span class="chev">›</span></div>
+    <div id="armTxt" class="mut" style="font-size:15px"></div>
+  </div>
   <div class="card" data-sub="inventario">
     <h2>Volume</h2>
     <div class="row sb"><span id="bulkTxt"></span><span class="mut" id="bulkLim"></span></div>
@@ -1062,10 +1066,81 @@ const prof=r=>r?2*r+L():0;
 function bulkNow(){let bag=0,rest=0;(S.inv||[]).forEach(i=>{const v=i.b*i.q;if(i.l==="Mochila")bag+=v;else rest+=v});return Math.round((rest+Math.max(0,bag-2))*10)/10}
 const overB=()=>Math.floor(bulkNow())>5+A("FOR");
 const c=k=>Math.max(S.cond[k]||0,k==="desajeitado"&&overB()?1:0);
-const speed=()=>{const m=7.5+(S.feats.some(f=>/^fleet\b/i.test(f.n))?1.5:0)-(overB()?3:0);return String(m).replace(".",",")+" m"};
+const speed=()=>{const m=7.5+(S.feats.some(f=>/^fleet\b/i.test(f.n))?1.5:0)-(overB()?3:0)-armSpd();return String(m).replace(".",",")+" m"};
 const offg=()=>!!(c("desprevenido")||c("agarrado")||c("contido")||c("deitado")||c("paralisado")||c("confuso")||c("inconsciente"));
 const fr=()=>c("amedrontado"),st=()=>c("estupefato"),pr=()=>c("deitado")?2:0;
-const WPN={adaga:{n:"Adaga",tr:["AGILE","FINESSE","THROWN","VERSATILE"],dmg:"1d4",t:"perfurante",at:"DES",agile:1,note:"Arremessada: ataque à distância com DES, incremento de 3 m."},besta:{n:"Besta de mão",tr:[],dmg:"1d6",t:"perfurante",at:"DES",note:"Distância 18 m. Depois de atirar, gaste 1 ação (Interagir) para recarregar."}};
+/* ====== catálogo comum (Player Core, remaster) ====== */
+const CW={
+punho:{n:"Punho",c:"u",dmg:"1d4",t:"concussão",ag:1,fin:1,x:"Desarmado, não letal",p:0,b:0},
+adaga:{n:"Adaga",c:"s",dmg:"1d4",t:"perfurante",ag:1,fin:1,thr:3,v:"cortante",p:20,b:.1},
+bordao:{n:"Bordão",c:"s",dmg:"1d4",t:"concussão",d2:"1d8",p:0,b:1},
+clava:{n:"Clava",c:"s",dmg:"1d6",t:"concussão",thr:3,p:0,b:1},
+foice:{n:"Foice",c:"s",dmg:"1d4",t:"cortante",ag:1,fin:1,x:"Derrubar",p:20,b:.1},
+lanca:{n:"Lança",c:"s",dmg:"1d6",t:"perfurante",thr:6,p:10,b:1},
+lancalonga:{n:"Lança longa",c:"s",dmg:"1d8",t:"perfurante",h:2,x:"Alcance 3 m",p:50,b:2},
+maca:{n:"Maça",c:"s",dmg:"1d6",t:"concussão",x:"Empurrar",p:100,b:1},
+macaleve:{n:"Maça leve",c:"s",dmg:"1d4",t:"concussão",ag:1,fin:1,x:"Empurrar",p:40,b:.1},
+macaestrela:{n:"Maça-estrela",c:"s",dmg:"1d6",t:"concussão",v:"perfurante",p:100,b:1},
+manopla:{n:"Manopla",c:"s",dmg:"1d4",t:"concussão",ag:1,x:"Mão livre",p:20,b:.1},
+besta:{n:"Besta",c:"s",dmg:"1d8",t:"perfurante",rng:36,h:2,x:"Recarregar 1",p:300,b:1},
+bestamao:{n:"Besta de mão",c:"s",dmg:"1d6",t:"perfurante",rng:18,x:"Recarregar 1",p:300,b:.1},
+bestapesada:{n:"Besta pesada",c:"s",dmg:"1d10",t:"perfurante",rng:36,h:2,x:"Recarregar 2",p:400,b:2},
+dardo:{n:"Dardo",c:"s",dmg:"1d4",t:"perfurante",ag:1,thr:6,p:1,b:.1},
+azagaia:{n:"Azagaia",c:"s",dmg:"1d6",t:"perfurante",thr:9,p:10,b:.1},
+funda:{n:"Funda",c:"s",dmg:"1d6",t:"concussão",rng:15,prop:1,x:"Recarregar 1",p:0,b:.1},
+espadacurta:{n:"Espada curta",c:"m",dmg:"1d6",t:"perfurante",ag:1,fin:1,v:"cortante",p:90,b:.1},
+espadalonga:{n:"Espada longa",c:"m",dmg:"1d8",t:"cortante",v:"perfurante",p:100,b:1},
+espadabastarda:{n:"Espada bastarda",c:"m",dmg:"1d8",t:"cortante",d2:"1d12",p:400,b:1},
+espadagrande:{n:"Espada grande",c:"m",dmg:"1d12",t:"cortante",h:2,v:"perfurante",p:200,b:2},
+cimitarra:{n:"Cimitarra",c:"m",dmg:"1d6",t:"cortante",x:"Vigorosa, varredura",p:100,b:1},
+rapieira:{n:"Rapieira",c:"m",dmg:"1d6",t:"perfurante",fin:1,x:"Mortal d8, desarmar",p:200,b:1},
+machadobatalha:{n:"Machado de batalha",c:"m",dmg:"1d8",t:"cortante",x:"Varredura",p:100,b:1},
+machadinha:{n:"Machadinha",c:"m",dmg:"1d6",t:"cortante",ag:1,thr:3,x:"Varredura",p:40,b:.1},
+machadogrande:{n:"Machado grande",c:"m",dmg:"1d12",t:"cortante",h:2,x:"Varredura",p:200,b:2},
+martelo:{n:"Martelo de guerra",c:"m",dmg:"1d8",t:"concussão",x:"Empurrar",p:100,b:1},
+marteloleve:{n:"Martelo leve",c:"m",dmg:"1d6",t:"concussão",ag:1,thr:6,p:30,b:.1},
+marreta:{n:"Marreta",c:"m",dmg:"1d12",t:"concussão",h:2,x:"Empurrar",p:300,b:2},
+mangual:{n:"Mangual",c:"m",dmg:"1d6",t:"concussão",x:"Desarmar, varredura, derrubar",p:80,b:1},
+clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Empurrar",p:100,b:2},
+alabarda:{n:"Alabarda",c:"m",dmg:"1d10",t:"perfurante",h:2,v:"cortante",x:"Alcance 3 m",p:200,b:2},
+glaive:{n:"Glaive",c:"m",dmg:"1d8",t:"cortante",h:2,x:"Alcance 3 m, mortal d8, vigorosa",p:100,b:2},
+falcione:{n:"Falcione",c:"m",dmg:"1d10",t:"cortante",h:2,x:"Vigorosa, varredura",p:300,b:2},
+tridente:{n:"Tridente",c:"m",dmg:"1d8",t:"perfurante",thr:6,p:100,b:1},
+chicote:{n:"Chicote",c:"m",dmg:"1d4",t:"cortante",fin:1,x:"Alcance 3 m, não letal, desarmar, derrubar",p:10,b:1},
+picareta:{n:"Picareta",c:"m",dmg:"1d6",t:"perfurante",x:"Fatal d10",p:70,b:1},
+arcocurto:{n:"Arco curto",c:"m",dmg:"1d6",t:"perfurante",rng:18,h:2,x:"Mortal d10",p:300,b:1},
+arcolongo:{n:"Arco longo",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,x:"Mortal d10, rajada 9 m",p:600,b:2},
+arcocurtocomp:{n:"Arco curto composto",c:"m",dmg:"1d6",t:"perfurante",rng:18,h:2,prop:1,x:"Mortal d10",p:1400,b:1},
+arcolongocomp:{n:"Arco longo composto",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,prop:1,x:"Mortal d10, rajada 9 m",p:2000,b:2}};
+const CARM={
+acolchoada:{n:"Armadura acolchoada",c:"leve",ac:1,cap:3,str:0,chk:0,spd:0,p:20,b:.1},
+couro:{n:"Armadura de couro",c:"leve",ac:1,cap:4,str:0,chk:1,spd:0,p:200,b:1},
+courobatido:{n:"Couro batido",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,p:300,b:1},
+camisamalha:{n:"Camisa de malha",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,x:"Flexível, barulhenta",p:500,b:1},
+gibao:{n:"Gibão de peles",c:"média",ac:3,cap:2,str:2,chk:2,spd:1.5,p:200,b:2},
+escamas:{n:"Cota de escamas",c:"média",ac:3,cap:2,str:2,chk:2,spd:1.5,p:400,b:2},
+cotamalha:{n:"Cota de malha",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,x:"Flexível, barulhenta",p:600,b:2},
+peitoral:{n:"Peitoral",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,p:800,b:2},
+talas:{n:"Armadura de talas",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1300,b:3},
+meia:{n:"Meia armadura",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1800,b:3},
+placas:{n:"Armadura de placas",c:"pesada",ac:6,cap:0,str:4,chk:3,spd:3,x:"Volumosa",p:3000,b:4}};
+const CITEM=[
+["Mochila",.1,10,"Os 2 primeiros de Volume dentro dela não contam."],["Saco de dormir",.1,2,""],["Giz (10)",0,1,""],["Pé de cabra",.1,50,"+1 de item para Forçar Abertura."],
+["Pederneira e isqueiro",0,5,"Acende fogo em 3 ações."],["Gancho de escalada",.1,10,""],["Martelo",.1,10,""],["Lanterna com capuz",.1,70,"Luz forte em 9 m por 6 horas com 1 óleo."],
+["Óleo (frasco)",.1,1,"Combustível da lanterna."],["Grampos (10)",.1,10,""],["Corda (15 m)",.1,50,""],["Rações (1 semana)",.1,40,""],["Tocha",.1,1,"Luz forte em 6 m por 1 hora."],
+["Odre",.1,5,""],["Sabão",0,2,""],["Saco",.1,1,"Guarda até 1 de Volume."],["Vela",0,1,""],["Espelho",0,100,""],["Algemas",.1,300,""],["Barraca pequena",.1,80,""],
+["Kit de escalada",1,50,"+1 de item em Atletismo para Escalar."],["Kit de primeiros socorros",1,500,"Precisa para Tratar Ferimentos."],["Ferramentas de ladrão",.1,300,"Precisa para abrir fechaduras e desarmar armadilhas."],
+["Kit de reparos",1,200,"Precisa para Reparar."],["Kit de artesão",1,400,"Precisa para Fabricar."],["Kit de disfarce",.1,200,""],["Conjunto de escrita",.1,100,""],["Instrumento musical (de mão)",1,80,""],
+["Símbolo religioso (madeira)",.1,10,""],["Grimório em branco",.1,100,""],["Livro de fórmulas",.1,100,""],["Estrepes",.1,30,""],
+["Flechas (10)",.1,10,""],["Virotes (10)",.1,10,""],["Balas de funda (10)",.1,1,""],
+["Roupas de explorador",.1,10,""],["Roupas finas",.1,200,""],["Roupas de inverno",.1,20,""],
+["Poção de cura menor",.1,400,"Recupera 1d8 PV."],["Poção de cura inferior",.1,1200,"Recupera 2d8+5 PV."],["Elixir da vida menor",.1,300,"Recupera 1d6 PV."],["Antídoto inferior",.1,300,"+2 de item contra veneno por 6 horas."],
+["Fogo alquímico inferior",.1,300,"Arremesso: 1d8 de fogo, 1 de fogo persistente e 1 de respingo."],["Frasco de ácido inferior",.1,300,"Arremesso: 1 de ácido, 1d6 de ácido persistente e 1 de respingo."],
+["Água benta",.1,300,"Arremesso: 1d6 de dano espiritual em criaturas profanas e 1 de respingo."],["Bastão solar",.1,300,"Luz forte em 6 m por 6 horas."],["Bolsa pegajosa inferior",.1,300,"Arremesso: deixa o alvo mais lento ou grudado."]];
+const coin=cp=>{cp=+cp||0;if(!cp)return"grátis";const g=Math.floor(cp/100),s=Math.floor(cp%100/10),c=cp%10;return[g?g+" po":"",s?s+" pp":"",c?c+" pc":""].filter(Boolean).join(" ")};
+const wTr=w=>[w.ag&&"AGILE",w.fin&&"FINESSE",w.thr&&"THROWN",w.v&&"VERSATILE",w.d2&&"TWOHAND"].filter(Boolean);
+const wDesc=w=>[w.c==="m"?"marcial":w.c==="u"?"desarmado":"simples",w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão",w.ag&&"ágil",w.fin&&"acuidade",w.thr&&`arremesso ${String(w.thr).replace(".",",")} m`,w.rng&&`distância ${w.rng} m`,w.prop&&"propulsiva",w.v&&`versátil ${w.v}`,w.d2&&`2 mãos: ${w.d2}`,w.x].filter(Boolean).join(" · ");
+const WPN={adaga:{n:"Adaga",c:"s",fin:1,thr:3,v:"cortante",tr:["AGILE","FINESSE","THROWN","VERSATILE"],dmg:"1d4",t:"perfurante",at:"DES",agile:1,note:"Arremessada: ataque à distância com DES, incremento de 3 m."},besta:{n:"Besta de mão",c:"s",rng:18,tr:[],dmg:"1d6",t:"perfurante",at:"DES",note:"Distância 18 m. Depois de atirar, gaste 1 ação (Interagir) para recarregar."}};
 function spen(k,at){const v=[c("amedrontado"),c("enjoado")];const fat=c("fatigado")?1:0,unc=c("inconsciente")?4:0;
   if(k==="ac")v.push(c("desajeitado"),fat,unc);else if(k==="fort")v.push(c("drenado"),fat);else if(k==="ref")v.push(c("desajeitado"),fat,unc);else if(k==="will")v.push(c("estupefato"),fat);
   else if(k==="per"||k==="init")v.push(c("estupefato"),c("cego")?4:0,c("fascinado")?2:0,unc,k==="init"&&c("surdo")?2:0);else if(k==="spell")v.push(c("estupefato"));else if(k==="dag")v.push(c("desajeitado"));
@@ -1081,11 +1156,24 @@ const spAtkBase=()=>A("CAR")+prof(R.spell());
 const DCbase=()=>10+spAtkBase();
 const spAtk=()=>spAtkBase()-spen("spell")-pr();
 const DCv=()=>DCbase()-spen("spell");
-const AC=()=>10+A("DES")+prof(R.arm())+(S.mystic?1:0)+(S.shield?1:0)-(S.rage?1:0)-(offg()?2:0)-spen("ac");
-const wdmg=w=>{const b=A("FOR")-c("enfraquecido")+(S.rage?(w.agile?1:2):0);return w.dmg+(b?sign(b):"")};
+const AC=()=>{const a=curArm();return 10+Math.min(A("DES"),a?a.cap:99)+prof(armRank(a))+Math.max(a?a.ac+(+S.armPot||0):0,S.mystic?1:0)+(S.shield?1:0)-(S.rage?1:0)-(offg()?2:0)-spen("ac")};
+const allW=()=>Object.assign({},WPN,S.wpns||{});
+const curW=()=>{const a=allW();return a[S.weapon]||a[Object.keys(WPN)[0]]};
+const wAg=w=>!!(w.agile||w.ag);
+const martRank=()=>0;
+const wRank=w=>w.c==="m"?martRank():R.wpn();
+const wAt=w=>w.rng?"DES":w.fin&&A("DES")>A("FOR")?"DES":w.at&&!w.fin&&!w.c?w.at:"FOR";
+const watk=w=>{const at=wAt(w);return A(at)+prof(wRank(w))-Math.max(c("amedrontado"),c("enjoado"),at==="DES"?c("desajeitado"):c("enfraquecido"))-pr()};
+const wdmg=w=>{const melee=!w.rng,str=A("FOR")-c("enfraquecido");const b=(melee||w.thr?str:w.prop?Math.max(0,Math.floor(A("FOR")/2)):0)+(S.rage&&melee?(wAg(w)?1:2):0);return w.dmg+(b?sign(b):"")};
+const curArm=()=>S.armor&&CARM[S.armor]||null;
+const armRank=a=>a?0:R.arm();
+const armMeets=a=>!a||A("FOR")>=a.str;
+const armSpd=()=>{const a=curArm();return a?Math.max(0,a.spd-(armMeets(a)?1.5:0)):0};
+const armChk=at=>{const a=curArm();return a&&a.chk&&!armMeets(a)&&(at==="FOR"||at==="DES")?a.chk:0};
+function payCp(cost){const m=S.money;let t=(m.pp||0)*1000+(m.gp||0)*100+(m.sp||0)*10+(m.cp||0);if(t<cost)return false;t-=cost;const pp=Math.min(m.pp||0,Math.floor(t/1000));t-=pp*1000;m.pp=pp;m.gp=Math.floor(t/100);m.sp=Math.floor(t%100/10);m.cp=t%10;return true}
 const fort=()=>A("CON")+prof(R.fort())-spen("fort"), ref=()=>A("DES")+prof(R.ref())-spen("ref"), will=()=>A("SAB")+prof(R.will())-spen("will"), per=()=>A("SAB")+prof(R.per())-spen("per"), init=()=>A("SAB")+prof(R.per())-spen("init")+(hasFeat("incredible initiative")?2:0);
 const dag=()=>A("DES")+prof(R.wpn())-spen("dag")-pr();
-const skMod=([n,a])=>A(a)+prof(S.sk[n]||0)-spen("skill",a);
+const skMod=([n,a])=>A(a)+prof(S.sk[n]||0)-spen("skill",a)-armChk(a);
 const cRank=()=>Math.ceil(L()/2);
 const sign=n=>(n>=0?"+":"")+n;
 function addDice(base,h,times){if(!times||!h)return base;const m=base.match(/^(\d+)d(\d+)(.*)$/),k=h.match(/^(\d+)d(\d+)$/);if(m&&k&&m[2]===k[2])return(+m[1]+ +k[1]*times)+"d"+m[2]+m[3];return base+" + "+(+k[1]*times)+"d"+k[2]}
@@ -1215,9 +1303,9 @@ function beginTurn(first){const msgs=[];
 function startRound(first){if(first)return beginTurn(true);return endTurn().concat(beginTurn(false))}
 function spendRun(cost,fn){snapTurn();if(typeof cost==="number")S.turn.left-=cost;else if(cost==="r")S.turn.react=false;fn&&fn()}
 /* lista de ações do turno */
-function turnActs(){ensureTurn();const L2=[],w=WPN[S.weapon||"adaga"];
-  const wa=A(w.at)+prof(R.wpn())-Math.max(c("amedrontado"),c("enjoado"),w.at==="DES"?c("desajeitado"):c("enfraquecido"))-pr();
-  L2.push({id:"strike",g:"Atacar",n:`Golpe com ${w.n.toLowerCase()}`,cost:1,tr:"atk manip",info:()=>`${sign(wa-mapPen(w.agile))} · ${wdmg(w)} ${w.t}`,d:"Um ataque com a arma equipada. Cada ataque no turno aumenta a penalidade dos próximos.",run(){S.turn.atk++}});
+function turnActs(){ensureTurn();const L2=[],w=curW();
+  const wa=watk(w);
+  L2.push({id:"strike",g:"Atacar",n:`Golpe com ${w.n.toLowerCase()}`,cost:1,tr:"atk manip",info:()=>`${sign(wa-mapPen(wAg(w)))} · ${wdmg(w)} ${w.t}`,d:"Um ataque com a arma equipada. Cada ataque no turno aumenta a penalidade dos próximos.",run(){S.turn.atk++}});
   for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;S.book.filter(x=>spell(x)&&spell(x).r===r).forEach(sn=>{const sp=spell(sn),co=COST[sp.a];if(co===undefined||co==="r")return;
     L2.push({id:"rep:"+sn,g:sp.atk?"Atacar":"Magias",n:pn(sn),sub:`${r}º círculo`,cost:co,tr:"spell conc manip"+(sp.atk?" atk":""),info:()=>(sp.atk?sign(spAtk()-mapPen(false)):`CD ${DCv()}`)+` · ${n-(S.spent[r]||0)} espaço${n-(S.spent[r]||0)===1?"":"s"}`,spellN:sn,rank:r,need:()=>(S.spent[r]||0)>=n?`Sem espaços de ${r}º círculo hoje`:"",run(){S.spent[r]=(S.spent[r]||0)+1;if(sp.atk)S.turn.atk++;if(sp.mystic)S.mystic=true;if(isSus(sn))addFx(pn(sn),10,{sus:true})}})})}
   (S.focusSp||[]).filter(spell).forEach(sn=>{const sp=spell(sn),co=COST[sp.a];if(co===undefined||co==="r")return;
@@ -1382,7 +1470,16 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     <div class="erow"><span><b>Escudo erguido</b><div class="mut">+1 de circunstância na CA; libera o Bloquear com Escudo (dureza ${shHard()}).</div></span>${tog("shield",S.shield)}</div>
     ${S.turn&&S.turn.on?`<p class="hint" style="margin-top:10px">Em combate: o amedrontado cai sozinho ao Passar o turno.</p>`:`<button class="w" data-a="eot" style="margin-top:10px">Fim do meu turno (amedrontado −1)</button>`}
     <div class="rk">Dano persistente</div><input id="persIn" class="w" value="${esc(S.pers||"")}" placeholder="ex.: 1d6 fogo, 2 sangramento"><p class="hint">No fim de cada turno: sofre o dano e faz teste puro CD 15 para parar.</p>`+[...new Set(COND.map(x=>x[4]))].map(g=>`<div class="rk">${g}</div>`+COND.filter(x=>x[4]===g).map(([k,n,t,num])=>`<div class="erow"><span style="flex:1"><b>${n}</b><div class="mut">${gl(t)}</div><button class="txl" data-ctx="${CONDEN[k]}">regra oficial</button></span>${num?stp("cd:"+k,c(k)):tog("ct:"+k,!!c(k),c(k)?"Ativo":"Não")}</div>`).join("")).join("")+`<button class="w" data-a="clearc" style="margin-top:10px">Limpar todas as condições</button>`,save(){S.pers=($("persIn")||{}).value||""}};
-  case"weapon":return{t:"Arma equipada",b:Object.entries(WPN).map(([k,w])=>`<button class="w tog${(S.weapon||"adaga")===k?" on":""}" data-a="wpn:${k}" style="margin-bottom:8px">${w.n} · ${w.dmg} ${w.t}</button>`).join("")+``};
+  case"wcat":{const q=(DRAFT.wq||"").toLowerCase(),L3=Object.entries(CW).filter(([k,w])=>w.c!=="u"&&(w.n+" "+wDesc(w)).toLowerCase().includes(q));const grp=[["s","Armas simples"],["m","Armas marciais"]];
+    return{t:"Armas comuns",info:1,b:`<input id="wq" class="w" placeholder="Buscar arma" value="${esc(DRAFT.wq||"")}"><label class="erow" style="margin-top:8px"><span>Pôr no inventário</span><input type="checkbox" id="wInv" ${DRAFT.wInv===false?"":"checked"} style="width:24px;height:24px"></label><label class="erow"><span>Pagar do dinheiro</span><input type="checkbox" id="wPay" ${DRAFT.wPay?"checked":""} style="width:24px;height:24px"></label>`+grp.map(([g,gl])=>{const r=L3.filter(([k,w])=>w.c===g);if(!r.length)return"";const tr=g==="m"?martRank():R.wpn();return`<div class="rk">${gl}${tr?"":" · sem treino"}</div>`+r.map(([k,w])=>`<button class="it2" data-a="wadd:${k}"><span class="l"><b>${esc(w.n)} · ${w.dmg} ${esc(w.t)}</b><small>${esc(wDesc(w))} · ${coin(w.p)}</small></span><span class="r">+</span></button>`).join("")}).join("")+`<button class="w" data-o="wnew" style="margin-top:10px">Criar arma do zero…</button>`}}
+  case"wnew":{const w=DRAFT.wn||{};const dd=["1d4","1d6","1d8","1d10","1d12"],ty=["perfurante","cortante","concussão"];const sel=(id,o,v,emp)=>`<select id="${id}" class="w">${emp?`<option value="">—</option>`:""}${o.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`;const ck=(id,l,v)=>`<label class="erow"><span>${l}</span><input type="checkbox" id="${id}" ${v?"checked":""} style="width:24px;height:24px"></label>`;
+    return{t:"Criar arma",label:"Criar e equipar",done:"Arma criada.",b:`<input id="wnN" class="w" placeholder="Nome da arma" value="${esc(w.n||"")}"><div class="grid" style="margin-top:8px"><label class="mut">Dano${sel("wnD",dd,w.dmg||"1d6")}</label><label class="mut">Tipo${sel("wnT",ty,w.t||"cortante")}</label><label class="mut">Categoria<select id="wnC" class="w"><option value="s">Simples</option><option value="m" ${w.c==="m"?"selected":""}>Marcial</option></select></label><label class="mut">Com 2 mãos${sel("wnD2",dd,w.d2,1)}</label><label class="mut">Arremesso (m)<input id="wnThr" type="number" inputmode="decimal" class="w" value="${w.thr||""}"></label><label class="mut">Distância (m)<input id="wnRng" type="number" inputmode="decimal" class="w" value="${w.rng||""}"></label></div>${ck("wnAg","Ágil (−4/−8 nos ataques seguidos)",w.ag)}${ck("wnFin","Acuidade (pode usar Destreza)",w.fin)}${ck("wnH","Precisa das 2 mãos",w.h===2)}${ck("wnProp","Propulsiva (soma metade da Força)",w.prop)}<input id="wnX" class="w" style="margin-top:8px" placeholder="Outras características (ex.: alcance 3 m, mortal d8)" value="${esc(w.x||"")}">`,
+    save(){const n=$("wnN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const o={n,c:$("wnC").value,dmg:$("wnD").value,t:$("wnT").value,d2:$("wnD2").value||undefined,thr:+$("wnThr").value||undefined,rng:+$("wnRng").value||undefined,ag:$("wnAg").checked?1:undefined,fin:$("wnFin").checked?1:undefined,h:$("wnH").checked?2:undefined,prop:$("wnProp").checked?1:undefined,x:$("wnX").value.trim()||undefined};
+      const k="u_"+uid();S.wpns=S.wpns||{};S.wpns[k]=JSON.parse(JSON.stringify(o));S.weapon=k}}}
+  case"armor":{const a0=curArm(),gl={leve:"Leves",média:"Médias",pesada:"Pesadas"};
+    return{t:"Armadura",b:`<p class="mut" style="margin:0 0 8px">A CA da armadura não soma com a Armadura Mística: vale a maior. Sem treino, a armadura não soma o nível.</p><button class="w tog${!a0?" on":""}" data-a="arm:" style="margin-bottom:8px">Sem armadura · CA ${10+A("DES")+prof(R.arm())} sem contar bônus</button>`+["leve","média","pesada"].map(g=>`<div class="rk">${gl[g]}${armRank({c:g})?"":" · sem treino"}</div>`+Object.entries(CARM).filter(([k,a])=>a.c===g).map(([k,a])=>`<button class="it2${S.armor===k?" cur":""}" data-a="arm:${k}"><span class="l"><b>${esc(a.n)} · +${a.ac} CA</b><small>limite DES ${sign(a.cap)}${a.str?` · FOR ${sign(a.str)}`:""}${a.chk?` · −${a.chk} nos testes`:""}${a.spd?` · −${String(a.spd).replace(".",",")} m`:""} · ${coin(a.p)}${a.x?" · "+esc(a.x):""}</small></span><span class="r">${S.armor===k?"✓":""}</span></button>`).join("")).join("")+`<label class="mut" style="display:block;margin-top:10px">Runa de potência (bônus de item)<select id="aPot" class="w">${[0,1,2,3].map(v=>`<option value="${v}" ${(+S.armPot||0)===v?"selected":""}>${v?"+"+v:"nenhuma"}</option>`).join("")}</select></label><label class="erow" style="margin-top:8px"><span>Ao escolher, pôr no inventário</span><input type="checkbox" id="aInv" ${DRAFT.aInv?"checked":""} style="width:24px;height:24px"></label><label class="erow"><span>Ao escolher, pagar do dinheiro</span><input type="checkbox" id="aPay" ${DRAFT.aPay?"checked":""} style="width:24px;height:24px"></label>`,
+    save(){S.armPot=+$("aPot").value||0}}}
+  case"weapon":return{t:"Arma equipada",b:Object.entries(allW()).map(([k,w])=>`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:8px"><button class="w tog${curW()===w?" on":""}" data-a="wpn:${k}" style="flex:1;text-align:left">${esc(w.n)} · ${w.dmg} ${esc(w.t)}</button>${S.wpns&&S.wpns[k]?`<button data-a="wdel:${k}" aria-label="Tirar ${esc(w.n)}" style="flex:none">×</button>`:""}</div>`).join("")+`<button class="w" data-o="wcat" style="margin:4px 0 8px">+ Arma da lista…</button>`+``};
   case"innring":return{t:"Anel \"Sempre na Escuridão\"",info:1,b:`<p style="font-size:16px">Enquanto usa o anel, você tem <b>visão no escuro</b>: enxerga na escuridão total como se fosse penumbra, em preto e branco.</p><p>O anel também permite criar escuridão 1 vez por dia e dá +2 em Furtividade, conforme a descrição do mestre.</p><p class="mut">Item da campanha: confira os detalhes com o mestre.</p>`};
   case"ta":{const a=turnActs().find(x=>x.id===arg);if(!a)return null;if(a.goDrain)return ED("drain");const why=actState(a),nt=notes(a.tr||"");
     const co=a.cost==="var"?(DRAFT.cost||Math.max(1,Math.min(3,S.turn.left))):a.cost;
@@ -1432,9 +1529,11 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     save(){const n=$("nN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const dm=$("nD").value.replace(/\s/g,"");const foc=$("nFoc")&&$("nFoc").checked;S.custom[n]={r:+$("nR").value,a:$("nA").value,m:$("nM").value.trim()||"—",d:$("nT").value.trim(),atk:$("nAtk").checked?1:0,dmg:/^\d+d\d+([+]\d+)?$/.test(dm)?dm:undefined};if(foc){S.focusSp=S.focusSp||[];if(!S.focusSp.includes(n))S.focusSp.push(n)}else if(!S.book.includes(n))S.book.push(n)}};
   case"newfeat":return{t:"Talento de outro livro",label:"Adicionar talento",b:`<input id="fN" class="w" placeholder="Nome"><select id="fT" class="w" style="margin-top:8px"><option value="Classe">Feiticeira</option><option>Perícia</option><option>Geral</option><option>Ancestralidade</option><option>Outro</option></select><textarea id="fD" rows="3" class="w" style="margin-top:8px" placeholder="O que faz"></textarea>`,
     save(){const n=$("fN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}S.feats.push({id:uid(),n,t:$("fT").value,l:L(),d:$("fD").value.trim()})}};
-  case"item":case"newitem":{const it=kind==="item"?S.inv.find(i=>i.id===arg):{n:"",q:1,b:.1,l:S.locF!=="Tudo"?S.locF:"Mochila",d:""};if(!it)return null;const locs=[...new Set(S.inv.map(i=>i.l))];
-    return{t:kind==="item"?"Editar item":"Novo item",label:kind==="item"?"Salvar":"Adicionar item",b:`<input id="eN" class="w" value="${esc(it.n)}" placeholder="Nome do item"><div class="grid" style="margin-top:8px"><label class="mut">Quantidade<input id="eQ" type="number" inputmode="numeric" value="${it.q}" class="w"></label><label class="mut">Volume<select id="eB" class="w">${[[0,"— nada"],[.1,"L leve"],[1,"1"],[2,"2"],[3,"3"]].map(([v,l])=>`<option value="${v}" ${+v===+it.b?"selected":""}>${l}</option>`).join("")}</select></label><label class="mut">Onde<input id="eL" list="locs" value="${esc(it.l)}" class="w"></label></div><datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist><input id="eD" class="w" style="margin-top:8px" value="${esc(it.d)}" placeholder="Nota (opcional)">${kind==="item"?`<button class="w" data-a="idel" style="margin-top:10px;color:var(--bad)">${DRAFT.del?"Será apagado ao salvar (toque para desfazer)":"Apagar item"}</button>`:""}`,
-      save(){const n=$("eN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const v={n,q:Math.max(0,+$("eQ").value||0),b:+$("eB").value,l:$("eL").value.trim()||"Mochila",d:$("eD").value.trim()};
+  case"item":case"newitem":{const pk=kind==="newitem"&&DRAFT.pick!=null?CITEM[DRAFT.pick]:null;const it=kind==="item"?S.inv.find(i=>i.id===arg):pk?{n:pk[0],q:1,b:pk[1],l:S.locF!=="Tudo"?S.locF:"Mochila",d:pk[3]}:{n:"",q:1,b:.1,l:S.locF!=="Tudo"?S.locF:"Mochila",d:""};if(!it)return null;const locs=[...new Set(S.inv.map(i=>i.l))];
+    const cq=(DRAFT.cq||"").toLowerCase(),cl=kind==="newitem"?CITEM.map((x,ix)=>[x,ix]).filter(([x])=>!cq||x[0].toLowerCase().includes(cq)).slice(0,cq?40:8):[];
+    const catH=kind==="newitem"?`<div class="rk" style="margin-top:0">Itens comuns</div><input id="cq" class="w" placeholder="Buscar (ex.: corda, poção, tocha)" value="${esc(DRAFT.cq||"")}"><div style="margin:6px 0 4px">${cl.map(([x,ix])=>`<button class="it2${DRAFT.pick===ix?" cur":""}" data-a="cpick:${ix}"><span class="l"><b>${esc(x[0])}</b><small>${coin(x[2])} · Volume ${x[1]===.1?"L":x[1]||"—"}${x[3]?" · "+esc(x[3]):""}</small></span><span class="r">${DRAFT.pick===ix?"✓":"›"}</span></button>`).join("")}${!cq?`<p class="mut" style="margin:4px 0;font-size:13px">Busque para ver os outros ${CITEM.length-8} itens.</p>`:""}</div>${pk?`<label class="erow"><span>Pagar ${coin(pk[2])} cada do dinheiro</span><input type="checkbox" id="ePay" style="width:24px;height:24px"></label>`:""}<div class="rk">Ou escreva o seu</div>`:"";
+    return{t:kind==="item"?"Editar item":"Novo item",label:kind==="item"?"Salvar":"Adicionar item",b:catH+`<input id="eN" class="w" value="${esc(it.n)}" placeholder="Nome do item"><div class="grid" style="margin-top:8px"><label class="mut">Quantidade<input id="eQ" type="number" inputmode="numeric" value="${it.q}" class="w"></label><label class="mut">Volume<select id="eB" class="w">${[[0,"— nada"],[.1,"L leve"],[1,"1"],[2,"2"],[3,"3"]].map(([v,l])=>`<option value="${v}" ${+v===+it.b?"selected":""}>${l}</option>`).join("")}</select></label><label class="mut">Onde<input id="eL" list="locs" value="${esc(it.l)}" class="w"></label></div><datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist><input id="eD" class="w" style="margin-top:8px" value="${esc(it.d)}" placeholder="Nota (opcional)">${kind==="item"?`<button class="w" data-a="idel" style="margin-top:10px;color:var(--bad)">${DRAFT.del?"Será apagado ao salvar (toque para desfazer)":"Apagar item"}</button>`:""}`,
+      save(){const n=$("eN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const v={n,q:Math.max(0,+$("eQ").value||0),b:+$("eB").value,l:$("eL").value.trim()||"Mochila",d:$("eD").value.trim()};if(pk&&$("ePay")&&$("ePay").checked&&!payCp(pk[2]*v.q)){$("edErr").textContent="Dinheiro insuficiente.";return false}
         if(kind==="newitem")S.inv.push({id:uid(),...v});else if(DRAFT.del)S.inv=S.inv.filter(i=>i.id!==arg);else Object.assign(it,v)}}}
   case"money":{const m=S.money,tot=m.pp*10+m.gp+m.sp/10+m.cp/100;return{t:"Dinheiro",b:`<div style="font-family:Lexend,sans-serif;font-size:36px;font-weight:700">${tot.toLocaleString("pt-BR",{maximumFractionDigits:2})} PO</div>
     <div class="row" style="margin-top:8px"><input id="mIn" type="number" inputmode="decimal" placeholder="valor em PO" style="width:130px"><button data-a="mon:1">Ganhar</button><button data-a="mon:-1">Gastar</button></div>
@@ -1461,7 +1560,11 @@ function act0(a){const p=a.split(":");const v=+p[p.length-1];
   case"mystic":S.mystic=!S.mystic;break;case"shield":S.shield=!S.shield;break;
   case"cd":{const o=S.cond[p[1]]||0;S.cond[p[1]]=Math.max(0,Math.min(4,c(p[1])+v));if(p[1]==="drenado"){const n=S.cond.drenado;if(n>o)S.hp=Math.max(0,S.hp-L()*(n-o));else if(n<o&&SNAP){const s0=(JSON.parse(SNAP).cond||{}).drenado||0;const back=Math.max(0,Math.min(o-n,o-s0));S.hp=Math.min(hpMax(),S.hp+L()*back)}}}if(p[1]==="morrendo"&&c("morrendo"))S.cond.inconsciente=1;break;case"ct":S.cond[p[1]]=c(p[1])?0:1;break;case"clearc":S.cond={};S.pers="";break;case"eot":if(c("amedrontado"))S.cond.amedrontado=c("amedrontado")-1;break;
   case"focus":S.focus=S.focus?0:1;break;case"drain":S.drain[p[1]]=!S.drain[p[1]];break;
-  case"wpn":S.weapon=p[1];break;case"tcost":DRAFT.cost=v;break;case"tslot":DRAFT.slot=p[1]+"-"+p[2];break;case"drainuse":S.drain[p[1]]=true;S.used[p[1]+"-"+p[2]]=false;break;case"fxr":{const f=S.fx.find(x=>x.id===EDIT.slice(3));if(f)f.r=Math.max(1,f.r+v);break}case"fxdel":DRAFT.del=!DRAFT.del;break;case"tend":S.turn.on=false;S.turn.hist=[];S.turn.round=0;S.fx=S.fx.filter(f=>f.r>10&&f.kind!=="shield");if(S.shield)S.shield=false;EDIT=null;SNAP=null;persist();$("sheet").classList.remove("on");render();toast("Combate encerrado.");return;case"najon":S.naj=true;S.najOn=true;S.sn=14;addFx("Najini",10,{kind:"naj"});break;case"najoff":S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj");break;case"najreset":S.naj=false;S.najOn=false;S.sn=14;break;case"foc":S.focus=Math.max(0,Math.min(S.focusMax||1,S.focus+v));break;case"focm":S.focusMax=Math.max(1,Math.min(3,(S.focusMax||1)+v));S.focus=Math.min(S.focus,S.focusMax);break;case"spent":{const r=p[1],n=slotsAt(+r,L());S.spent[r]=Math.max(0,Math.min(n,(S.spent[r]||0)-v));break}case"sn":S.sn=Math.max(0,Math.min(14,S.sn+v));if(!S.sn){S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj")}break;
+  case"wpn":S.weapon=p[1];break;
+  case"wdel":if(S.wpns){delete S.wpns[p[1]];if(S.weapon===p[1])S.weapon=Object.keys(WPN)[0]}break;
+  case"wadd":{const w=CW[p[1]];if(!w)break;DRAFT.wInv=$("wInv")?$("wInv").checked:true;DRAFT.wPay=$("wPay")?$("wPay").checked:false;if(DRAFT.wPay&&!payCp(w.p)){$("edErr").textContent="Dinheiro insuficiente.";return}const k="c_"+p[1];S.wpns=S.wpns||{};S.wpns[k]=JSON.parse(JSON.stringify(w));S.weapon=k;if(DRAFT.wInv)S.inv.push({id:uid(),n:w.n,q:1,b:w.b,l:"Vestido",d:wDesc(w)});toast(w.n+" adicionada e equipada.");EDIT="weapon";break}
+  case"arm":{const k=p[1]||"";DRAFT.aInv=$("aInv")&&$("aInv").checked;DRAFT.aPay=$("aPay")&&$("aPay").checked;const a=CARM[k];if(a&&DRAFT.aPay&&S.armor!==k&&!payCp(a.p)){$("edErr").textContent="Dinheiro insuficiente.";return}if(a&&DRAFT.aInv&&S.armor!==k)S.inv.push({id:uid(),n:a.n,q:1,b:a.b,l:"Vestido",d:`+${a.ac} CA`});S.armor=k||null;break}
+  case"cpick":{DRAFT.pick=+p[1];break}case"tcost":DRAFT.cost=v;break;case"tslot":DRAFT.slot=p[1]+"-"+p[2];break;case"drainuse":S.drain[p[1]]=true;S.used[p[1]+"-"+p[2]]=false;break;case"fxr":{const f=S.fx.find(x=>x.id===EDIT.slice(3));if(f)f.r=Math.max(1,f.r+v);break}case"fxdel":DRAFT.del=!DRAFT.del;break;case"tend":S.turn.on=false;S.turn.hist=[];S.turn.round=0;S.fx=S.fx.filter(f=>f.r>10&&f.kind!=="shield");if(S.shield)S.shield=false;EDIT=null;SNAP=null;persist();$("sheet").classList.remove("on");render();toast("Combate encerrado.");return;case"najon":S.naj=true;S.najOn=true;S.sn=14;addFx("Najini",10,{kind:"naj"});break;case"najoff":S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj");break;case"najreset":S.naj=false;S.najOn=false;S.sn=14;break;case"foc":S.focus=Math.max(0,Math.min(S.focusMax||1,S.focus+v));break;case"focm":S.focusMax=Math.max(1,Math.min(3,(S.focusMax||1)+v));S.focus=Math.min(S.focus,S.focusMax);break;case"spent":{const r=p[1],n=slotsAt(+r,L());S.spent[r]=Math.max(0,Math.min(n,(S.spent[r]||0)-v));break}case"sn":S.sn=Math.max(0,Math.min(14,S.sn+v));if(!S.sn){S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj")}break;
   case"at":S.attr[p[1]]=Math.max(-5,Math.min(7,A(p[1])+v));break;
   case"skr":{const k=EDIT.slice(6),old=S.sk[k]||0;S.skLog=(S.skLog||[]).filter(x=>!(x.s===k&&x.to>v));if(v>old&&L()>1)for(let r=old+1;r<=v;r++)S.skLog.push({s:k,to:r,lvl:L()});S.sk[k]=v;break}
   case"idel":case"ndel":DRAFT.del=!DRAFT.del;break;
@@ -1485,12 +1588,12 @@ function render(){
   $("mDefs").innerHTML=[["CA",AC(),0],["Fortitude",fort(),1],["Reflexos",ref(),1],["Vontade",will(),1],["Percepção",per(),1],["CD de magia",DCv(),0],["Atq. magia",spAtk(),1],["Desloc.",speed(),0],["Iniciativa",init(),1]].map(([k,v,r])=>`<div class="stat"><div class="k">${k}</div><div class="v${red?" mod":""}">${r?sign(v):v}</div></div>`).join("");
   {let t=0,f=0;for(let r=1;r<=10;r++){const n=slotsAt(r,L());t+=n;f+=n-(S.spent[r]||0)}
   $("mRes").innerHTML=`<button class="it2" data-sub2="magias:slots"><span class="l"><b>Espaços de magia</b><small>na aba Magias</small></span><span class="r">${f} de ${t} livres ›</span></button>`+row("focus",`<b>Pontos de foco</b><small>para magias de foco</small>`,S.focus+" / "+(S.focusMax||1))+row("hero",`<b>Pontos de Heroísmo</b><small>rerrolar ou escapar da morte</small>`,(S.hero??1)+" / 3")}
-  {const w=WPN[S.weapon||"adaga"],pen=Math.max(c("amedrontado"),c("enjoado"),w.at==="DES"?c("desajeitado"):c("enfraquecido")),atk=A(w.at)+prof(R.wpn())-pen-pr(),m=w.agile?[0,4,8]:[0,5,10],fd=A("FOR")-c("enfraquecido");
-   $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:Lexend,sans-serif;font-size:22px">${w.n}</b><span class="pill">${w.agile?"1 mão":"1 ou 2 mãos"}</span></div>
+  {const w=curW(),atk=watk(w),m=wAg(w)?[0,4,8]:[0,5,10];
+   $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:Lexend,sans-serif;font-size:22px">${w.n}</b><span class="pill">${w.hands||(w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão")}</span></div>
    <div class="ref"><span>Golpe ◆<small>1º / 2º / 3º ataque</small></span><b>${m.map(x=>sign(atk-x)).join(" / ")}</b></div>
-   <div class="ref"><span>Dano</span><b>${w.dmg}${fd?sign(fd):""} ${w.t}${w.dmg2?` (2 mãos: ${w.dmg2}${fd?sign(fd):""})`:""}</b></div>
-   <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${w.tr.map(t=>`<button class="trb" data-trait="${t}">${TRAITS[t][0]}</button>`).join("")}</div>
-   <p class="mut" style="margin:6px 0 0;font-size:13px">${w.note}</p>`}
+   <div class="ref"><span>Dano</span><b>${wdmg(w)} ${w.t}${w.d2||w.dmg2?` (2 mãos: ${wdmg(Object.assign({},w,{dmg:w.d2||w.dmg2}))})`:""}</b></div>${w.c==="m"&&!martRank()?`<p class="mut" style="margin:4px 0 0;font-size:13px;color:var(--bad)">Sem treino em armas marciais: o ataque não soma o nível.</p>`:""}
+   <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${(w.tr||wTr(w)).filter(t=>TRAITS[t]).map(t=>`<button class="trb" data-trait="${t}">${t==="VERSATILE"&&w.v?"Versátil "+w.v:t==="THROWN"&&w.thr?"Arremesso "+String(w.thr).replace(".",",")+" m":t==="TWOHAND"&&(w.d2||w.dmg2)?"Duas mãos "+(w.d2||w.dmg2):TRAITS[t][0]}</button>`).join("")}</div>
+   <p class="mut" style="margin:6px 0 0;font-size:13px">${esc(w.note||wDesc(w))}</p>`}
   let sh="";for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;const u=S.spent[r]||0,list=S.book.filter(x=>spell(x)&&spell(x).r===r);
     sh+=`<button class="it2" data-o="rank:${r}"><span class="l"><b>${r}º círculo</b><small><span class="pips" style="justify-content:flex-start">${Array.from({length:n},(_,i)=>`<span class="pip${i<n-u?" on":""}" style="font-size:20px">●</span>`).join("")}</span></small></span><span class="r">${n-u} de ${n} ›</span></button>`;
     sh+=list.map(x=>row("sp:"+x,`<b>${esc(pn(x))}</b><small>${esc(spell(x).a)}</small>`,"")).join("")||`<p class="mut" style="margin:0 0 8px">Nenhuma magia de ${r}º círculo no repertório.</p>`}
@@ -1522,6 +1625,7 @@ function render(){
   $("prog").innerHTML=Array.from({length:20},(_,i)=>i+1).map(l=>`<div class="erow" style="justify-content:flex-start;${l===L()?"background:var(--acc2);border-radius:8px;padding-inline:8px;":""}${l>L()?"opacity:.75":""}"><b style="width:28px;flex:none">${l}</b><div style="flex:1;font-size:15px">${CLASSF[l]}</div>${l<=L()?`<span class="pill">feito</span>`:""}</div>`).join("");
   /* itens */
   let bag=0,rest=0;S.inv.forEach(i=>{const v=i.b*i.q;if(i.l==="Mochila")bag+=v;else rest+=v});
+  {const a=curArm();$("armTxt").innerHTML=a?`<b style="color:var(--ink)">${esc(a.n)}${+S.armPot?" +"+S.armPot:""}</b> · CA ${AC()} · limite DES ${sign(a.cap)}${armRank(a)?"":` · <span style="color:var(--bad)">sem treino</span>`}${armMeets(a)?"":` · <span style="color:var(--bad)">falta Força: −${a.chk} nos testes${a.spd?`, −${String(a.spd).replace(".",",")} m`:""}</span>`}`:`Nenhuma · CA ${AC()}. Toque para vestir uma.`}
   const bulk=Math.round((rest+Math.max(0,bag-2))*10)/10,enc=5+A("FOR"),lim=10+A("FOR"),w=Math.floor(bulk+1e-9),lt=Math.round((bulk-w)*10);
   $("bulkTxt").innerHTML=`<b>${w} de Volume</b>${bulk>lim?" · acima do máximo":bulk>enc?" · sobrecarregado":""}${lt?`<div class="mut">+ ${lt} ${lt>1?"itens leves (L) que ainda não contam":"item leve (L) que ainda não conta"}: faltam ${10-lt} pra virar +1</div>`:""}`;
   $("bulkLim").textContent=`limite ${enc} · máx. ${lim}`;$("bulkBar").style.width=Math.min(100,bulk/lim*100)+"%";$("bulkBar").classList.toggle("bad",bulk>enc);
@@ -1615,7 +1719,7 @@ $("tsheet").addEventListener("click",e=>{if(e.target.id==="tsheet")$("tsheet").c
 document.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.mc){S.money[t.dataset.mc]=Math.max(0,parseInt(t.value)||0);render()}
   else if(t.id==="persIn")S.pers=t.value;
-  else if(t.id==="nSearch")renderNotes();else if(t.id==="cSearch")renderCat();else if(t.id==="gSearch")renderGloss();else if(t.id==="lSearch")renderLearn()});
+  else if(t.id==="nSearch")renderNotes();else if(t.id==="cSearch")renderCat();else if(t.id==="gSearch")renderGloss();else if(t.id==="lSearch")renderLearn();else if(t.id==="wq"){DRAFT.wq=t.value;const pos=t.selectionStart;drawEd();const n=$("wq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}else if(t.id==="cq"){DRAFT.cq=t.value;const pos=t.selectionStart;drawEd();const n=$("cq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 window.addEventListener("beforeunload",e=>{if(EDIT&&JSON.stringify(S)!==SNAP){e.preventDefault();e.returnValue=""}});
 netLoad();
 render();
