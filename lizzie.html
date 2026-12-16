@@ -576,7 +576,7 @@ function checks(){const w=[],l=L(),e=expAdj(l),nm={"Classe":"de feiticeira","Per
 const skIncLv=l=>l>=3&&l%2===1;
 function skLogWarn(w){const by={};(S.skLog||[]).forEach(x=>{by[x.lvl]=(by[x.lvl]||0)+1});Object.entries(by).forEach(([lv,n])=>{lv=+lv;const ok=skIncLv(lv)?1:0;if(n>ok)w.push(["aviso",ok?`Nível ${lv}: ${n} aumentos de perícia registrados, a classe dá 1.`:`Nível ${lv}: aumento de perícia registrado, mas a classe não dá aumento nesse nível (só nos níveis ímpares a partir do 3). Pode ser de talento.`])})}
 const gainsAt=l=>{const g=[];if(l%2===0)g.push("1 talento de feiticeira","1 talento de perícia");if([3,7,11,15,19].includes(l))g.push("1 talento geral");if([5,9,13,17].includes(l))g.push("1 talento de ancestralidade");if(l>=3&&l%2===1)g.push("1 aumento de perícia");if(l%5===0)g.push("4 aumentos de atributo");return g};
-const slotsAt=(r,l)=>r===10?(l>=20?1:0):(l>=2*r?4:l===2*r-1?3:0);
+const slotsAt=(r,l)=>r===10?(l>=19?1:0):(l>=2*r?4:l===2*r-1?3:0);
 const maxRank=l=>{let m=0;for(let r=1;r<=10;r++)if(slotsAt(r,l))m=r;return m};
 
 /* ====== magias ====== */
@@ -1048,7 +1048,7 @@ const CANTS=()=>S.book.filter(n=>spell(n)&&spell(n).r===0);
 const L=()=>S.lvl;
 const prof=r=>r?2*r+L():0;
 function bulkNow(){let bag=0,rest=0;(S.inv||[]).forEach(i=>{const v=i.b*i.q;if(i.l==="Mochila")bag+=v;else rest+=v});return Math.round((rest+Math.max(0,bag-2))*10)/10}
-const overB=()=>bulkNow()>5+A("FOR");
+const overB=()=>Math.floor(bulkNow())>5+A("FOR");
 const c=k=>Math.max(S.cond[k]||0,k==="desajeitado"&&overB()?1:0);
 const speed=()=>{const m=7.5+(S.feats.some(f=>/^fleet\b/i.test(f.n))?1.5:0)-(overB()?3:0);return String(m).replace(".",",")+" m"};
 const offg=()=>!!(c("desprevenido")||c("agarrado")||c("contido")||c("deitado")||c("paralisado")||c("confuso")||c("inconsciente"));
@@ -1097,13 +1097,17 @@ const netBase=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET
 const netOn=()=>!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
 function netSnap(){const t=S.turn||{};return{n:APPNAME,cls:APPCLS,lvl:L(),hp:S.hp,max:hpMax(),tmp:S.tmp||0,ac:AC(),fort:fort(),ref:ref(),will:will(),per:per(),dc:typeof DCv==="function"?DCv():0,spd:speed(),
   cond:Object.fromEntries(Object.entries(S.cond||{}).filter(([k,v])=>v)),pers:S.pers||"",shield:!!S.shield,fx:(S.fx||[]).map(f=>({n:f.n,r:f.r})),hero:S.hero??1,xp:S.xp||0,
-  turn:{on:!!t.on,left:t.left||0,react:t.react!==false},extra:typeof netExtra==="function"?netExtra():"",t:Date.now()}}
-function netPush(){if(!netOn())return;clearTimeout(NET.timer);NET.timer=setTimeout(()=>{fetch(netBase()+"/players/"+APPID+".json",{method:"PUT",body:JSON.stringify(netSnap())}).then(r=>{NET.ok=r.ok;NET.lastErr=r.ok?"":"Erro "+r.status;netStatus()}).catch(()=>{NET.ok=false;NET.lastErr="Sem conexão";netStatus()})},500)}
+  turn:{on:!!t.on,left:t.left||0,react:t.react!==false},inv:(S.inv||[]).map(i=>[i.n,+i.q||1]),money:Object.assign({pp:0,gp:0,sp:0,cp:0},S.money||{}),extra:typeof netExtra==="function"?netExtra():"",t:Date.now()}}
+function netPush(){if(!netOn())return;clearTimeout(NET.timer);NET.timer=setTimeout(()=>{fetch(netBase()+"/players/"+APPID+".json",{method:"PUT",body:JSON.stringify(netSnap())}).then(r=>{NET.ok=r.ok;if(r.ok)NET.pushed=true;NET.lastErr=r.ok?"":"Erro "+r.status;netStatus()}).catch(()=>{NET.ok=false;NET.lastErr="Sem conexão";netStatus()})},500)}
+function netHB(away){if(!netOn()||!NET.pushed)return;try{fetch(netBase()+"/players/"+APPID+".json",{method:"PATCH",keepalive:true,body:JSON.stringify(away?{away:true}:{t:Date.now(),away:null})}).catch(()=>{})}catch(_){}}
+setInterval(()=>{if(document.visibilityState!=="hidden")netHB(false)},30000);
+document.addEventListener("visibilitychange",()=>netHB(document.visibilityState==="hidden"));
+addEventListener("pagehide",()=>netHB(true));
 function netApply(id,cmd){if(!cmd||typeof cmd!=="object")return;const v=+cmd.v||0;let msg="";
   if(cmd.k==="dmg"){const b=S.hp;let d=v;if(S.tmp>0){const u=Math.min(S.tmp,d);S.tmp-=u;d-=u}S.hp=Math.max(0,S.hp-d);hpHook(b,true);msg=`Mestre: −${v} PV`}
   else if(cmd.k==="heal"){const b=S.hp;S.hp=Math.min(hpMax(),S.hp+v);hpHook(b,false);msg=`Mestre: +${v} PV`}
   else if(cmd.k==="tmp"){S.tmp=Math.max(S.tmp||0,v);msg=`Mestre: ${v} PV temporários`}
-  else if(cmd.k==="cond"){S.cond[cmd.c]=v;msg=`Mestre: ${(COND.find(x=>x[0]===cmd.c)||[0,cmd.c])[1]} ${v?(v>1||COND.find(x=>x[0]===cmd.c&&x[3])?v:""):"removido"}`}
+  else if(cmd.k==="cond"){const o=S.cond[cmd.c]||0;S.cond[cmd.c]=v;if(cmd.c==="drenado"&&v>o)S.hp=Math.max(0,S.hp-L()*(v-o));msg=`Mestre: ${(COND.find(x=>x[0]===cmd.c)||[0,cmd.c])[1]} ${v?(v>1||COND.find(x=>x[0]===cmd.c&&x[3])?v:""):"removido"}`}
   else if(cmd.k==="xp"){S.xp=(S.xp||0)+v;msg=`Mestre: +${v} XP`}
   else if(cmd.k==="item"){S.inv.push({id:uid(),n:cmd.n||"Item",q:+cmd.q||1,b:+cmd.b||0,l:"Mochila",d:cmd.d||"Recebido do mestre"});msg=`Mestre: você recebeu ${cmd.n}`}
   else if(cmd.k==="money"){S.money.gp=(S.money.gp||0)+v;msg=`Mestre: +${v} po`}
@@ -1114,7 +1118,7 @@ function netApply(id,cmd){if(!cmd||typeof cmd!=="object")return;const v=+cmd.v||
 function netCombat(c){const prev=NET.combat;NET.combat=c&&c.on?c:null;ensureTurn();
   if(NET.combat&&!S.turn.on){S.turn.on=true;S.fx.forEach(f=>f.sust=true);startRound(true);toast("O mestre começou o combate.")}
   else if(!NET.combat&&prev&&S.turn.on){S.turn.on=false;S.turn.hist=[];S.turn.round=0;S.fx=S.fx.filter(f=>f.r>10&&f.kind!=="shield");S.shield=false;toast("Combate encerrado pelo mestre.")}
-  if(NET.combat&&NET.combat.cur===APPID&&(!prev||prev.cur!==APPID)){toast("É a sua vez!");try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}}
+  if(NET.combat&&NET.combat.cur===APPID&&(!prev||prev.cur!==APPID)){if(S.turn.on&&!S.turn.begun){const m=beginTurn(false);if(m.length)setTimeout(()=>toast("Início do turno · "+m.join(" · ")),2300)}toast("É a sua vez!");try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}}
   if(!EDIT)persist();render()}
 function netSSE(path,fn){const es=new EventSource(netBase()+path+".json");let data=null;
   const set=(p,d,patch)=>{if(p==="/"){if(patch&&data&&typeof data==="object")Object.assign(data,d);else data=d}else{data=data&&typeof data==="object"?data:{};const ks=p.split("/").filter(Boolean);let o=data;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]&&typeof o[ks[i]]==="object"?o[ks[i]]:{};o=o[ks[i]]}const k=ks[ks.length-1];if(patch&&d&&typeof d==="object")o[k]=Object.assign(o[k]||{},d);else if(d===null)delete o[k];else o[k]=d}fn(data,p,d)};
@@ -1156,15 +1160,18 @@ const mapPen=agile=>{const a=S.turn.atk;return a===0?0:a===1?(agile?4:5):(agile?
 function addFx(n,r,o={}){S.fx=S.fx.filter(f=>f.n!==n);S.fx.push({id:uid(),n,r,sus:!!o.sus,sust:true,kind:o.kind||""})}
 function fxEnd(f){if(f.kind==="naj"){S.najOn=false}if(f.kind==="shcd")S.shieldCD=false;if(f.kind==="shield")S.shield=false}
 function snapTurn(){const cp=JSON.parse(JSON.stringify(S));cp.turn.hist=[];S.turn.hist.push(JSON.stringify(cp));if(S.turn.hist.length>15)S.turn.hist.shift()}
-function startRound(first){
-  const msgs=[];
-  if(!first){if(c("amedrontado")){S.cond.amedrontado--;msgs.push("amedrontado −1")}if(S.pers)msgs.push("dano persistente + teste CD 15")}
-  S.turn.round=first?1:S.turn.round+1;
-  const base=3+(c("acelerado")?1:0);let left=base-Math.min(base,c("lento"));const st=c("atordoado");if(st){const lose=Math.min(st,left);left-=lose;S.cond.atordoado=st-lose}
+function endTurn(){const msgs=[];
+  if(c("amedrontado")){S.cond.amedrontado--;msgs.push("amedrontado −1")}if(S.pers)msgs.push("dano persistente + teste CD 15");
+  const keep=[];for(const f of S.fx){if(f.sus&&!f.sust){fxEnd(f);msgs.push(f.n+" acabou (não sustentou)");continue}keep.push(f)}S.fx=keep;
+  S.turn.begun=false;S.turn.hist=[];return msgs}
+function beginTurn(first){const msgs=[];
+  S.turn.round=first?1:(S.turn.round||0)+1;
+  const base=3+(c("acelerado")?1:0);const st=Math.min(c("atordoado"),base),sl=Math.min(c("lento"),base);let left=base-Math.max(st,sl);if(st){S.cond.atordoado=c("atordoado")-st;msgs.push(`atordoado: −${st} ${st>1?"ações":"ação"}${sl?" (já conta para o lento)":""}`)}
   S.turn.max=base;S.turn.left=Math.max(0,left);S.turn.react=true;S.turn.atk=0;S.turn.hist=[];
-  if(!first){const keep=[];for(const f of S.fx){if(f.sus&&!f.sust){fxEnd(f);msgs.push(f.n+" acabou (não sustentou)");continue}f.r--;if(f.r<=0){fxEnd(f);msgs.push(f.n+" acabou")}else{f.sust=false;keep.push(f)}}S.fx=keep}
+  if(!first){const keep=[];for(const f of S.fx){f.r--;if(f.r<=0){fxEnd(f);msgs.push(f.n+" acabou")}else{f.sust=false;keep.push(f)}}S.fx=keep}
   else S.fx.forEach(f=>f.sust=false);
-  return msgs}
+  S.turn.begun=true;return msgs}
+function startRound(first){if(first)return beginTurn(true);return endTurn().concat(beginTurn(false))}
 function spendRun(cost,fn){snapTurn();if(typeof cost==="number")S.turn.left-=cost;else if(cost==="r")S.turn.react=false;fn&&fn()}
 /* lista de ações do turno */
 function turnActs(){ensureTurn();const L2=[],w=WPN[S.weapon||"adaga"];
@@ -1344,8 +1351,8 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
         spendRun(co==="free"?null:co,()=>{a.run&&a.run();if(a.slotPick)S.used[DRAFT.slot]=true})}}}
   case"endturn":{const rem=[];if(c("morrendo"))rem.push(`No início do próximo turno: teste de recuperação CD ${10+c("morrendo")} (em Pontos de vida, na Mesa).`);if(c("amedrontado"))rem.push(`Amedrontado cai para ${c("amedrontado")-1}.`);if(S.pers)rem.push(`Dano persistente (${S.pers}): role o dano e faça teste puro CD 15.`);S.fx.filter(f=>f.sus&&!f.sust).forEach(f=>rem.push(`${f.n} acaba (não foi sustentada).`));S.fx.filter(f=>!f.sus&&f.r<=1).forEach(f=>rem.push(`${f.n} acaba.`));
     const base=3+(c("acelerado")?1:0),nx=Math.max(0,base-Math.min(base,c("lento"))-Math.min(c("atordoado"),base));
-    return{t:"Passar o turno",label:"Passar o turno",b:`${rem.length?`<div class="rk">No fim deste turno</div><ul class="gain">${rem.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<div class="rk">Próximo turno</div><p>Você volta com <b>${nx} ${nx===1?"ação":"ações"}</b> e a reação livre.${S.turn.left?` Sobraram ${S.turn.left} sem usar neste turno.`:""}</p><button class="w" data-a="tend" style="margin-top:10px">Encerrar o combate</button>`,
-      save(){if(NET.combat&&NET.combat.cur===APPID&&netOn())fetch(netBase()+"/gm/done.json",{method:"PUT",body:JSON.stringify({id:APPID,t:Date.now()})}).catch(()=>{});const m=startRound(false);this.done=m.length?"Novo turno · "+m.join(" · "):"Novo turno."}}}
+    return{t:"Passar o turno",label:"Passar o turno",b:`${rem.length?`<div class="rk">No fim deste turno</div><ul class="gain">${rem.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<div class="rk">Próximo turno</div><p>${NET.combat?"Quando a vez voltar pra você, ":""}Você volta com <b>${nx} ${nx===1?"ação":"ações"}</b>${NET.combat?" (conta lento e atordoado na hora)":""} e a reação livre.${S.turn.left?` Sobraram ${S.turn.left} sem usar neste turno.`:""}</p>${NET.combat?"":`<button class="w" data-a="tend" style="margin-top:10px">Encerrar o combate</button>`}`,
+      save(){if(NET.combat&&netOn()){fetch(netBase()+"/gm/done.json",{method:"PUT",body:JSON.stringify({id:APPID,t:Date.now()})}).catch(()=>{});const m=endTurn();this.done=m.length?"Turno encerrado · "+m.join(" · "):"Turno encerrado. A vez passou.";return}const m=startRound(false);this.done=m.length?"Novo turno · "+m.join(" · "):"Novo turno."}}}
   case"fx":{const f=S.fx.find(x=>x.id===arg);if(!f)return null;return{t:esc(f.n),b:`<div class="erow"><b>Duração (rodadas)</b>${stp("fxr",f.r)}</div><p class="hint">1 minuto = 10 rodadas. Desconta 1 a cada turno seu.</p><button class="w" data-a="fxdel" style="margin-top:10px;color:var(--bad)">${DRAFT.del?"Será removido ao salvar (toque para desfazer)":"Remover efeito"}</button>`,save(){if(DRAFT.del){fxEnd(f);S.fx=S.fx.filter(x=>x.id!==f.id)}}}}
   case"fxadd":return{t:"Novo efeito",label:"Adicionar",b:`<input id="fxN" class="w" placeholder="Nome (ex.: Haste do clérigo, Bless)"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px"><input id="fxV" type="number" inputmode="numeric" value="1"><select id="fxU"><option value="1">rodadas</option><option value="10">minutos</option></select></div><label class="row mut" style="margin-top:6px"><input type="checkbox" id="fxS" style="min-height:0;width:22px;height:22px"> é sustentada (precisa da ação Sustentar)</label>`,
     save(){const n=$("fxN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}addFx(n,Math.max(1,(+$("fxV").value||1)*(+$("fxU").value)),{sus:$("fxS").checked});S.fx[S.fx.length-1].sust=true}};
@@ -1409,7 +1416,7 @@ function act0(a){const p=a.split(":");const v=+p[p.length-1];
   case"hp":if(v<0&&S.tmp>0){const x=Math.min(S.tmp,-v);S.tmp-=x;S.hp=Math.max(0,S.hp+v+x)}else S.hp=Math.min(hpMax(),Math.max(0,S.hp+v));break;
   case"hpx":{const n=Math.abs(+$("hpIn").value||0);if(!n)return;if(p[1]==="dmg"){const x=Math.min(S.tmp,n);S.tmp-=x;S.hp=Math.max(0,S.hp-(n-x))}else if(p[1]==="heal")S.hp=Math.min(hpMax(),S.hp+n);else S.tmp=Math.max(S.tmp,n);break}
   case"mystic":S.mystic=!S.mystic;break;case"shield":S.shield=!S.shield;break;
-  case"cd":S.cond[p[1]]=Math.max(0,Math.min(4,c(p[1])+v));if(p[1]==="morrendo"&&c("morrendo"))S.cond.inconsciente=1;break;case"ct":S.cond[p[1]]=c(p[1])?0:1;break;case"clearc":S.cond={};S.pers="";break;case"eot":if(c("amedrontado"))S.cond.amedrontado=c("amedrontado")-1;break;
+  case"cd":{const o=S.cond[p[1]]||0;S.cond[p[1]]=Math.max(0,Math.min(4,c(p[1])+v));if(p[1]==="drenado"){const n=S.cond.drenado;if(n>o)S.hp=Math.max(0,S.hp-L()*(n-o));else if(n<o&&SNAP){const s0=(JSON.parse(SNAP).cond||{}).drenado||0;const back=Math.max(0,Math.min(o-n,o-s0));S.hp=Math.min(hpMax(),S.hp+L()*back)}}}if(p[1]==="morrendo"&&c("morrendo"))S.cond.inconsciente=1;break;case"ct":S.cond[p[1]]=c(p[1])?0:1;break;case"clearc":S.cond={};S.pers="";break;case"eot":if(c("amedrontado"))S.cond.amedrontado=c("amedrontado")-1;break;
   case"focus":S.focus=S.focus?0:1;break;case"drain":S.drain[p[1]]=!S.drain[p[1]];break;
   case"wpn":S.weapon=p[1];break;case"tcost":DRAFT.cost=v;break;case"tslot":DRAFT.slot=p[1]+"-"+p[2];break;case"drainuse":S.drain[p[1]]=true;S.used[p[1]+"-"+p[2]]=false;break;case"fxr":{const f=S.fx.find(x=>x.id===EDIT.slice(3));if(f)f.r=Math.max(1,f.r+v);break}case"fxdel":DRAFT.del=!DRAFT.del;break;case"tend":S.turn.on=false;S.turn.hist=[];S.turn.round=0;S.fx=S.fx.filter(f=>f.r>10&&f.kind!=="shield");if(S.shield)S.shield=false;EDIT=null;SNAP=null;persist();$("sheet").classList.remove("on");render();toast("Combate encerrado.");return;case"najon":S.naj=true;S.najOn=true;S.sn=14;addFx("Najini",10,{kind:"naj"});break;case"najoff":S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj");break;case"najreset":S.naj=false;S.najOn=false;S.sn=14;break;case"foc":S.focus=Math.max(0,Math.min(S.focusMax||1,S.focus+v));break;case"focm":S.focusMax=Math.max(1,Math.min(3,(S.focusMax||1)+v));S.focus=Math.min(S.focus,S.focusMax);break;case"spent":{const r=p[1],n=slotsAt(+r,L());S.spent[r]=Math.max(0,Math.min(n,(S.spent[r]||0)-v));break}case"sn":S.sn=Math.max(0,Math.min(14,S.sn+v));if(!S.sn){S.najOn=false;S.fx=S.fx.filter(f=>f.kind!=="naj")}break;
   case"at":S.attr[p[1]]=Math.max(-5,Math.min(7,A(p[1])+v));break;
