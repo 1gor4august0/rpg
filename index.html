@@ -255,7 +255,6 @@ details.full[open] summary::after{content:"▴"}
     <div id="cat" style="margin-top:8px"></div>
     <button class="w" data-o="newfeat" style="margin-top:6px">Talento de outro livro…</button>
   </div>
-  <div class="card" data-sub="evolucao"><div class="row sb"><h2>Experiência</h2><button data-o="xp">Editar</button></div><div id="xpBox"></div></div>
   <div class="card" data-sub="evolucao">
     <h2>Evolução da classe</h2>
     <div id="prog"></div>
@@ -1522,7 +1521,7 @@ function render(){
   $("najRule").innerHTML=gl("Agarrar: depois de acertar a mordida. Constrição: alvo agarrado; Atletismo +8 contra a CD de Fortitude dele. Sucesso: dano e imobilizado até o próximo turno da serpente. Falha: continua agarrado. Falha crítica: escapa.");
   /* mais */
   renderTurn();
-  $("xpBox").innerHTML=`<div class="row sb"><b>${S.xp||0} / 1000 XP</b>${(S.xp||0)>=1000?`<span style="color:var(--acc)">Pode subir de nível!</span>`:""}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,(S.xp||0)/10)}%"></i></div>`;netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}
+netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}
   renderNotes();
   const cats=[...new Set(ACTS.map(a=>a[0]))];
   $("aCat").innerHTML=cats.map(x=>`<button data-acat="${x}" class="${S.aCat===x?"acc":""}">${x}</button>`).join("");

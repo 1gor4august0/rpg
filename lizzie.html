@@ -244,7 +244,6 @@ details.full[open] summary::after{content:"▴"}
   <div class="card" data-sub="talentos" id="catCard">
     <button class="acc w" data-o="newfeat">Adicionar talento</button>
   </div>
-  <div class="card" data-sub="evolucao"><div class="row sb"><h2>Experiência</h2><button data-o="xp">Editar</button></div><div id="xpBox"></div></div>
   <div class="card" data-sub="evolucao">
     <h2>Evolução da classe</h2>
     <div id="prog"></div>
@@ -1469,7 +1468,7 @@ function render(){
   $("coins").innerHTML=[["pp","PL"],["gp","PO"],["sp","PP"],["cp","PC"]].map(([k,l])=>`<div class="stat"><div class="k">${l}</div><div class="v">${m[k]}</div></div>`).join("");
   /* mais */
   renderTurn();
-  $("xpBox").innerHTML=`<div class="row sb"><b>${S.xp||0} / 1000 XP</b>${(S.xp||0)>=1000?`<span style="color:var(--acc)">Pode subir de nível!</span>`:""}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,(S.xp||0)/10)}%"></i></div>`;netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}
+netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}
   renderNotes();
   const cats=[...new Set(ACTS.map(a=>a[0]))];
   $("aCat").innerHTML=cats.map(x=>`<button data-acat="${x}" class="${S.aCat===x?"acc":""}">${x}</button>`).join("");
