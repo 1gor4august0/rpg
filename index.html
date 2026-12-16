@@ -167,21 +167,10 @@ details.full[open] summary::after{content:"▴"}
     <p class="mut" style="margin:6px 0 0;font-size:13px">◆◆ para ativar, 1 vez por dia, 1 minuto. Cada rodada: 1 ação sua para comandar, senão ela só se defende. Até 9 m de você.</p>
   </div>
   <div class="card">
-    <div class="row sb"><h2>Magias de hoje</h2><button data-o="prep">Preparar</button></div>
-    <div id="mSlots"></div>
-  </div>
-  <div class="card">
     <h2>Inatos e sentidos</h2>
     <div id="mInn"></div>
   </div>
-  <div class="card">
-    <h2>Truques</h2>
-    <div id="mCants"></div>
-  </div>
-  <div class="card">
-    <h2>Reações</h2>
-    <div id="mReacts"></div>
-  </div>
+  <button class="w" data-t="turno" style="margin-top:4px">Ações, truques e reações: aba Turno ›</button>
 </section>
 
 <!-- TURNO -->
@@ -203,6 +192,14 @@ details.full[open] summary::after{content:"▴"}
 <!-- MAGIAS -->
 <section class="tab" id="t-magias">
   <div class="subnav" data-for="magias"></div>
+  <div class="card" data-sub="preparadas">
+    <div class="row sb"><h2>Magias de hoje</h2><button data-o="prep">Preparar</button></div>
+    <div id="mSlots"></div>
+  </div>
+  <div class="card" data-sub="preparadas">
+    <h2>Truques</h2>
+    <div id="pCants"></div>
+  </div>
   <div class="card" data-sub="grimorio">
     <div class="row sb"><h2>Grimório</h2><span class="pill" id="gCount"></span></div>
     <p class="mut" style="margin:0 0 8px" id="freeTxt"></p>
@@ -1074,7 +1071,10 @@ const spell=n=>S.custom[n]||SP[n];
 /* ====== cálculos ====== */
 const L=()=>S.lvl;
 const prof=r=>r?2*r+L():0;
-const c=k=>S.cond[k]||0;
+function bulkNow(){let bag=0,rest=0;(S.inv||[]).forEach(i=>{const v=i.b*i.q;if(i.l==="Mochila")bag+=v;else rest+=v});return Math.round((rest+Math.max(0,bag-2))*10)/10}
+const overB=()=>bulkNow()>5+A("FOR");
+const c=k=>Math.max(S.cond[k]||0,k==="desajeitado"&&overB()?1:0);
+const speed=()=>overB()?"4,5 m":"7,5 m";
 const offg=()=>!!(c("desprevenido")||c("agarrado")||c("contido")||c("deitado")||c("paralisado")||c("confuso")||c("inconsciente"));
 const fr=()=>c("amedrontado"),st=()=>c("estupefato"),pr=()=>c("deitado")?2:0;
 const WPN={adaga:{n:"Adaga",tr:["AGILE","FINESSE","THROWN","VERSATILE"],dmg:"1d4",t:"perfurante",at:"DES",agile:1,note:"Arremessada: ataque à distância com DES, incremento de 3 m."},cajado:{n:"Cajado (Najini)",tr:["TWOHAND","SIMPLE"],dmg:"1d4",dmg2:"1d8",t:"concussão",at:"FOR",note:"Com as duas mãos causa 1d8. Lembre: a Najini é ativada por ◆◆ a partir do cajado."}};
@@ -1107,7 +1107,7 @@ function dmgList(n,sp,rank){
 S.v3||(S.tab="mesa",S.sub={},S.v3=1);
 S.sub=Object.assign({magias:"grimorio",perso:"resumo",itens:"inventario",mais:"notas"},S.sub||{});S.aCat=S.aCat||"Combate";
 if(!["mesa","turno","magias","perso","itens","mais"].includes(S.tab))S.tab="mesa";
-const SUBS={magias:[["grimorio","Grimório"],["aprender","Aprender"]],perso:[["resumo","Resumo"],["pericias","Perícias"],["talentos","Talentos"],["evolucao","Evolução"]],itens:[["inventario","Inventário"],["dinheiro","Dinheiro"],["najini","Najini"]],mais:[["notas","Notas"],["acoes","Ações"],["regras","Regras"],["backup","Backup"]]};
+const SUBS={magias:[["preparadas","Preparadas"],["grimorio","Grimório"],["aprender","Aprender"]],perso:[["resumo","Resumo"],["pericias","Perícias"],["talentos","Talentos"],["evolucao","Evolução"]],itens:[["inventario","Inventário"],["dinheiro","Dinheiro"],["najini","Najini"]],mais:[["notas","Notas"],["acoes","Ações"],["regras","Regras"],["backup","Backup"]]};
 const UIK=["tab","sub","catT","catOpen","aCat","bookF","locF","tg"];
 const persist=()=>{try{localStorage.setItem("derikk",JSON.stringify(S))}catch(e){}};
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
@@ -1115,7 +1115,7 @@ let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;c
 
 
 /* ====== turno ====== */
-function ensureTurn(){S.turn=Object.assign({on:false,round:0,left:3,max:3,react:true,atk:0,hist:[]},S.turn||{});S.fx=S.fx||[];if(!TG.includes(S.tg))S.tg="Atacar"}
+function ensureTurn(){if(!S.v4p){S.v4p=1;S.sub.magias="preparadas"}if(S.hero===undefined)S.hero=1;S.turn=Object.assign({on:false,round:0,left:3,max:3,react:true,atk:0,hist:[]},S.turn||{});S.fx=S.fx||[];if(!TG.includes(S.tg))S.tg="Atacar"}
 const TG=["Atacar","Magias","Mover","Outros","Reações"];
 const COST={"◆":1,"◆◆":2,"◆◆◆":3,"◆ a ◆◆◆":"var","reação":"r"};
 const pips=n=>n==="r"?"reação":n==="free"?"livre":n==="var"?"◆ a ◆◆◆":"◆".repeat(n);
@@ -1152,7 +1152,7 @@ function turnActs(){ensureTurn();const L2=[],w=WPN[S.weapon||"adaga"];
   S.cants.filter(spell).forEach(n=>{const sp=spell(n),co=COST[sp.a];if(co===undefined||co==="r")return;
     L2.push({id:"ct:"+n,g:sp.atk?"Atacar":"Magias",n,sub:"truque",cost:co,tr:"spell conc manip"+(sp.atk?" atk":""),info:()=>{const dm=dmgList(n,sp,cRank())[0];return(sp.atk?sign(spAtk()-mapPen(false)):dm?`CD ${DCv()}`:"")+(dm?" · "+dm[1]:"")},spellN:n,rank:cRank(),run(){if(sp.atk)S.turn.atk++;if(isSus(n))addFx(n,10,{sus:true})}})});
   L2.push({id:"shield",g:"Magias",n:"Shield",sub:"inato",cost:1,tr:"spell conc",info:()=>`+1 CA · dureza ${shHard()}`,d:"+1 de circunstância na CA até o início do seu próximo turno e libera o Shield Block.",need:()=>S.shieldCD?"Em recarga (10 min) depois do bloqueio":S.shield?"Já está erguido":"",run(){S.shield=true;addFx("Shield erguido",1,{kind:"shield"})}});
-  L2.push({id:"stride",g:"Mover",n:"Andar",cost:1,tr:"move",info:()=>"7,5 m",d:"Move até o seu deslocamento."});
+  L2.push({id:"stride",g:"Mover",n:"Andar",cost:1,tr:"move",info:()=>speed()+(overB()?" (sobrecarregado)":""),d:"Move até o seu deslocamento."});
   L2.push({id:"step",g:"Mover",n:"Passo",cost:1,tr:"move",info:()=>"1,5 m",d:"Move 1,5 m sem provocar reações. Útil antes de conjurar perto de inimigos."});
   if(c("deitado")){L2.push({id:"stand",g:"Mover",n:"Levantar",cost:1,tr:"move prone",d:"Fica de pé.",run(){S.cond.deitado=0}});L2.push({id:"crawl",g:"Mover",n:"Rastejar",cost:1,tr:"move prone",info:()=>"1,5 m",d:"Move 1,5 m deitado."})}
   else L2.push({id:"prone",g:"Mover",n:"Deitar-se",cost:1,tr:"",d:"Fica deitado (desprevenido, mas pode Proteger-se contra ataques à distância).",run(){S.cond.deitado=1}});
@@ -1177,14 +1177,14 @@ function actState(a){if(!S.turn.on)return"Comece o combate";const b=block(a.tr||
 function renderTurn(){ensureTurn();const t=S.turn;
   $("tHead").innerHTML=t.on?`<div class="row sb" style="flex-wrap:nowrap"><div><div class="mut">Rodada</div><div class="lvl">${t.round}</div></div><div style="text-align:right"><div class="pips">${Array.from({length:t.max},(_,i)=>`<span class="pip${i<t.left?" on":""}">◆</span>`).join("")}<span class="pip r${t.react?" on":""}" title="reação">⟲</span></div><div class="mut" style="font-size:13px">${t.left} ${t.left===1?"ação":"ações"} · reação ${t.react?"livre":"usada"}${t.atk?` · ${t.atk} ataque${t.atk>1?"s":""}`:""}</div></div></div>
     <div class="row" style="margin-top:10px"><button data-tt="undo" ${t.hist.length?"":"disabled"} style="flex:1">Desfazer</button><button class="acc" data-o="endturn" style="flex:2">Passar o turno</button></div>
-    ${canAct()?`<p style="color:var(--bad);margin:10px 0 0">${canAct()} (veja as condições na Mesa).</p>`:""}
+    ${canAct()?`<p style="color:var(--bad);margin:10px 0 0">${canAct()} (veja as condições na Mesa).</p>`:""}${c("morrendo")?`<button class="w" data-o="hp" style="margin-top:8px">Teste de recuperação (CD ${10+c("morrendo")})</button>`:""}
     ${(c("lento")||c("atordoado")||c("acelerado"))?`<p class="hint">${c("acelerado")?"Acelerado: +1 ação. ":""}${c("lento")?`Lento ${c("lento")}: −${c("lento")} ação. `:""}${c("atordoado")?`Atordoado ${c("atordoado")} ainda.`:""}</p>`:""}`
     :`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`;
   $("tFxCard").hidden=!S.fx.length;
   $("tFx").innerHTML=S.fx.map(f=>row("fx:"+f.id,`<b>${esc(f.n)}</b><small>${f.sus?(f.sust?"sustentada neste turno":"sustente ou acaba no fim do turno"):f.kind==="shield"?"até o início do seu próximo turno":""}</small>`,f.r>10?"~"+Math.ceil(f.r/10)+" min":f.r+(f.r===1?" rodada":" rodadas"))).join("");
   $("tG").innerHTML=TG.map(g=>`<button data-tg="${g}" class="${S.tg===g?"acc":""}">${g}</button>`).join("");
-  const acts=turnActs().filter(a=>a.g===S.tg);
-  $("tActs").innerHTML=acts.map(a=>{const why=actState(a),inf=a.info?a.info():"";return`<button class="it2${why?" off":""}" ${why?"disabled":`data-o="ta:${esc(a.id)}"`}><span class="l"><b>${esc(a.n)}</b><small>${[a.sub,inf].filter(Boolean).map(esc).join(" · ")}${why?`<span class="why">${esc(why)}</span>`:""}</small></span><span class="r"><span class="pill">${pips(a.cost)}</span></span></button>`}).join("")||`<p class="mut">Nada aqui.</p>`;
+  const acts=turnActs().filter(a=>a.g===S.tg||(S.tg==="Magias"&&a.spellN&&a.g==="Atacar"));
+  $("tActs").innerHTML=acts.map(a=>{const why=actState(a),inf=a.info?a.info():"";return`<button class="it2${why&&S.turn.on?" off":""}" ${why&&S.turn.on?"disabled":`data-o="ta:${esc(a.id)}"`}><span class="l"><b>${esc(a.n)}</b><small>${[a.sub,inf].filter(Boolean).map(esc).join(" · ")}${why&&S.turn.on?`<span class="why">${esc(why)}</span>`:""}</small></span><span class="r"><span class="pill">${pips(a.cost)}</span></span></button>`}).join("")||`<p class="mut">Nada aqui.</p>`;
 }
 
 /* ====== util ====== */
@@ -1305,7 +1305,8 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
   case"hp":return{t:"Pontos de vida",b:`<div style="text-align:center;margin:6px 0"><span style="font-family:Spectral,serif;font-size:52px;font-weight:700">${S.hp}</span><span class="mut"> / ${hpMax()} · temp. ${S.tmp}</span></div>
     <div class="row" style="justify-content:center"><button class="big" data-a="hp:-5">−5</button><button class="big" data-a="hp:-1">−1</button><button class="big" data-a="hp:1">+1</button><button class="big" data-a="hp:5">+5</button></div>
     <div class="row" style="margin-top:10px;justify-content:center"><input id="hpIn" type="number" inputmode="numeric" placeholder="valor" style="width:96px"><button data-a="hpx:dmg">Dano</button><button data-a="hpx:heal">Cura</button><button data-a="hpx:tmp">Temporário</button></div>
-    <p class="hint" style="text-align:center">Dano tira primeiro dos PV temporários.</p>`};
+    <p class="hint" style="text-align:center">Dano tira primeiro dos PV temporários. Chegar a 0 aplica morrendo ${1+c("ferido")} sozinho (+1 se foi crítico: ajuste nas condições).</p>${c("morrendo")||S.hp===0?`<div class="rk">Morte e ferimentos</div><p>Morrendo <b>${c("morrendo")}</b> · ferido <b>${c("ferido")}</b> · morre em <b>${deathAt()}</b></p>${c("morrendo")?`<p class="hint">Teste de recuperação no início do turno: teste puro CD ${10+c("morrendo")}.</p><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button data-a="rc:-2">Sucesso crítico (−2)</button><button data-a="rc:-1">Sucesso (−1)</button><button data-a="rc:1">Falha (+1)</button><button data-a="rc:2">Falha crítica (+2)</button></div>${S.hero?`<button class="w acc" data-a="heroic" style="margin-top:8px">Gastar todos os Pontos de Heroísmo (${S.hero}): escapar da morte</button>`:""}`:""}${DRAFT.msg?`<p style="color:var(--acc)">${esc(DRAFT.msg)}</p>`:""}`:""}`};
+  case"hero":return{t:"Pontos de Heroísmo",b:`<div class="erow"><b>Pontos</b>${stp("hero",(S.hero??1)+" / 3")}</div><p>Você começa cada sessão com 1 e o mestre dá mais por boas jogadas (máximo 3).</p><ul class="gain"><li><b>1 ponto:</b> rerrola um teste que acabou de fazer e fica com o novo resultado (é um efeito de fortuna).</li><li><b>Todos os pontos (mín. 1):</b> quando morreria ou está morrendo, sai de morrendo e fica estável com 0 PV, sem aumentar o ferido.</li></ul>`};
   case"conds":return{t:"Condições e efeitos",b:`<div class="rk">Efeitos ativos</div>
     <div class="erow"><span><b>Mystic Armor</b><div class="mut">+1 de item na CA até a próxima preparação.</div></span>${tog("mystic",S.mystic)}</div>
     <div class="erow"><span><b>Shield erguido</b><div class="mut">+1 de circunstância na CA; libera o Shield Block (dureza ${shHard()}).</div></span>${tog("shield",S.shield)}</div>
@@ -1317,11 +1318,11 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     const co=a.cost==="var"?(DRAFT.cost||Math.max(1,Math.min(3,S.turn.left))):a.cost;
     const costH=a.cost==="var"?`<div class="row" style="margin:6px 0">${[1,2,3].map(n=>`<button class="tog${co===n?" on":""}" data-a="tcost:${n}" ${n>S.turn.left?"disabled":""}>${"◆".repeat(n)}</button>`).join("")}</div>`:"";
     const slotH=a.slotPick?`<div class="rk">Qual magia gastar</div>`+a.slotPick().map(([k,n,r])=>`<button class="w tog${DRAFT.slot===k?" on":""}" data-a="tslot:${k}" style="margin-bottom:6px">${esc(n)} · ${r}º</button>`).join(""):"";
-    return{t:esc(a.n),label:why?"Indisponível":`Usar (${pips(co)})`,block:!!why,done:`${a.n}: feito.`,b:`<p class="mut" style="margin:0">${pips(a.cost)}${a.info?" · "+esc(a.info()):""}</p>${why?`<p style="color:var(--bad)">${esc(why)}</p>`:""}${nt.length?`<p style="color:var(--acc)">Atenção: ${esc(nt.join("; "))}</p>`:""}${a.d?`<p style="font-size:16px">${gl(a.d)}</p>`:""}${costH}${slotH}${a.spellN?spellBody(a.spellN,a.rank):""}`,
+    return{t:esc(a.n),label:!S.turn.on?"Fora de combate":why?"Indisponível":`Usar (${pips(co)})`,block:!!why,done:`${a.n}: feito.`,b:`<p class="mut" style="margin:0">${pips(a.cost)}${a.info?" · "+esc(a.info()):""}</p>${why&&S.turn.on?`<p style="color:var(--bad)">${esc(why)}</p>`:""}${nt.length?`<p style="color:var(--acc)">Atenção: ${esc(nt.join("; "))}</p>`:""}${a.d?`<p style="font-size:16px">${gl(a.d)}</p>`:""}${costH}${slotH}${a.spellN?spellBody(a.spellN,a.rank):""}`,
       save(){if(actState(a)){$("edErr").textContent=actState(a);return false}if(a.slotPick&&!DRAFT.slot){$("edErr").textContent="Escolha a magia que vai gastar.";return false}
         if(typeof co==="number"&&co>S.turn.left){$("edErr").textContent="Ações insuficientes.";return false}
         spendRun(co==="free"?null:co,()=>{a.run&&a.run();if(a.slotPick)S.used[DRAFT.slot]=true})}}}
-  case"endturn":{const rem=[];if(c("amedrontado"))rem.push(`Amedrontado cai para ${c("amedrontado")-1}.`);if(S.pers)rem.push(`Dano persistente (${S.pers}): role o dano e faça teste puro CD 15.`);S.fx.filter(f=>f.sus&&!f.sust).forEach(f=>rem.push(`${f.n} acaba (não foi sustentada).`));S.fx.filter(f=>!f.sus&&f.r<=1).forEach(f=>rem.push(`${f.n} acaba.`));
+  case"endturn":{const rem=[];if(c("morrendo"))rem.push(`No início do próximo turno: teste de recuperação CD ${10+c("morrendo")} (em Pontos de vida, na Mesa).`);if(c("amedrontado"))rem.push(`Amedrontado cai para ${c("amedrontado")-1}.`);if(S.pers)rem.push(`Dano persistente (${S.pers}): role o dano e faça teste puro CD 15.`);S.fx.filter(f=>f.sus&&!f.sust).forEach(f=>rem.push(`${f.n} acaba (não foi sustentada).`));S.fx.filter(f=>!f.sus&&f.r<=1).forEach(f=>rem.push(`${f.n} acaba.`));
     const base=3+(c("acelerado")?1:0),nx=Math.max(0,base-Math.min(base,c("lento"))-Math.min(c("atordoado"),base));
     return{t:"Passar o turno",label:"Passar o turno",b:`${rem.length?`<div class="rk">No fim deste turno</div><ul class="gain">${rem.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<div class="rk">Próximo turno</div><p>Você volta com <b>${nx} ${nx===1?"ação":"ações"}</b> e a reação livre.${S.turn.left?` Sobraram ${S.turn.left} sem usar neste turno.`:""}</p><button class="w" data-a="tend" style="margin-top:10px">Encerrar o combate</button>`,
       save(){const m=startRound(false);this.done=m.length?"Novo turno · "+m.join(" · "):"Novo turno."}}}
@@ -1374,8 +1375,15 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
   case"lvldown":{const n=L()-1;if(n<1)return null;return{t:`Voltar para o nível ${n}`,label:`Voltar para o nível ${n}`,b:`<p>Use só para corrigir um engano. Talentos, perícias e magias que você escolheu continuam na ficha; a Verificação vai apontar o que passou do limite.</p>`,save(){S.lvl=n;S.hp=Math.min(S.hp,hpMax())}}}
   }return null}
 
-function act(a){const p=a.split(":");const v=+p[p.length-1];
+function act(a){const _hb=S.hp,_dm=/^hp:-|^hpx:dmg/.test(a);const _r=act0(a);if(S.hp!==_hb||(_dm&&S.hp===0)){hpHook(_hb,_dm);if(EDIT){render();drawEd()}}return _r}
+function hpHook(b,dmg){if(b>0&&S.hp===0&&!c("morrendo")){S.cond.morrendo=Math.min(4,1+c("ferido"));S.cond.inconsciente=1;S.cond.deitado=1;toast(`Caiu: morrendo ${c("morrendo")}.`)}else if(b===0&&S.hp===0&&dmg&&c("morrendo")){S.cond.morrendo=c("morrendo")+1;toast(`Dano com 0 PV: morrendo ${c("morrendo")}.`)}else if(b===0&&S.hp>0&&(c("morrendo")||c("inconsciente"))){if(c("morrendo"))S.cond.ferido=c("ferido")+1;S.cond.morrendo=0;S.cond.inconsciente=0;toast("Acordou com PV. Ferido +1.")}}
+window._S=()=>S;
+const deathAt=()=>4+(S.feats.some(f=>f.n==="Diehard")?1:0)-c("condenado");
+function act0(a){const p=a.split(":");const v=+p[p.length-1];
   switch(p[0]){
+  case"rc":{const d=c("morrendo")+v;if(d<=0){S.cond.morrendo=0;S.cond.ferido=c("ferido")+1;DRAFT.msg="Saiu de morrendo: estável com 0 PV, ainda inconsciente. Ferido +1."}else{S.cond.morrendo=Math.min(d,deathAt());DRAFT.msg=d>=deathAt()?"Morrendo chegou ao limite: Derikk morreria. Só Pontos de Heroísmo salvam (veja abaixo).":`Morrendo ${d}.`}break}
+  case"heroic":if(S.hero>0){S.hero=0;S.cond.morrendo=0;DRAFT.msg="Escapou da morte: estável com 0 PV, sem aumentar o ferido."}break;
+  case"hero":S.hero=Math.max(0,Math.min(3,(S.hero??1)+v));break;
   case"hp":if(v<0&&S.tmp>0){const x=Math.min(S.tmp,-v);S.tmp-=x;S.hp=Math.max(0,S.hp+v+x)}else S.hp=Math.min(hpMax(),Math.max(0,S.hp+v));break;
   case"hpx":{const n=Math.abs(+$("hpIn").value||0);if(!n)return;if(p[1]==="dmg"){const x=Math.min(S.tmp,n);S.tmp-=x;S.hp=Math.max(0,S.hp-(n-x))}else if(p[1]==="heal")S.hp=Math.min(hpMax(),S.hp+n);else S.tmp=Math.max(S.tmp,n);break}
   case"mystic":S.mystic=!S.mystic;break;case"shield":S.shield=!S.shield;break;
@@ -1397,14 +1405,14 @@ function render(){
   /* mesa */
   $("mHp").textContent=S.hp;$("mHpMax").textContent=`/ ${mx}`;$("mTmp").hidden=!S.tmp;$("mTmp").textContent=`+${S.tmp} temp.`;
   $("mHpBar").style.width=Math.max(0,Math.min(100,S.hp/mx*100))+"%";$("mHpBar").style.background=S.hp/mx<.35?"var(--bad)":"var(--good)";
-  const chips=[];if(S.mystic)chips.push(["Mystic Armor +1",""]);if(S.shield)chips.push(["Shield erguido +1",""]);COND.forEach(([k,n,,num])=>{if(c(k))chips.push([n.replace("Você está ","")+(num?" "+c(k):""),k==="acelerado"||k==="oculto"||k==="invisivel"?"":"bad"])});if(S.pers)chips.push(["Persistente: "+S.pers,"bad"]);
+  const chips=[];if(S.mystic)chips.push(["Mystic Armor +1",""]);if(S.shield)chips.push(["Shield erguido +1",""]);COND.forEach(([k,n,,num])=>{if(c(k))chips.push([n.replace("Você está ","")+(num?" "+c(k):""),k==="acelerado"||k==="oculto"||k==="invisivel"?"":"bad"])});if(S.pers)chips.push(["Persistente: "+S.pers,"bad"]);if(overB())chips.push(["Sobrecarregado (peso)","bad"]);
   $("mChips").innerHTML=chips.length?chips.map(([t,cl])=>`<span class="chip ${cl}">${t}</span>`).join(""):`<span class="mut">Nenhuma. Toque para marcar.</span>`;
-  {const rm=COND.filter(x=>c(x[0])&&REMIND[x[0]]).map(x=>REMIND[x[0]](c(x[0])));if(S.pers)rm.push(`Persistente (${S.pers}): no fim do turno sofre o dano e faz teste puro CD 15.`);if(offg()&&!c("desprevenido"))rm.unshift("Você está desprevenido (−2 na CA) por causa de outra condição.");
+  {const rm=COND.filter(x=>c(x[0])&&REMIND[x[0]]).map(x=>REMIND[x[0]](c(x[0])));if(S.pers)rm.push(`Persistente (${S.pers}): no fim do turno sofre o dano e faz teste puro CD 15.`);if(overB())rm.unshift("Sobrecarregado pelo peso: desajeitado 1 e −3 m de deslocamento. Alivie a carga em Itens.");if(c("morrendo"))rm.unshift(`Morrendo ${c("morrendo")}: morre em ${deathAt()}. No início do turno, teste de recuperação CD ${10+c("morrendo")} (toque em Pontos de vida).`);if(offg()&&!c("desprevenido"))rm.unshift("Você está desprevenido (−2 na CA) por causa de outra condição.");
    $("mRem").innerHTML=rm.length?rm.map(t=>`<div class="ref" style="font-size:14px"><span>${esc(t)}</span></div>`).join(""):"";}
   const red=spen("ac")||spen("per")||spen("spell")||offg()||spen("fort")||spen("ref")||spen("will");
-  $("mDefs").innerHTML=[["CA",AC(),0],["Fortitude",fort(),1],["Reflexos",ref(),1],["Vontade",will(),1],["Percepção",per(),1],["CD de magia",DCv(),0],["Atq. magia",spAtk(),1],["Desloc.","7,5 m",0],["Iniciativa",init(),1]].map(([k,v,r])=>`<div class="stat"><div class="k">${k}</div><div class="v${red?" mod":""}">${r?sign(v):v}</div></div>`).join("");
+  $("mDefs").innerHTML=[["CA",AC(),0],["Fortitude",fort(),1],["Reflexos",ref(),1],["Vontade",will(),1],["Percepção",per(),1],["CD de magia",DCv(),0],["Atq. magia",spAtk(),1],["Desloc.",speed(),0],["Iniciativa",init(),1]].map(([k,v,r])=>`<div class="stat"><div class="k">${k}</div><div class="v${red?" mod":""}">${r?sign(v):v}</div></div>`).join("");
   const dl=Array.from({length:maxRank(L())},(_,i)=>i+1).filter(r=>!S.drain[r]);
-  $("mRes").innerHTML=row("focus",`<b>Ponto de foco</b><small>para a Hand of the Apprentice</small>`,S.focus?"1 / 1":"0 / 1")+row("drain",`<b>Drain Bonded Item</b><small>1 por círculo por dia</small>`,dl.length?dl.map(r=>r+"º").join(" ")+" livre":"usado")+row("naj",`<b>Najini</b><small>${S.najOn?"em campo · "+S.sn+"/14 PV":"Staff of the Python"}</small>`,S.najOn?"ativa":S.naj?"usada":"invocar");
+  $("mRes").innerHTML=(()=>{let t=0,f=0;for(let r=1;r<=10;r++){const n=slotsAt(r,L());for(let i=0;i<n;i++){if((S.prep[r]||[])[i]){t++;if(!S.used[r+"-"+i])f++}}}return`<button class="it2" data-sub2="magias:preparadas"><span class="l"><b>Magias de hoje</b><small>preparadas na aba Magias</small></span><span class="r">${f} de ${t} livres ›</span></button>`})()+row("focus",`<b>Ponto de foco</b><small>para a Hand of the Apprentice</small>`,S.focus?"1 / 1":"0 / 1")+row("drain",`<b>Drain Bonded Item</b><small>1 por círculo por dia</small>`,dl.length?dl.map(r=>r+"º").join(" ")+" livre":"usado")+row("hero",`<b>Pontos de Heroísmo</b><small>rerrolar ou escapar da morte</small>`,(S.hero??1)+" / 3")+row("naj",`<b>Najini</b><small>${S.najOn?"em campo · "+S.sn+"/14 PV":"Staff of the Python"}</small>`,S.najOn?"ativa":S.naj?"usada":"invocar");
   {const w=WPN[S.weapon||"adaga"],pen=Math.max(c("amedrontado"),c("enjoado"),w.at==="DES"?c("desajeitado"):c("enfraquecido")),atk=A(w.at)+prof(R.wpn())-pen-pr(),m=w.agile?[0,4,8]:[0,5,10],fd=A("FOR")-c("enfraquecido");
    $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:Spectral,serif;font-size:22px">${w.n}</b><span class="pill">${w.agile?"1 mão":"1 ou 2 mãos"}</span></div>
    <div class="ref"><span>Golpe ◆<small>1º / 2º / 3º ataque</small></span><b>${m.map(x=>sign(atk-x)).join(" / ")}</b></div>
@@ -1415,9 +1423,8 @@ function render(){
   $("mNaj").hidden=!S.najOn;$("mNajHp").textContent=S.sn;$("mNajBar").style.width=(S.sn/14*100)+"%";$("mNajBar").style.background=S.sn/14<.35?"var(--bad)":"var(--good)";$("mNajSt").textContent="em campo";
   let sh="";for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;sh+=`<div class="rk">${r}º círculo</div>`;for(let i=0;i<n;i++){const sn=(S.prep[r]||[])[i],k=r+"-"+i,u=S.used[k];sh+=sn&&spell(sn)?row("slot:"+k,`<b>${esc(sn)}</b><small>${esc(spell(sn).a)}${spell(sn).r<r?" · elevada":""}</small>`,u?"gasta":"",u?"used":""):`<button class="it2" data-o="prep"><span class="l mut">Espaço vazio · preparar</span><span class="r"><span class="chev">›</span></span></button>`}}
   $("mSlots").innerHTML=sh;
+  $("pCants").innerHTML=S.cants.filter(spell).map(n=>{const sp=spell(n),dm=dmgList(n,sp,cRank())[0];return row("sp:"+n,`<b>${esc(n)}</b><small>${esc(sp.a)}${dm?" · "+dm[1]:""}</small>`,"")}).join("")+`<p class="hint">Truques não gastam espaço: use quantas vezes quiser.</p>`;
   $("mInn").innerHTML=row("sp:Shield",`<b>Shield</b><small>◆ · à vontade · Arcane Tattoos · Shield Block: dureza ${shHard()}</small>`,"")+row("sp:Detect Magic",`<b>Detect Magic</b><small>◆◆ · à vontade · Arcane Sense</small>`,"")+row("innring",`<b>Visão no escuro</b><small>Anel "Sempre na Escuridão" (enquanto usar)</small>`,"")+`<div class="ref" style="font-size:14px"><span>Idiomas</span><b style="white-space:normal;text-align:right">Comum, Anão, Dracônico, Élfico, Empíreo, Diabólico</b></div>`;
-  $("mCants").innerHTML=S.cants.filter(spell).map(n=>{const sp=spell(n),dm=dmgList(n,sp,cRank())[0];return row("sp:"+n,`<b>${esc(n)}</b><small>${esc(sp.a)}${dm?" · "+dm[1]:""}</small>`,"")}).join("")+`<p class="hint">Truques no ${cRank()}º círculo.</p>`;
-  $("mReacts").innerHTML=REACT.map(([n],i)=>n==="Shield"?"":row("react:"+i,`<b>${n}</b>`,"")).join("")+`<p class="hint">O Shield Block está em Inatos (Shield).</p>`;
   /* magias */
   const bk=S.book.filter(spell),cnt=bk.filter(n=>spell(n).r>0).length;$("gCount").textContent=`${bk.length-cnt} truques · ${cnt} magias`;
   $("freeTxt").textContent=`O mago ganha 2 magias grátis por nível (${6+2*(L()-1)} até aqui). O resto vem de Learn a Spell ou de achados.`;
