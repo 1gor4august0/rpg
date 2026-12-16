@@ -303,14 +303,8 @@ function saveInfo(m){const v=["fort","ref","will"].map(k=>[k,+m[k]||0]),mx=Math.
 function statBlock(m,cur){const si=saveInfo(m);
   return`<p class="mut" style="margin:0">Nível ${m.lvl??"?"}${m.tp?" · "+esc(m.tp):""}</p>
   <div class="kv"><span>CA <b>${m.ac}</b></span><span>PV <b>${cur?m.hp+" / "+m.max:m.hp}</b></span><span>Percepção <b>${sign(+m.per||0)}</b></span>${m.spd?`<span>${esc(m.spd)}</span>`:""}</div>
-  <div class="rk">Testes de resistência</div><div class="sv">${si.v.map(([k,x])=>`<div class="${si.strong.includes(k)?"hi":si.weak.includes(k)?"lo":""}"><small>${SVN[k]}</small><b>${sign(x)}</b><small>${si.strong.includes(k)?"▲ forte":si.weak.includes(k)?"▼ fraca":"&nbsp;"}</small></div>`).join("")}</div>
-  <p style="margin:8px 0 0;font-size:15px">${si.all?"As três resistências são iguais: nenhuma é ponto fraco.":`Ponto fraco: <b style="color:var(--good)">${si.weak.map(k=>SVN[k]).join(" e ")}</b>. Ponto forte: <b style="color:var(--bad)">${si.strong.map(k=>SVN[k]).join(" e ")}</b>.`}</p>
-  <details class="full" style="margin-top:6px"><summary>Como ler esses números</summary><div class="tx" style="font-size:15px">
-   <p><b>Testes de resistência (Fortitude, Reflexos, Vontade):</b> quando um jogador usa uma magia ou efeito com CD, o monstro rola d20 + o número da resistência pedida. Se igualar ou passar a CD, ele resiste. Número alto (+) é bom pra ele; número baixo é a brecha pros jogadores.</p>
-   <p><b>Fortitude</b> segura veneno, doença e efeitos no corpo. <b>Reflexos</b> segura explosões e áreas. <b>Vontade</b> segura medo, controle da mente e ilusões.</p>
-   <p><b>Graus de sucesso:</b> passar a CD por 10 ou mais é sucesso crítico, e errar por 10 ou mais é falha crítica. Um 20 natural melhora o resultado um grau, e um 1 natural piora um grau.</p>
-   <p><b>Ataques (+9):</b> o monstro rola d20 + esse número contra a CA do jogador. O segundo ataque no turno leva −5 (−4 se for ágil) e o terceiro −10 (−8 se for ágil).</p>
-   <p><b>Percepção:</b> é o que o monstro rola na iniciativa e pra notar quem está escondido.</p></div></details>
+  <div class="rk">Resistências</div><div class="sv">${si.v.map(([k,x])=>`<div><small>${SVN[k]}</small><b>${sign(x)}</b></div>`).join("")}</div>
+
   ${m.atk?`<div class="rk">Ataques</div><p style="white-space:pre-line;margin:0">${esc(m.atk)}</p>`:""}${m.notes?`<div class="rk">Habilidades</div><p style="white-space:pre-line;margin:0">${esc(m.notes)}</p>`:""}`}
 const pname=id=>{const p=NET.P[id];if(p&&p.n)return p.n;const m=S.mons.find(x=>x.id===id);if(m)return m.n;return(PLAYERS.find(x=>x[0]===id)||[0,id])[1]};
 const hpBar=(hp,max)=>{const r=max?hp/max:0;return`<div class="hpb"><i class="${r<=.25?"low":r<=.5?"mid":""}" style="width:${Math.max(0,Math.min(100,r*100))}%"></i></div>`};
@@ -353,7 +347,7 @@ function renderMons(){$("mEnc").innerHTML=S.mons.map(m=>`<button class="it2" dat
   const q=($("bSearch").value||"").toLowerCase(),lf=S.bLv||"todos";
   $("bLv").innerHTML=[["todos","Todos"],["baixo","−1 a 1"],["medio","2 a 3"],["alto","4+"]].map(([k,l])=>`<button class="mini ${lf===k?"acc":""}" data-blv="${k}">${l}</button>`).join("");
   const inL=b=>lf==="todos"||(lf==="baixo"&&b.lvl<=1)||(lf==="medio"&&b.lvl>=2&&b.lvl<=3)||(lf==="alto"&&b.lvl>=4);
-  $("mBest").innerHTML=S.best.filter(b=>inL(b)&&(b.n+" "+(b.tp||"")).toLowerCase().includes(q)).sort((a,b)=>a.lvl-b.lvl||a.n.localeCompare(b.n)).map(b=>`<button class="it2" data-o="best:${b.id}"><span class="l"><b>${esc(b.n)}</b><small>Nível ${b.lvl}${b.tp?" · "+esc(b.tp):""} · CA ${b.ac} · PV ${b.hp}${(w=>w.length&&w.length<3?" · fraco em "+w.map(k=>SVN[k]).join("/"):"")(saveInfo(b).weak)}</small></span><span class="r">›</span></button>`).join("")||`<p class="mut">Nada aqui.</p>`;
+  $("mBest").innerHTML=S.best.filter(b=>inL(b)&&(b.n+" "+(b.tp||"")).toLowerCase().includes(q)).sort((a,b)=>a.lvl-b.lvl||a.n.localeCompare(b.n)).map(b=>`<button class="it2" data-o="best:${b.id}"><span class="l"><b>${esc(b.n)}</b><small>Nível ${b.lvl}${b.tp?" · "+esc(b.tp):""} · CA ${b.ac} · PV ${b.hp}</small></span><span class="r">›</span></button>`).join("")||`<p class="mut">Nada aqui.</p>`;
   const nq=($("nSearch").value||"").toLowerCase();
   $("npcs").innerHTML=S.npcs.filter(n=>(n.n+" "+(n.loc||"")+" "+(n.role||"")).toLowerCase().includes(nq)).map(n=>`<button class="it2" data-o="pnj:${n.id}"><span class="l"><b>${esc(n.n)}</b> <span class="pc" style="color:${n.role==="Inimigo"?"var(--bad)":n.role==="Aliado"?"var(--good)":"var(--mut)"}">${esc((n.role||"neutro").toLowerCase())}</span><small>${esc([n.loc,n.who].filter(Boolean).join(" · ").slice(0,90))}</small></span><span class="r">›</span></button>`).join("")||`<p class="mut">Nenhum NPC ainda.</p>`}
 /* ---------- sessão ---------- */
