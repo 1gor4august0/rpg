@@ -324,6 +324,7 @@ details.full[open] summary::after{content:"▴"}
   <div class="card" data-sub="mesa">
     <h2>Mesa online</h2>
     <p id="netSt" style="margin:0 0 8px"></p>
+    <div id="netTest" hidden style="margin:0 0 10px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px"><b>Mesa de teste</b><p class="mut" style="margin:4px 0 8px">Aqui você mexe numa cópia da ficha. Sua ficha de verdade não muda.</p><button class="acc w" id="netBack">Voltar para a ficha de verdade</button></div>
     <p class="mut" style="margin:0 0 8px">Com a mesa ligada, o mestre vê seus PV e condições na hora, pode mandar dano, cura, XP e itens, e avisa quando é a sua vez. O jeito fácil é abrir o link que o mestre mandar.</p>
     <input id="netDb" class="w" placeholder="Endereço do banco (https://…firebaseio.com)" autocomplete="off">
     <input id="netSala" class="w" placeholder="Código da mesa" style="margin-top:8px" autocomplete="off">
@@ -1069,7 +1070,11 @@ const DEF={v:2,lvl:2,attr:{FOR:0,DES:3,CON:1,INT:4,SAB:1,CAR:0},sk:{"Acrobacia":
  book:BOOK0.slice(),custom:{},feats:FEATS0.map(f=>({...f,id:uid()})),cond:{},money:{pp:0,gp:178,sp:0,cp:0},
  inv:INV0.map(([n,q,b,l,d])=>({id:uid(),n,q,b,l,d})),notes:[],tab:"ficha",sub:{ficha:"resumo",magias:"hoje",itens:"inventario"},bookF:"todos",locF:"Tudo"};
 let S;
-try{const raw=JSON.parse(localStorage.getItem("derikk")||"null");
+const SKEY0="derikk";
+const JOINMSG=(()=>{const m=location.hash.match(/mesa=([^&]+)/);if(!m)return"";let msg="";try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.db&&c.sala){let cur={};try{cur=JSON.parse(localStorage.getItem("mesa")||"{}")}catch(_){}
+  const n={db:c.db,sala:c.sala,on:true};if(c.test){n.test=true;n.nome=c.nome||"";n.prev=cur.test?cur.prev:(cur.sala?cur:null)}localStorage.setItem("mesa",JSON.stringify(n));msg=c.test?"Mesa de teste: esta é uma cópia da sua ficha.":"Conectado à mesa "+c.sala+"."}}catch(_){}history.replaceState(null,"",location.pathname+location.search);return msg})();
+const SKEY=(()=>{try{const c=JSON.parse(localStorage.getItem("mesa")||"{}");if(c.test&&c.sala){const k=SKEY0+"~"+c.sala;if(!localStorage.getItem(k)&&localStorage.getItem(SKEY0))localStorage.setItem(k,localStorage.getItem(SKEY0));return k}}catch(_){}return SKEY0})();
+try{const raw=JSON.parse(localStorage.getItem(SKEY)||"null");
   if(raw&&raw.v===2)S=Object.assign(structuredClone(DEF),raw);
   else{S=structuredClone(DEF);if(raw){ // versão anterior
     ["hp","tmp","mystic","shield","focus","naj","sn","cond","cants","tab"].forEach(k=>{if(raw[k]!==undefined)S[k]=raw[k]});
@@ -1130,7 +1135,7 @@ let PENDF=null;const APPID="derikk",APPNAME="Derikk",APPCLS="Mago";
 /* ====== mesa online ====== */
 const NET={cfg:{},es:[],combat:null,timer:0,ok:false,lastErr:""};
 function netLoad(){try{NET.cfg=JSON.parse(localStorage.getItem("mesa")||"{}")}catch(_){NET.cfg={}}
-  const m=location.hash.match(/mesa=([^&]+)/);if(m){try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.db&&c.sala){NET.cfg={db:c.db,sala:c.sala,on:true};localStorage.setItem("mesa",JSON.stringify(NET.cfg));toast("Conectado à mesa "+c.sala+".")}}catch(_){}history.replaceState(null,"",location.pathname+location.search)}}
+  if(JOINMSG)setTimeout(()=>toast(JOINMSG),300)}
 const netBase=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 const netOn=()=>!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
 function netSnap(){const t=S.turn||{};return{n:APPNAME,cls:APPCLS,lvl:L(),hp:S.hp,max:hpMax(),tmp:S.tmp||0,ac:AC(),fort:fort(),ref:ref(),will:will(),per:per(),dc:typeof DCv==="function"?DCv():0,spd:speed(),
@@ -1161,12 +1166,12 @@ function netSSE(path,fn){const es=new EventSource(netBase()+path+".json");let da
 function netStart(){NET.es.forEach(e=>e.close());NET.es=[];NET.combat=null;if(!netOn()){netStatus();return}
   netSSE("/inbox/"+APPID,(d,p,x)=>{if(p==="/"){if(d&&typeof d==="object")Object.entries(d).forEach(([k,c])=>netApply(k,c))}else{const k=p.split("/").filter(Boolean)[0];if(x)netApply(k,x)}});
   netSSE("/gm/combat",d=>netCombat(d));netPush()}
-function netStatus(){const el=$("netSt");if(el)el.innerHTML=!netOn()?"Desconectado.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.lastErr||"Conectando…")}`;
+function netStatus(){const tb=$("netTest");if(tb)tb.hidden=!NET.cfg.test;const nd=$("netDot");if(nd)nd.textContent=NET.cfg.test?"● teste":"●";const el=$("netSt");if(el)el.innerHTML=!netOn()?"Desconectado.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.lastErr||"Conectando…")}`;
   const d=$("netDot");if(d){d.hidden=!netOn();d.style.color=NET.ok?"var(--good)":"var(--bad)"}}
 function netTurnBanner(){if(!NET.combat)return"";const c=NET.combat,cur=(c.order||[]).find(o=>o.id===c.cur);const me=c.cur===APPID;
   return`<div style="margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:${me?"var(--acc)":"var(--acc2)"};color:${me?"var(--on)":"var(--ink)"};font-weight:700">${me?"É a sua vez!":`Vez de ${esc(cur?cur.n:"…")}`}<span style="float:right;font-weight:400">rodada ${c.round||1}</span></div>`}
 
-const persist=()=>{try{localStorage.setItem("derikk",JSON.stringify(S))}catch(e){}netPush()};
+const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}netPush()};
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 
 
@@ -1237,7 +1242,7 @@ function renderTurn(){ensureTurn();const t=S.turn;
     <div class="row" style="margin-top:10px"><button data-tt="undo" ${t.hist.length?"":"disabled"} style="flex:1">Desfazer</button><button class="acc" data-o="endturn" style="flex:2">Passar o turno</button></div>
     ${canAct()?`<p style="color:var(--bad);margin:10px 0 0">${canAct()} (veja as condições na Mesa).</p>`:""}${c("morrendo")?`<button class="w" data-o="hp" style="margin-top:8px">Teste de recuperação (CD ${10+c("morrendo")})</button>`:""}
     ${(c("lento")||c("atordoado")||c("acelerado"))?`<p class="hint">${c("acelerado")?"Acelerado: +1 ação. ":""}${c("lento")?`Lento ${c("lento")}: −${c("lento")} ação. `:""}${c("atordoado")?`Atordoado ${c("atordoado")} ainda.`:""}</p>`:""}`
-    :`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`);
+    :netOn()?`<p style="margin:0 0 10px">Fora de combate. Quando o mestre começar, seu turno aparece aqui sozinho. Sua iniciativa: Percepção ${sign(init())}.</p><button class="w" data-tt="start">Começar sem o mestre</button>`:`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`);
   $("tFxCard").hidden=!S.fx.length;
   $("tFx").innerHTML=S.fx.map(f=>row("fx:"+f.id,`<b>${esc(f.n)}</b><small>${f.sus?(f.sust?"sustentada neste turno":"sustente ou acaba no fim do turno"):f.kind==="shield"?"até o início do seu próximo turno":""}</small>`,f.r>10?"~"+Math.ceil(f.r/10)+" min":f.r+(f.r===1?" rodada":" rodadas"))).join("");
   $("tG").innerHTML=TG.map(g=>`<button data-tg="${g}" class="${S.tg===g?"acc":""}">${g}</button>`).join("");
@@ -1576,7 +1581,8 @@ document.addEventListener("click",e=>{
     const f=new File([txt],fn,{type:"application/json"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:`Ficha ${APPNAME}`}).then(()=>$("bkFMsg").textContent="Enviado. No outro aparelho, use Abrir arquivo da ficha.",()=>{})}
     else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$("bkFMsg").textContent=`Arquivo "${fn}" baixado. No outro aparelho, use Abrir arquivo da ficha.`}return}
-  else if(b.id==="netGo"){const db=$("netDb").value.trim(),sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}NET.cfg={db,sala,on:true};localStorage.setItem("mesa",JSON.stringify(NET.cfg));netStart();toast("Conectando…");return}
+  else if(b.id==="netGo"){const db=$("netDb").value.trim(),sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}const wasT=NET.cfg.test;NET.cfg={db,sala,on:true};localStorage.setItem("mesa",JSON.stringify(NET.cfg));if(wasT){location.reload();return}netStart();toast("Conectando…");return}
+  else if(b.id==="netBack"){const pv=NET.cfg.prev;localStorage.setItem("mesa",JSON.stringify(pv&&pv.sala?pv:{on:false}));location.reload();return}
   else if(b.id==="netOff"){NET.cfg.on=false;localStorage.setItem("mesa",JSON.stringify(NET.cfg));netStart();render();return}
   else if(b.id==="bkOpen"){$("bkFileIn").value="";$("bkFileIn").click();return}
   else if(b.id==="bkFileOk"){if(!PENDF)return;S=Object.assign(structuredClone(DEF),PENDF);persist();toast("Ficha carregada.");setTimeout(()=>location.reload(),600);return}
@@ -1606,6 +1612,7 @@ window.addEventListener("beforeunload",e=>{if(EDIT&&JSON.stringify(S)!==SNAP){e.
 netLoad();
 render();
 netStart();
+window.addEventListener("hashchange",()=>{if(/mesa=/.test(location.hash))location.reload()});
 }
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script></body>
