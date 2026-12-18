@@ -350,7 +350,7 @@ arcolongo:{n:"Arco longo",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,x:"Mortal d1
 arcocurtocomp:{n:"Arco curto composto",c:"m",dmg:"1d6",t:"perfurante",rng:18,h:2,prop:1,x:"Mortal d10",p:1400,b:1},
 arcolongocomp:{n:"Arco longo composto",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,prop:1,x:"Mortal d10, rajada 9 m",p:2000,b:2}};
 const CARM={
-acolchoada:{n:"Armadura acolchoada",c:"leve",ac:1,cap:3,str:0,chk:0,spd:0,p:20,b:.1},
+acolchoada:{n:"Armadura acolchoada",c:"leve",ac:1,cap:3,str:0,chk:0,spd:0,x:"Conforto",p:20,b:.1},
 couro:{n:"Armadura de couro",c:"leve",ac:1,cap:4,str:0,chk:1,spd:0,p:200,b:1},
 courobatido:{n:"Couro batido",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,p:300,b:1},
 camisamalha:{n:"Camisa de malha",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,x:"Flexível, barulhenta",p:500,b:1},
@@ -361,6 +361,24 @@ peitoral:{n:"Peitoral",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,p:800,b:2},
 talas:{n:"Armadura de talas",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1300,b:3},
 meia:{n:"Meia armadura",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1800,b:3},
 placas:{n:"Armadura de placas",c:"pesada",ac:6,cap:0,str:4,chk:3,spd:3,x:"Volumosa",p:3000,b:4}};
+const ADS={
+acolchoada:"Roupa grossa de tecido acolchoado. Barata e leve; dá para dormir com ela.",
+couro:"Couro endurecido. Leve e permite usar bem a DES.",
+courobatido:"Couro reforçado com rebites de metal. Um pouco mais de proteção.",
+camisamalha:"Camisa de anéis de metal. Boa proteção para armadura leve, mas faz barulho.",
+gibao:"Peles e couro grossos em camadas. Armadura média simples.",
+escamas:"Placas de metal sobrepostas como escamas sobre couro.",
+cotamalha:"Malha de metal cobrindo o corpo todo. Flexível, mas barulhenta.",
+peitoral:"Placa de metal sólida no peito. A armadura média mais protetora.",
+talas:"Tiras de metal sobre couro. Armadura pesada.",
+meia:"Placas de metal no tronco e nos membros principais. Armadura pesada.",
+placas:"Armadura de placas completa. A maior proteção, mas é pesada e lenta."};
+const CSHD={
+broquel:{n:"Broquel",ac:1,h:3,hp:6,bt:3,spd:0,p:100,b:.1,d:"Escudo pequeno preso no antebraço. Dá menos CA, mas você pode Erguer o escudo mesmo segurando algo leve nessa mão (que não seja uma arma)."},
+madeira:{n:"Escudo de madeira",ac:2,h:3,hp:12,bt:6,spd:0,p:100,b:1,d:"Escudo comum de madeira. Barato, mas quebra mais fácil que o de aço."},
+aco:{n:"Escudo de aço",ac:2,h:5,hp:20,bt:10,spd:0,p:200,b:1,d:"Escudo de metal. Mesma CA do de madeira, mas aguenta muito mais."},
+torre:{n:"Escudo de torre",ac:2,h:5,hp:20,bt:10,spd:1.5,p:1000,b:4,d:"Escudo enorme que cobre quase o corpo todo. Erguido, você pode usar Proteger-se atrás dele para +4 na CA. Pesado e deixa você mais lento, mesmo abaixado."}};
+const aTrL=a=>{const o=[],x=(a.x||"").toLowerCase();if(/conforto/.test(x))o.push(["COMFORT","Conforto"]);if(/flexível/.test(x))o.push(["FLEXIBLE","Flexível"]);if(/barulhenta/.test(x))o.push(["NOISY","Barulhenta"]);if(/volumosa/.test(x))o.push(["BULWARK","Volumosa"]);return o};
 const CITEM=[
 ["Mochila",.1,10,"Os 2 primeiros de Volume dentro dela não contam."],["Saco de dormir",.1,2,""],["Giz (10)",0,1,""],["Pé de cabra",.1,50,"+1 de item para Forçar Abertura."],
 ["Pederneira e isqueiro",0,5,"Acende fogo em 3 ações."],["Gancho de escalada",.1,10,""],["Martelo",.1,10,""],["Lanterna com capuz",.1,70,"Luz forte em 9 m por 6 horas com 1 óleo."],
