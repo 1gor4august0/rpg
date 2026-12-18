@@ -338,7 +338,7 @@ martelo:{n:"Martelo de guerra",c:"m",dmg:"1d8",t:"concussão",x:"Empurrar",p:100
 marteloleve:{n:"Martelo leve",c:"m",dmg:"1d6",t:"concussão",ag:1,thr:6,p:30,b:.1},
 marreta:{n:"Marreta",c:"m",dmg:"1d12",t:"concussão",h:2,x:"Empurrar",p:300,b:2},
 mangual:{n:"Mangual",c:"m",dmg:"1d6",t:"concussão",x:"Desarmar, varredura, derrubar",p:80,b:1},
-clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Empurrar",p:100,b:2},
+clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Balanço, empurrar",p:100,b:2},
 alabarda:{n:"Alabarda",c:"m",dmg:"1d10",t:"perfurante",h:2,v:"cortante",x:"Alcance 3 m",p:200,b:2},
 glaive:{n:"Glaive",c:"m",dmg:"1d8",t:"cortante",h:2,x:"Alcance 3 m, mortal d8, vigorosa",p:100,b:2},
 falcione:{n:"Falcione",c:"m",dmg:"1d10",t:"cortante",h:2,x:"Vigorosa, varredura",p:300,b:2},
@@ -374,6 +374,64 @@ const CITEM=[
 ["Poção de cura menor",.1,400,"Recupera 1d8 PV."],["Poção de cura inferior",.1,1200,"Recupera 2d8+5 PV."],["Elixir da vida menor",.1,300,"Recupera 1d6 PV."],["Antídoto inferior",.1,300,"+2 de item contra veneno por 6 horas."],
 ["Fogo alquímico inferior",.1,300,"Arremesso: 1d8 de fogo, 1 de fogo persistente e 1 de respingo."],["Frasco de ácido inferior",.1,300,"Arremesso: 1 de ácido, 1d6 de ácido persistente e 1 de respingo."],
 ["Água benta",.1,300,"Arremesso: 1d6 de dano espiritual em criaturas profanas e 1 de respingo."],["Bastão solar",.1,300,"Luz forte em 6 m por 6 horas."],["Bolsa pegajosa inferior",.1,300,"Arremesso: deixa o alvo mais lento ou grudado."]];
+const WDS={
+punho:"Soco, chute ou cabeçada. Todo mundo tem, não ocupa a mão e não custa nada, mas o dano é baixo.",
+adaga:"Lâmina curta e leve. Boa para vários ataques no mesmo turno e pode ser arremessada.",
+bordao:"Cajado de madeira. Com uma mão é fraco; segurando com as duas, o dano sobe.",
+clava:"Pedaço de pau pesado. Grátis, simples e dá para arremessar.",
+foice:"Lâmina curva de colheita. Leve e rápida, serve para derrubar o inimigo.",
+lanca:"Haste com ponta de metal. Funciona de perto e também arremessada.",
+lancalonga:"Lança comprida, para as duas mãos. Ataca inimigos a até 3 m, mantendo eles longe.",
+maca:"Bastão com cabeça de metal pesada. Boa para empurrar o inimigo.",
+macaleve:"Maça pequena e leve. Rápida e boa para empurrar.",
+macaestrela:"Maça com espinhos. Esmaga ou perfura, você escolhe a cada ataque.",
+manopla:"Luva de metal. Soco mais forte, e a mão continua livre para segurar outra coisa.",
+besta:"Arma de tiro para as duas mãos. Alcance grande e não depende de força, mas gasta 1 ação para recarregar.",
+bestamao:"Besta pequena de uma mão. Alcance menor, também gasta 1 ação para recarregar.",
+bestapesada:"Besta grande e forte. Dano alto, mas gasta 2 ações para recarregar.",
+dardo:"Pequeno projétil de arremesso. Leve, barato e rápido.",
+azagaia:"Lança leve feita para arremessar longe.",
+funda:"Tira de couro para atirar pedras. Grátis e soma parte da sua força no dano.",
+espadacurta:"Espada pequena. Rápida e precisa; perfura ou corta.",
+espadalonga:"A espada clássica de uma mão. Corta ou perfura.",
+espadabastarda:"Espada que se usa com uma ou duas mãos. Com as duas, o dano sobe muito.",
+espadagrande:"Espada enorme para as duas mãos. Um dos maiores danos.",
+cimitarra:"Espada curva. Fica mais forte a cada golpe seguido e é boa contra vários inimigos.",
+rapieira:"Espada fina de duelo. Precisa, ótima em acertos críticos e serve para desarmar.",
+machadobatalha:"Machado de uma mão. Bom para atacar vários inimigos no mesmo turno.",
+machadinha:"Machado pequeno e leve. Rápido e pode ser arremessado.",
+machadogrande:"Machado enorme para as duas mãos. Dano altíssimo.",
+martelo:"Martelo de batalha de uma mão. Bom para empurrar.",
+marteloleve:"Martelo pequeno. Rápido e pode ser arremessado.",
+marreta:"Martelo gigante para as duas mãos. Dano altíssimo e serve para empurrar.",
+mangual:"Bola de metal presa numa corrente. Serve para desarmar e derrubar.",
+clavagrande:"Clava enorme para as duas mãos. Fica melhor depois de errar um ataque e serve para empurrar.",
+alabarda:"Machado na ponta de uma haste longa. Ataca a até 3 m.",
+glaive:"Lâmina na ponta de uma haste longa. Ataca a até 3 m e é forte em acertos críticos.",
+falcione:"Espada curva enorme para as duas mãos. Fica mais forte a cada golpe seguido.",
+tridente:"Lança de três pontas. Funciona de perto e arremessada.",
+chicote:"Ataca a até 3 m, derruba e desarma, mas o dano é baixo e não mata.",
+picareta:"Picareta de guerra. Dano comum, mas o acerto crítico é devastador.",
+arcocurto:"Arco pequeno para as duas mãos. Bom alcance e forte em acertos críticos.",
+arcolongo:"Arco grande. Alcance muito longo, mas ruim contra alvos muito perto.",
+arcocurtocomp:"Arco curto reforçado. Soma parte da sua força no dano.",
+arcolongocomp:"Arco longo reforçado. Alcance muito longo e soma parte da sua força no dano."};
+const wTrL=w=>{const o=[];const pc=(k,l)=>o.push([k,l]);const x=(w.x||"").toLowerCase(),T=new Set(w.tr||[]);
+ if(w.c==="u"||/desarmado/.test(x))pc("UNARMED","Desarmado");
+ if(w.ag||T.has("AGILE"))pc("AGILE","Ágil");if(w.fin||T.has("FINESSE"))pc("FINESSE","Acuidade");
+ let m;if((m=x.match(/alcance (\d+) m/)))pc("REACH","Alcance "+m[1]+" m");
+ if((m=x.match(/mortal (d\d+)/)))pc("DEADLY","Mortal "+m[1]);
+ if((m=x.match(/fatal (d\d+)/)))pc("FATAL","Fatal "+m[1]);
+ if(/vigorosa/.test(x))pc("FORCEFUL","Vigorosa");if(/varredura/.test(x))pc("SWEEP","Varredura");if(/balanço/.test(x))pc("BACKSWING","Balanço");
+ if(/empurrar/.test(x))pc("SHOVE","Empurrar");if(/derrubar/.test(x))pc("TRIP","Derrubar");if(/desarmar/.test(x))pc("DISARM","Desarmar");
+ if(/não letal/.test(x))pc("NONLETHAL","Não letal");if(/mão livre/.test(x))pc("FREEHAND","Mão livre");
+ if(w.thr)pc("THROWN","Arremesso "+String(w.thr).replace(".",",")+" m");
+ if(w.v)pc("VERSATILE","Versátil "+w.v);
+ if(w.d2||w.dmg2)pc("TWOHAND","Duas mãos "+(w.d2||w.dmg2).replace(/^1/,""));
+ if(w.prop)pc("PROPULSIVE","Propulsiva");
+ if((m=x.match(/recarregar (\d)/)))pc("RELOAD","Recarregar "+m[1]);
+ if((m=x.match(/rajada (\d+) m/)))pc("VOLLEY","Rajada "+m[1]+" m");
+ (w.tr||[]).forEach(t=>{if(!o.some(a=>a[0]===t))pc(t,"")});if(w.c==="s"&&!T.has("SIMPLE"))pc("SIMPLE","Simples");if(w.c==="m")pc("MARTIAL","Marcial");const z=o.findIndex(a=>a[0]==="SIMPLE");if(z>=0)o.push(o.splice(z,1)[0]);return o};
 const coin=cp=>{cp=+cp||0;if(!cp)return"grátis";const g=Math.floor(cp/100),s=Math.floor(cp%100/10),c=cp%10;return[g?g+" po":"",s?s+" pp":"",c?c+" pc":""].filter(Boolean).join(" ")};
 const wTr=w=>[w.ag&&"AGILE",w.fin&&"FINESSE",w.thr&&"THROWN",w.v&&"VERSATILE",w.d2&&"TWOHAND"].filter(Boolean);
 const wDesc=w=>[w.c==="m"?"marcial":w.c==="u"?"desarmado":"simples",w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão",w.ag&&"ágil",w.fin&&"acuidade",w.thr&&`arremesso ${String(w.thr).replace(".",",")} m`,w.rng&&`distância ${w.rng} m`,w.prop&&"propulsiva",w.v&&`versátil ${w.v}`,w.d2&&`2 mãos: ${w.d2}`,w.x].filter(Boolean).join(" · ");

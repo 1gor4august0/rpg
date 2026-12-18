@@ -1139,7 +1139,7 @@ martelo:{n:"Martelo de guerra",c:"m",dmg:"1d8",t:"concussão",x:"Empurrar",p:100
 marteloleve:{n:"Martelo leve",c:"m",dmg:"1d6",t:"concussão",ag:1,thr:6,p:30,b:.1},
 marreta:{n:"Marreta",c:"m",dmg:"1d12",t:"concussão",h:2,x:"Empurrar",p:300,b:2},
 mangual:{n:"Mangual",c:"m",dmg:"1d6",t:"concussão",x:"Desarmar, varredura, derrubar",p:80,b:1},
-clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Empurrar",p:100,b:2},
+clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Balanço, empurrar",p:100,b:2},
 alabarda:{n:"Alabarda",c:"m",dmg:"1d10",t:"perfurante",h:2,v:"cortante",x:"Alcance 3 m",p:200,b:2},
 glaive:{n:"Glaive",c:"m",dmg:"1d8",t:"cortante",h:2,x:"Alcance 3 m, mortal d8, vigorosa",p:100,b:2},
 falcione:{n:"Falcione",c:"m",dmg:"1d10",t:"cortante",h:2,x:"Vigorosa, varredura",p:300,b:2},
@@ -1175,6 +1175,64 @@ const CITEM=[
 ["Poção de cura menor",.1,400,"Recupera 1d8 PV."],["Poção de cura inferior",.1,1200,"Recupera 2d8+5 PV."],["Elixir da vida menor",.1,300,"Recupera 1d6 PV."],["Antídoto inferior",.1,300,"+2 de item contra veneno por 6 horas."],
 ["Fogo alquímico inferior",.1,300,"Arremesso: 1d8 de fogo, 1 de fogo persistente e 1 de respingo."],["Frasco de ácido inferior",.1,300,"Arremesso: 1 de ácido, 1d6 de ácido persistente e 1 de respingo."],
 ["Água benta",.1,300,"Arremesso: 1d6 de dano espiritual em criaturas profanas e 1 de respingo."],["Bastão solar",.1,300,"Luz forte em 6 m por 6 horas."],["Bolsa pegajosa inferior",.1,300,"Arremesso: deixa o alvo mais lento ou grudado."]];
+const WDS={
+punho:"Soco, chute ou cabeçada. Todo mundo tem, não ocupa a mão e não custa nada, mas o dano é baixo.",
+adaga:"Lâmina curta e leve. Boa para vários ataques no mesmo turno e pode ser arremessada.",
+bordao:"Cajado de madeira. Com uma mão é fraco; segurando com as duas, o dano sobe.",
+clava:"Pedaço de pau pesado. Grátis, simples e dá para arremessar.",
+foice:"Lâmina curva de colheita. Leve e rápida, serve para derrubar o inimigo.",
+lanca:"Haste com ponta de metal. Funciona de perto e também arremessada.",
+lancalonga:"Lança comprida, para as duas mãos. Ataca inimigos a até 3 m, mantendo eles longe.",
+maca:"Bastão com cabeça de metal pesada. Boa para empurrar o inimigo.",
+macaleve:"Maça pequena e leve. Rápida e boa para empurrar.",
+macaestrela:"Maça com espinhos. Esmaga ou perfura, você escolhe a cada ataque.",
+manopla:"Luva de metal. Soco mais forte, e a mão continua livre para segurar outra coisa.",
+besta:"Arma de tiro para as duas mãos. Alcance grande e não depende de força, mas gasta 1 ação para recarregar.",
+bestamao:"Besta pequena de uma mão. Alcance menor, também gasta 1 ação para recarregar.",
+bestapesada:"Besta grande e forte. Dano alto, mas gasta 2 ações para recarregar.",
+dardo:"Pequeno projétil de arremesso. Leve, barato e rápido.",
+azagaia:"Lança leve feita para arremessar longe.",
+funda:"Tira de couro para atirar pedras. Grátis e soma parte da sua força no dano.",
+espadacurta:"Espada pequena. Rápida e precisa; perfura ou corta.",
+espadalonga:"A espada clássica de uma mão. Corta ou perfura.",
+espadabastarda:"Espada que se usa com uma ou duas mãos. Com as duas, o dano sobe muito.",
+espadagrande:"Espada enorme para as duas mãos. Um dos maiores danos.",
+cimitarra:"Espada curva. Fica mais forte a cada golpe seguido e é boa contra vários inimigos.",
+rapieira:"Espada fina de duelo. Precisa, ótima em acertos críticos e serve para desarmar.",
+machadobatalha:"Machado de uma mão. Bom para atacar vários inimigos no mesmo turno.",
+machadinha:"Machado pequeno e leve. Rápido e pode ser arremessado.",
+machadogrande:"Machado enorme para as duas mãos. Dano altíssimo.",
+martelo:"Martelo de batalha de uma mão. Bom para empurrar.",
+marteloleve:"Martelo pequeno. Rápido e pode ser arremessado.",
+marreta:"Martelo gigante para as duas mãos. Dano altíssimo e serve para empurrar.",
+mangual:"Bola de metal presa numa corrente. Serve para desarmar e derrubar.",
+clavagrande:"Clava enorme para as duas mãos. Fica melhor depois de errar um ataque e serve para empurrar.",
+alabarda:"Machado na ponta de uma haste longa. Ataca a até 3 m.",
+glaive:"Lâmina na ponta de uma haste longa. Ataca a até 3 m e é forte em acertos críticos.",
+falcione:"Espada curva enorme para as duas mãos. Fica mais forte a cada golpe seguido.",
+tridente:"Lança de três pontas. Funciona de perto e arremessada.",
+chicote:"Ataca a até 3 m, derruba e desarma, mas o dano é baixo e não mata.",
+picareta:"Picareta de guerra. Dano comum, mas o acerto crítico é devastador.",
+arcocurto:"Arco pequeno para as duas mãos. Bom alcance e forte em acertos críticos.",
+arcolongo:"Arco grande. Alcance muito longo, mas ruim contra alvos muito perto.",
+arcocurtocomp:"Arco curto reforçado. Soma parte da sua força no dano.",
+arcolongocomp:"Arco longo reforçado. Alcance muito longo e soma parte da sua força no dano."};
+const wTrL=w=>{const o=[];const pc=(k,l)=>o.push([k,l]);const x=(w.x||"").toLowerCase(),T=new Set(w.tr||[]);
+ if(w.c==="u"||/desarmado/.test(x))pc("UNARMED","Desarmado");
+ if(w.ag||T.has("AGILE"))pc("AGILE","Ágil");if(w.fin||T.has("FINESSE"))pc("FINESSE","Acuidade");
+ let m;if((m=x.match(/alcance (\d+) m/)))pc("REACH","Alcance "+m[1]+" m");
+ if((m=x.match(/mortal (d\d+)/)))pc("DEADLY","Mortal "+m[1]);
+ if((m=x.match(/fatal (d\d+)/)))pc("FATAL","Fatal "+m[1]);
+ if(/vigorosa/.test(x))pc("FORCEFUL","Vigorosa");if(/varredura/.test(x))pc("SWEEP","Varredura");if(/balanço/.test(x))pc("BACKSWING","Balanço");
+ if(/empurrar/.test(x))pc("SHOVE","Empurrar");if(/derrubar/.test(x))pc("TRIP","Derrubar");if(/desarmar/.test(x))pc("DISARM","Desarmar");
+ if(/não letal/.test(x))pc("NONLETHAL","Não letal");if(/mão livre/.test(x))pc("FREEHAND","Mão livre");
+ if(w.thr)pc("THROWN","Arremesso "+String(w.thr).replace(".",",")+" m");
+ if(w.v)pc("VERSATILE","Versátil "+w.v);
+ if(w.d2||w.dmg2)pc("TWOHAND","Duas mãos "+(w.d2||w.dmg2).replace(/^1/,""));
+ if(w.prop)pc("PROPULSIVE","Propulsiva");
+ if((m=x.match(/recarregar (\d)/)))pc("RELOAD","Recarregar "+m[1]);
+ if((m=x.match(/rajada (\d+) m/)))pc("VOLLEY","Rajada "+m[1]+" m");
+ (w.tr||[]).forEach(t=>{if(!o.some(a=>a[0]===t))pc(t,"")});if(w.c==="s"&&!T.has("SIMPLE"))pc("SIMPLE","Simples");if(w.c==="m")pc("MARTIAL","Marcial");const z=o.findIndex(a=>a[0]==="SIMPLE");if(z>=0)o.push(o.splice(z,1)[0]);return o};
 const coin=cp=>{cp=+cp||0;if(!cp)return"grátis";const g=Math.floor(cp/100),s=Math.floor(cp%100/10),c=cp%10;return[g?g+" po":"",s?s+" pp":"",c?c+" pc":""].filter(Boolean).join(" ")};
 const wTr=w=>[w.ag&&"AGILE",w.fin&&"FINESSE",w.thr&&"THROWN",w.v&&"VERSATILE",w.d2&&"TWOHAND"].filter(Boolean);
 const wDesc=w=>[w.c==="m"?"marcial":w.c==="u"?"desarmado":"simples",w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão",w.ag&&"ágil",w.fin&&"acuidade",w.thr&&`arremesso ${String(w.thr).replace(".",",")} m`,w.rng&&`distância ${w.rng} m`,w.prop&&"propulsiva",w.v&&`versátil ${w.v}`,w.d2&&`2 mãos: ${w.d2}`,w.x].filter(Boolean).join(" · ");
@@ -1201,6 +1259,8 @@ const NOMAG=false;
 const GLMAG=["Anular (contra-ataque)","Ataque de magia","Elevar magia","Identificar Magia","Ponto de foco","Refocus","Refocar","Spellshape","Metamagia","Sustentar","Truque","Bloquear com Escudo"];
 const actOk=n=>!(/^(Erguer o (Escudo|Shield)|Bloquear com Escudo|Shield Block)/.test(n)&&!hasSp("Shield"))&&!(/^(Detectar Magia|Detect Magic)$/.test(n)&&!hasSp("Detect Magic"))&&!(NOMAG&&["Conjurar magia","Sustentar"].includes(n));
 const hasSp=n=>APPID==="derikk"||(S.book||[]).includes(n)||Object.values(S.prep||{}).some(a=>(a||[]).includes(n));
+const wChips=w=>wTrL(w).filter(([t])=>TRAITS[t]).map(([t,l])=>`<button class="trb" data-trait="${t}">${esc(l||TRAITS[t][0])}</button>`).join("");
+const wVol=b=>b>=1?String(b).replace(".",","):b>0?"L":"—";
 const allW=()=>Object.assign({},WPN,S.wpns||{});
 const curW=()=>{const a=allW();return a[S.weapon]||a[Object.keys(WPN)[0]]};
 const wAg=w=>!!(w.agile||w.ag);
@@ -1462,10 +1522,25 @@ SKILL:["Perícia","Talento de perícia: pego nos níveis de talento de perícia 
 HUMAN:["Humano","Talento da ancestralidade humana."],
 AGILE:["Ágil","Penalidade de ataques múltiplos menor com esta arma: −4 no 2º ataque e −8 no 3º, em vez de −5 e −10."],
 FINESSE:["Acuidade","Você pode usar DES em vez de FOR no ataque corpo a corpo com esta arma. O dano continua usando FOR."],
-THROWN:["Arremesso 3 m","Pode ser arremessada como ataque à distância, com incremento de distância de 3 m (10 pés). Usa DES no ataque e soma FOR no dano."],
-VERSATILE:["Versátil cortante","Pode causar dano cortante em vez do normal, à sua escolha a cada ataque."],
-TWOHAND:["Duas mãos d8","Empunhada com as duas mãos, o dado de dano vira d8."],
-SIMPLE:["Simples","Arma simples: o mago é treinado nelas."],
+THROWN:["Arremesso","Pode ser arremessada como ataque à distância. O número é o incremento de distância: além dele, −2 no ataque a cada incremento. Usa DES no ataque e soma FOR no dano."],
+VERSATILE:["Versátil","Pode causar o tipo de dano indicado em vez do normal, à sua escolha a cada ataque."],
+TWOHAND:["Duas mãos","Pode ser usada com uma ou duas mãos. Segurando com as duas, o dado de dano vira o indicado."],
+SIMPLE:["Simples","Arma simples: quase todas as classes são treinadas nelas."],
+MARTIAL:["Marcial","Arma marcial: exige treino específico. Bárbaros e guerreiros são treinados; magos e feiticeiros não, e sem treino o ataque não soma o nível."],
+UNARMED:["Desarmado","Ataque com o próprio corpo (soco, chute). Não ocupa a mão e não pode ser desarmado."],
+DEADLY:["Mortal","Num acerto crítico, soma mais um dado do tamanho indicado ao dano, depois de dobrar (mortal d8 = +1d8)."],
+FATAL:["Fatal","Num acerto crítico, todos os dados de dano viram o tamanho indicado antes de dobrar, e você soma mais um dado desse tamanho."],
+FORCEFUL:["Vigorosa","Fica mais forte a cada golpe seguido: no 2º ataque do turno, +1 de dano por dado da arma; do 3º em diante, +2 por dado."],
+SWEEP:["Varredura","+1 no ataque se você já atacou outra criatura neste turno."],
+BACKSWING:["Balanço","+1 no ataque se você já errou um ataque com esta arma neste turno."],
+SHOVE:["Empurrar","Você pode Empurrar usando esta arma, sem precisar de mão livre. Se tirar falha crítica, pode soltar a arma para ter só o efeito de uma falha."],
+TRIP:["Derrubar","Você pode Derrubar usando esta arma, sem precisar de mão livre. Se tirar falha crítica, pode soltar a arma para ter só o efeito de uma falha."],
+DISARM:["Desarmar","Você pode Desarmar usando esta arma, sem precisar de mão livre. Se tirar falha crítica, pode soltar a arma para ter só o efeito de uma falha."],
+REACH:["Alcance","Ataca criaturas mais longe que o normal: até a distância indicada, em vez de só quem está do seu lado."],
+FREEHAND:["Mão livre","A arma fica presa na mão sem ocupá-la: você pode segurar outra coisa com essa mão, mas só ataca com a arma se a mão estiver vazia."],
+PROPULSIVE:["Propulsiva","Arma de tiro que soma metade da sua FOR no dano, se for positiva. Se a FOR for negativa, soma ela inteira."],
+RELOAD:["Recarregar","Quantas ações você gasta para recarregar depois de cada tiro. Recarregar 1 = 1 ação; recarregar 2 = 2 ações."],
+VOLLEY:["Rajada","Arma feita para atirar longe: −2 no ataque contra alvos que estejam a até a distância indicada."],
 ACTIVITIES:["Atividade","Leva mais de uma ação ou mais tempo."]
 };
 
@@ -1511,7 +1586,15 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     ${hasSp("Shield")?`<div class="erow"><span><b>Shield erguido</b><div class="mut">+1 de circunstância na CA; libera o Shield Block (dureza ${shHard()}).</div></span>${tog("shield",S.shield)}</div>`:""}
     <div class="rk">Dano persistente</div><input id="persIn" class="w" value="${esc(S.pers||"")}" placeholder="ex.: 1d6 fogo, 2 sangramento"><p class="hint">No fim de cada turno: sofre o dano e faz teste puro CD 15 para parar.</p>`+[...new Set(COND.map(x=>x[4]))].map(g=>`<div class="rk">${g}</div>`+COND.filter(x=>x[4]===g).map(([k,n,t,num])=>`<div class="erow"><span style="flex:1"><b>${n}</b><div class="mut">${gl(t)}</div><button class="txl" data-ctx="${CONDEN[k]}">regra oficial</button></span>${num?stp("cd:"+k,c(k)):tog("ct:"+k,!!c(k),c(k)?"Ativo":"Não")}</div>`).join("")).join("")+`<button class="w" data-a="clearc" style="margin-top:10px">Limpar todas as condições</button>`,save(){S.pers=($("persIn")||{}).value||""}};
   case"wcat":{const q=(DRAFT.wq||"").toLowerCase(),L3=Object.entries(CW).filter(([k,w])=>w.c!=="u"&&(w.n+" "+wDesc(w)).toLowerCase().includes(q));const grp=[["s","Armas simples"],["m","Armas marciais"]];
-    return{t:"Armas comuns",info:1,b:`<input id="wq" class="w" placeholder="Buscar arma" value="${esc(DRAFT.wq||"")}"><label class="erow" style="margin-top:8px"><span>Pôr no inventário</span><input type="checkbox" id="wInv" ${DRAFT.wInv===false?"":"checked"} style="width:24px;height:24px"></label><label class="erow"><span>Pagar do dinheiro</span><input type="checkbox" id="wPay" ${DRAFT.wPay?"checked":""} style="width:24px;height:24px"></label>`+grp.map(([g,gl])=>{const r=L3.filter(([k,w])=>w.c===g);if(!r.length)return"";const tr=g==="m"?martRank():R.wpn();return`<div class="rk">${gl}${tr?"":" · sem treino"}</div>`+r.map(([k,w])=>`<button class="it2" data-a="wadd:${k}"><span class="l"><b>${esc(w.n)} · ${w.dmg} ${esc(w.t)}</b><small>${esc(wDesc(w))} · ${coin(w.p)}</small></span><span class="r">+</span></button>`).join("")}).join("")+`<button class="w" data-o="wnew" style="margin-top:10px">Criar arma do zero…</button>`}}
+    const sk=DRAFT.wsel,sw=sk&&CW[sk];let top="";
+    if(sw){const atk=watk(sw),mp=wAg(sw)?[0,4,8]:[0,5,10],un=sw.c==="m"?!martRank():!R.wpn();
+      top=`<div style="margin:0 0 12px;padding:12px;border:1px solid var(--acc);border-radius:12px"><b style="font-size:20px">${esc(sw.n)}</b><p class="mut" style="margin:2px 0 6px">${sw.c==="m"?"Marcial":"Simples"} · ${sw.h===2?"2 mãos":sw.d2?"1 ou 2 mãos":"1 mão"} · Volume ${wVol(sw.b)} · ${coin(sw.p)}</p><p style="font-size:16px;margin:0 0 8px">${esc(WDS[sk]||"")}</p>
+      <div class="ref"><span>Golpe ◆<small>1º / 2º / 3º ataque</small></span><b>${mp.map(x=>sign(atk-x)).join(" / ")}</b></div>
+      <div class="ref"><span>Dano</span><b>${wdmg(sw)} ${esc(sw.t)}${sw.d2?` (2 mãos: ${wdmg(Object.assign({},sw,{dmg:sw.d2}))})`:""}</b></div>${sw.rng?`<div class="ref"><span>Distância</span><b>incremento ${sw.rng} m</b></div>`:""}${un?`<p class="mut" style="margin:4px 0 0;font-size:13px;color:var(--bad)">Sem treino nesta arma: o ataque não soma o nível.</p>`:""}
+      <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${wChips(sw)}</div><p class="hint" style="margin:4px 0 8px">Toque numa característica para ver o que ela faz.</p>
+      <label class="erow"><span>Pôr no inventário</span><input type="checkbox" id="wInv" ${DRAFT.wInv===false?"":"checked"} style="width:24px;height:24px"></label><label class="erow"><span>Pagar do dinheiro</span><input type="checkbox" id="wPay" ${DRAFT.wPay?"checked":""} style="width:24px;height:24px"></label>
+      <button class="acc w" data-a="wadd:${sk}" style="margin-top:8px">Adicionar e equipar</button></div>`}
+    return{t:"Armas comuns",info:1,b:top+`<input id="wq" class="w" placeholder="Buscar arma" value="${esc(DRAFT.wq||"")}">`+grp.map(([g,gl])=>{const r=L3.filter(([k,w])=>w.c===g);if(!r.length)return"";const tr=g==="m"?martRank():R.wpn();return`<div class="rk">${gl}${tr?"":" · sem treino"}</div>`+r.map(([k,w])=>`<button class="it2${sk===k?" cur":""}" data-a="wsel:${k}"><span class="l"><b>${esc(w.n)} · ${w.dmg} ${esc(w.t)}</b><small>${esc(wDesc(w))} · ${coin(w.p)}</small></span><span class="r">›</span></button>`).join("")}).join("")+`<p class="hint">Toque numa arma para ver o que ela faz antes de adicionar.</p><button class="w" data-o="wnew" style="margin-top:10px">Criar arma do zero…</button>`}}
   case"wnew":{const w=DRAFT.wn||{};const dd=["1d4","1d6","1d8","1d10","1d12"],ty=["perfurante","cortante","concussão"];const sel=(id,o,v,emp)=>`<select id="${id}" class="w">${emp?`<option value="">—</option>`:""}${o.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`;const ck=(id,l,v)=>`<label class="erow"><span>${l}</span><input type="checkbox" id="${id}" ${v?"checked":""} style="width:24px;height:24px"></label>`;
     return{t:"Criar arma",label:"Criar e equipar",done:"Arma criada.",b:`<input id="wnN" class="w" placeholder="Nome da arma" value="${esc(w.n||"")}"><div class="grid" style="margin-top:8px"><label class="mut">Dano${sel("wnD",dd,w.dmg||"1d6")}</label><label class="mut">Tipo${sel("wnT",ty,w.t||"cortante")}</label><label class="mut">Categoria<select id="wnC" class="w"><option value="s">Simples</option><option value="m" ${w.c==="m"?"selected":""}>Marcial</option></select></label><label class="mut">Com 2 mãos${sel("wnD2",dd,w.d2,1)}</label><label class="mut">Arremesso (m)<input id="wnThr" type="number" inputmode="decimal" class="w" value="${w.thr||""}"></label><label class="mut">Distância (m)<input id="wnRng" type="number" inputmode="decimal" class="w" value="${w.rng||""}"></label></div>${ck("wnAg","Ágil (−4/−8 nos ataques seguidos)",w.ag)}${ck("wnFin","Acuidade (pode usar Destreza)",w.fin)}${ck("wnH","Precisa das 2 mãos",w.h===2)}${ck("wnProp","Propulsiva (soma metade da Força)",w.prop)}<input id="wnX" class="w" style="margin-top:8px" placeholder="Outras características (ex.: alcance 3 m, mortal d8)" value="${esc(w.x||"")}">`,
     save(){const n=$("wnN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const o={n,c:$("wnC").value,dmg:$("wnD").value,t:$("wnT").value,d2:$("wnD2").value||undefined,thr:+$("wnThr").value||undefined,rng:+$("wnRng").value||undefined,ag:$("wnAg").checked?1:undefined,fin:$("wnFin").checked?1:undefined,h:$("wnH").checked?2:undefined,prop:$("wnProp").checked?1:undefined,x:$("wnX").value.trim()||undefined};
@@ -1606,6 +1689,7 @@ function act0(a){const p=a.split(":");const v=+p[p.length-1];
   case"focus":S.focus=S.focus?0:1;break;case"drain":S.drain[p[1]]=!S.drain[p[1]];break;
   case"wpn":S.weapon=p[1];break;
   case"wdel":if(S.wpns){delete S.wpns[p[1]];if(S.weapon===p[1])S.weapon=Object.keys(WPN)[0]}break;
+  case"wsel":if($("wInv"))DRAFT.wInv=$("wInv").checked;if($("wPay"))DRAFT.wPay=$("wPay").checked;DRAFT.wsel=p[1];$("sheetIn").scrollTop=0;break;
   case"wadd":{const w=CW[p[1]];if(!w)break;DRAFT.wInv=$("wInv")?$("wInv").checked:true;DRAFT.wPay=$("wPay")?$("wPay").checked:false;if(DRAFT.wPay&&!payCp(w.p)){$("edErr").textContent="Dinheiro insuficiente.";return}const k="c_"+p[1];S.wpns=S.wpns||{};S.wpns[k]=JSON.parse(JSON.stringify(w));S.weapon=k;if(DRAFT.wInv)S.inv.push({id:uid(),n:w.n,q:1,b:w.b,l:"Vestido",d:wDesc(w)});toast(w.n+" adicionada e equipada.");EDIT="weapon";break}
   case"arm":{const k=p[1]||"";DRAFT.aInv=$("aInv")&&$("aInv").checked;DRAFT.aPay=$("aPay")&&$("aPay").checked;const a=CARM[k];if(a&&DRAFT.aPay&&S.armor!==k&&!payCp(a.p)){$("edErr").textContent="Dinheiro insuficiente.";return}if(a&&DRAFT.aInv&&S.armor!==k)S.inv.push({id:uid(),n:a.n,q:1,b:a.b,l:"Vestido",d:`+${a.ac} CA`});S.armor=k||null;break}
   case"cpick":{DRAFT.pick=+p[1];break}
@@ -1640,8 +1724,8 @@ function render(){
    $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:Spectral,serif;font-size:22px">${w.n}</b><span class="pill">${w.hands||(w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão")}</span></div>
    <div class="ref"><span>Golpe ◆<small>1º / 2º / 3º ataque</small></span><b>${m.map(x=>sign(atk-x)).join(" / ")}</b></div>
    <div class="ref"><span>Dano</span><b>${wdmg(w)} ${w.t}${w.d2||w.dmg2?` (2 mãos: ${wdmg(Object.assign({},w,{dmg:w.d2||w.dmg2}))})`:""}</b></div>${w.c==="m"&&!martRank()?`<p class="mut" style="margin:4px 0 0;font-size:13px;color:var(--bad)">Sem treino em armas marciais: o ataque não soma o nível.</p>`:""}
-   <div class="ref"><span>Hand of the Apprentice ◆<small>1 ponto de foco · até 150 m</small></span><b>${sign(spAtk())} · ${w.dmg}+${A("INT")}</b></div>
-   <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${(w.tr||wTr(w)).filter(t=>TRAITS[t]).map(t=>`<button class="trb" data-trait="${t}">${t==="VERSATILE"&&w.v?"Versátil "+w.v:t==="THROWN"&&w.thr?"Arremesso "+String(w.thr).replace(".",",")+" m":t==="TWOHAND"&&(w.d2||w.dmg2)?"Duas mãos "+(w.d2||w.dmg2):TRAITS[t][0]}</button>`).join("")}</div>
+   ${w.rng?"":`<div class="ref"><span>Hand of the Apprentice ◆<small>1 ponto de foco · até 150 m</small></span><b>${sign(spAtk())} · ${w.dmg}+${A("INT")}</b></div>`}
+   <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${wChips(w)}</div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">${esc(w.note||wDesc(w))}</p>`}
   $("mNaj").hidden=!S.najOn;$("mNajHp").textContent=S.sn;$("mNajBar").style.width=(S.sn/14*100)+"%";$("mNajBar").style.background=S.sn/14<.35?"var(--bad)":"var(--good)";$("mNajSt").textContent="em campo";
   let sh="";for(let r=1;r<=10;r++){const n=slotsAt(r,L());if(!n)continue;sh+=`<div class="rk">${r}º círculo</div>`;for(let i=0;i<n;i++){const sn=(S.prep[r]||[])[i],k=r+"-"+i,u=S.used[k];sh+=sn&&spell(sn)?row("slot:"+k,`<b>${esc(sn)}</b><small>${esc(spell(sn).a)}${spell(sn).r<r?" · elevada":""}</small>`,u?"gasta":"",u?"used":""):`<button class="it2" data-o="prep"><span class="l mut">Espaço vazio · preparar</span><span class="r"><span class="chev">›</span></span></button>`}}
