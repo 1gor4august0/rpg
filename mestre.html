@@ -162,6 +162,7 @@ textarea{width:100%}
 .kv{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0}
 .kv span{white-space:nowrap}
 .btn5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.edwho{font-size:14px;color:var(--mut);margin:-4px 0 8px}
 </style>
 <link rel="manifest" href="mestre.webmanifest"><meta name="theme-color" content="#102a27"><link rel="icon" href="mestre-192.png"><link rel="apple-touch-icon" href="mestre-192.png"></head>
 <body>
@@ -198,6 +199,8 @@ textarea{width:100%}
 
 <section class="tab" id="t-config">
   <div class="card"><h2>Tamanho do texto</h2><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center"><button data-fz="-1" style="flex:1" aria-label="Diminuir texto">A−</button><span id="fzTxt" class="mut" style="flex:1;text-align:center">100%</span><button data-fz="1" style="flex:1" aria-label="Aumentar texto">A+</button></div><button class="w" data-fz="0" style="margin-top:6px">Tamanho normal</button><p class="hint">Só muda neste aparelho.</p></div>
+  <div class="card"><h2>Registro de erros</h2><p class="hint" style="margin:0 0 8px">Guarda neste aparelho os erros do app e as falhas de conexão. Se algo der errado, toque em Enviar registro e mande para quem cuida do app.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-elog="ver" style="flex:1">Ver registro</button><button class="acc" data-elog="enviar" style="flex:1">Enviar registro</button><button data-elog="limpar" style="flex:none">Limpar</button></div><div id="errList" hidden style="margin-top:8px;max-height:320px;overflow:auto"></div></div>
+  <div class="card"><h2>Registros de todos os aparelhos</h2><p class="hint" style="margin:0 0 8px">Erros que as fichas e o mestre mandaram para esta mesa. Abra de qualquer aparelho conectado nela.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="acc" data-x="logs" style="flex:1">Carregar</button><button data-x="logscopy" style="flex:1">Enviar tudo</button><button data-x="logsdel" style="flex:none">Apagar</button></div><div id="logsAll" style="margin-top:8px"></div></div>
   <div class="card"><h2>Mesa online</h2><p id="netSt" style="margin:6px 0 8px"></p>
     <input id="netDb" class="w" placeholder="Endereço do banco (https://…firebaseio.com)" autocomplete="off">
     <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="netSala" placeholder="Código da mesa" autocomplete="off" style="flex:1"><button class="mini" id="netGen">Gerar</button></div>
@@ -232,6 +235,19 @@ textarea{width:100%}
 
 <script>
 {
+const ELOG=(()=>{let F=window.fetch.bind(window),syT=0;const UP={fn:null};const K="erros:"+((location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index");const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(_){return[]}};
+  const add=(k,m)=>{try{const L=rd();m=String(m==null?"":m).slice(0,300);const z=L[L.length-1];if(z&&z.m===m&&z.k===k){z.n=(z.n||1)+1;z.t=Date.now()}else L.push({t:Date.now(),k,m});while(L.length>80)L.shift();localStorage.setItem(K,JSON.stringify(L))}catch(_){}if(UP.fn){clearTimeout(syT);syT=setTimeout(()=>{try{UP.fn(rd())}catch(_){}},4000)}};
+  window.addEventListener("error",e=>{if(e.message)add("erro",e.message+(e.filename?` (${String(e.filename).split("/").pop().split("#")[0]}:${e.lineno}:${e.colno})`:""))});
+  window.addEventListener("unhandledrejection",e=>add("erro",(e.reason&&(e.reason.message||e.reason))||"promessa rejeitada"));
+  try{const sh=u=>String(u).replace(/^https?:\/\/[^/]+/,"").replace(/\.json.*$/,"").replace(/^\/mesas\/[^/]+/,"");window.fetch=(u,o)=>F(u,o).then(r=>{if(!r.ok)add("rede",`${(o&&o.method)||"GET"} ${sh(u)} → erro ${r.status}`);return r},er=>{add("rede",`${(o&&o.method)||"GET"} ${sh(u)} → sem conexão`);throw er})}catch(_){}
+  const fmt=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const txt=()=>{const L=rd();return[`Registro de erros · ${document.title} · versão ${document.lastModified}`,`Aparelho: ${navigator.userAgent}`,`Tela: ${innerWidth}×${innerHeight} · online: ${navigator.onLine?"sim":"não"}`,""].concat(L.slice().reverse().map(x=>`${fmt(x.t)} · ${x.k} · ${x.m}${x.n>1?` (×${x.n})`:""}`)).join("\n")};
+  const draw=()=>{const el=document.getElementById("errList");if(!el)return;const L=rd().slice().reverse();el.innerHTML=L.length?L.slice(0,30).map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span class="mut">${fmt(x.t)} · ${x.k}</span><br>${String(x.m).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}${x.n>1?` <b>(×${x.n})</b>`:""}</div>`).join(""):`<p class="mut" style="margin:0">Nenhum erro registrado.</p>`};
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-elog]");if(!b)return;const a=b.dataset.elog;
+    if(a==="ver"){draw();const el=document.getElementById("errList");if(el)el.hidden=!el.hidden;b.textContent=el&&!el.hidden?"Esconder":"Ver registro";return}
+    if(a==="enviar"){const t=txt();if(navigator.share)navigator.share({title:"Registro de erros",text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);b.textContent="Copiado!";setTimeout(()=>b.textContent="Enviar registro",1500)}catch(_){prompt("Copie o registro:",t)}}return}
+    if(a==="limpar"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{delete b.dataset.arm;b.textContent="Limpar"},2500);return}try{localStorage.removeItem(K)}catch(_){}draw();b.textContent="Limpar";delete b.dataset.arm}});
+  return{add,rd,draw,txt,setSync:fn=>{UP.fn=fn;setTimeout(()=>{try{fn(rd())}catch(_){}},6000)},put:(u,b)=>F(u,{method:"PUT",body:JSON.stringify(b)}).catch(()=>{}),get:u=>F(u).then(r=>r.json()),del:u=>F(u,{method:"DELETE"}).catch(()=>{})}})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sign=n=>(n>=0?"+":"")+n;
@@ -309,6 +325,8 @@ const saveMesas=()=>localStorage.setItem("mesas-gm",JSON.stringify(MESAS));
 const GMJOIN=(()=>{const m=location.hash.match(/mesa=([^&]+)/);if(!m)return"";try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.db&&c.sala){localStorage.setItem(CFGK,JSON.stringify({db:c.db,sala:c.sala,on:true}));if(!MESAS.some(x=>x.sala===c.sala)){MESAS.push({sala:c.sala,nome:c.nome||"Mesa",test:!!c.test});saveMesas()}history.replaceState(null,"",location.pathname+location.search);return"Conectado à mesa "+(c.nome||c.sala)+"."}}catch(_){}return""})();
 let S=loadS(ldCfg());
 if(GMJOIN)setTimeout(()=>toast(GMJOIN),400);
+const GDEV=(()=>{let d="";try{d=localStorage.getItem("devid")||"";if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("devid",d)}}catch(_){d="x"}return d})();
+ELOG.setSync(L=>{if(DEMO||!L.length)return;const rec={app:"mestre",nome:"Mestre",dev:GDEV,ua:navigator.userAgent,v:document.lastModified,t:Date.now(),mesa:netOn()?"sim":"não",L:L.slice(-60)};ELOG.put(DBURL+"/diag/"+DIAGK+"/mestre_"+GDEV+".json",rec);if(netOn())ELOG.put(base()+"/erros/mestre_"+GDEV+".json",rec)});
 S.bestDel=S.bestDel||[];S.npcs=S.npcs||[];S.sub.monstros=S.sub.monstros||"enc";if((S.bestV||0)<4){BEST0.forEach(b=>{const i=S.best.findIndex(x=>x.id===b.id);if(i>=0&&!S.best[i].ed)S.best[i]=structuredClone(b)});S.bestV=4}
 BEST0.forEach(b=>{if(!S.best.some(x=>x.id===b.id)&&!S.bestDel.includes(b.id))S.best.push(structuredClone(b))});S.best.forEach(b=>{const d=BEST0.find(x=>x.id===b.id);if(d&&!b.tp)b.tp=d.tp});
 const persist=(local)=>{if(!local)S._t=Date.now();try{localStorage.setItem(skey(NET.cfg),JSON.stringify(S))}catch(_){}if(!local)gmPush()};
@@ -320,13 +338,14 @@ const netOn=()=>!DEMO&&!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
 const base=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 function req(path,method,body){if(!netOn())return Promise.resolve();return fetch(base()+path+".json",{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status}).catch(e=>{toast("Falha ao enviar ("+e+").")})}
 const DEMO=false;
+const DIAGK="tkadk0bwoeo17s8oncx5";
 const DBURL="https://mesa-pathfinder-default-rtdb.firebaseio.com";
 let send=(id,cmd)=>req("/inbox/"+id,"POST",cmd);
 if(DEMO){const T=Date.now();NET.P={derikk:{n:"Derikk",cls:"Mago",lvl:2,hp:22,max:22,tmp:0,ac:17,fort:5,ref:7,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},lizzie:{n:"Lizzie",cls:"Feiticeira",lvl:2,hp:15,max:22,tmp:0,ac:15,fort:5,ref:5,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},sete:{n:"7",cls:"Bárbaro",lvl:2,hp:36,max:36,tmp:4,ac:15,fort:8,ref:6,will:7,per:7,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,extra:"Em Fúria",t:T}};
   send=(id,c)=>{const p=NET.P[id];if(!p)return;const v=+c.v||0;if(c.k==="dmg"){let d=v;const u=Math.min(p.tmp||0,d);p.tmp-=u;d-=u;p.hp=Math.max(0,p.hp-d)}else if(c.k==="heal")p.hp=Math.min(p.max,p.hp+v);else if(c.k==="tmp")p.tmp=Math.max(p.tmp||0,v);else if(c.k==="cond"){if(v)p.cond[c.c]=v;else delete p.cond[c.c]}else if(c.k==="xp")p.xp+=v;p.t=Date.now();setTimeout(render,0)}}
 {const s0=send;send=(id,c)=>{const n=pname(id);if(c.k==="msg")lg(`Recado para ${n}: ${c.t}`);else if(c.k==="item")lg(`Mestre entregou ${c.n}${c.q>1?" ×"+c.q:""} a ${n}`);else if(c.k==="money")lg(`Mestre deu ${c.v} po a ${n}`);const r=s0(id,c);if(DEMO&&c.k!=="msg")trackPlayers("/"+id);return r}}
 setInterval(()=>{if(!EDIT&&netOn()&&Object.keys(NET.P).length&&document.visibilityState!=="hidden")render()},15000);
-function sse(path,fn){const es=new EventSource(base()+path+".json");let data=null;
+function sse(path,fn){const es=new EventSource(base()+path+".json");es.onerror=()=>{if(navigator.onLine)ELOG.add("rede","conexão ao vivo caiu ("+path+"), reconectando")};let data=null;
   const set=(p,d,patch)=>{if(p==="/"){if(patch&&data&&typeof data==="object")Object.assign(data,d);else data=d}else{data=data&&typeof data==="object"?data:{};const ks=p.split("/").filter(Boolean);let o=data;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]&&typeof o[ks[i]]==="object"?o[ks[i]]:{};o=o[ks[i]]}const k=ks[ks.length-1];if(patch&&d&&typeof d==="object")o[k]=Object.assign(o[k]||{},d);else if(d===null)delete o[k];else o[k]=d}fn(data,p)};
   es.addEventListener("put",e=>{const j=JSON.parse(e.data);set(j.path,j.data,false)});es.addEventListener("patch",e=>{const j=JSON.parse(e.data);set(j.path,j.data,true)});
   es.onopen=()=>{NET.ok=true;NET.err="";status()};es.onerror=()=>{NET.ok=false;NET.err="Reconectando…";status()};NET.es.push(es)}
@@ -565,6 +584,11 @@ function trackPlayers(p){const now=Date.now();
   PREV=JSON.parse(JSON.stringify(NET.P))}
 function offP(id){if(DEMO||!netOn())return"";const x=NET.P[id];if(!x)return"";if(x.away)return"saiu do app";const d=Date.now()-(SEEN[id]||0);return d>75000?`sem sinal há ${d<120000?"1 min":Math.round(d/60000)+" min"}`:""}
 function iniSync(){if(DEMO||S.combat.on)return;S.iniSeen=S.iniSeen||{};let ch=false;Object.entries(NET.P||{}).forEach(([id,p])=>{if(!p||!p.iniT||p.ini==null||p.iniT<=(S.iniSeen[id]||0))return;S.iniSeen[id]=p.iniT;if(Date.now()-p.iniT>6*3600e3)return;S.inits[id]=+p.ini;ch=true;toast(`${p.n||pname(id)}: iniciativa ${p.ini}`)});if(ch)persist()}
+let LOGS=null;const uaShort=u=>{u=String(u||"");const os=/iPhone|iPad/.test(u)?"iPhone/iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS/.test(u)?"Mac":/Linux/.test(u)?"Linux":"?";const br=/SamsungBrowser/.test(u)?"Samsung":/Edg\//.test(u)?"Edge":/Firefox/.test(u)?"Firefox":/CriOS|Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"?";return os+" · "+br};
+const lfmt=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+function logsDraw(){const el=$("logsAll");if(!el)return;if(!LOGS){el.innerHTML="";return}const D=Object.values(LOGS||{}).filter(x=>x&&x.L).sort((a,b)=>b.t-a.t);
+  el.innerHTML=D.length?D.map(x=>{const L=(x.L||[]).slice().reverse();return`<details style="border-bottom:1px solid var(--line);padding:6px 0"><summary><b>${esc(x.nome||x.app)}</b> · ${esc(uaShort(x.ua))} <span class="mut" style="font-size:13px">· enviado ${lfmt(x.t)} · ${L.length} ${L.length===1?"registro":"registros"}</span></summary>${L.slice(0,25).map(e=>`<div style="font-size:13px;padding:4px 0"><span class="mut">${lfmt(e.t)} · ${esc(e.k)}</span><br>${esc(e.m)}${e.n>1?` <b>(×${e.n})</b>`:""}</div>`).join("")}</details>`}).join(""):`<p class="mut" style="margin:0">Nenhum aparelho mandou registro para esta mesa.</p>`}
+function logsTxt(){const D=Object.values(LOGS||{}).filter(x=>x&&x.L).sort((a,b)=>b.t-a.t);return[`Registros da mesa ${NET.cfg.sala?"(conectada)":""} · ${lfmt(Date.now())}`,""].concat(D.map(x=>[`== ${x.nome||x.app} · ${uaShort(x.ua)} · versão ${x.v||"?"} · enviado ${lfmt(x.t)}`,`   ${x.ua||""}`].concat((x.L||[]).slice().reverse().map(e=>`${lfmt(e.t)} · ${e.k} · ${e.m}${e.n>1?` (×${e.n})`:""}`)).join("\n"))).join("\n\n")}
 /* fim/início de turno dos monstros */
 function npcEnd(o,id){const m=o.mons.find(x=>x.id===id);if(!m)return[];const pm=m.pers?[`${m.n}: dano persistente ${m.pers} (role, tire os PV e teste puro CD 15)`]:[];if(!m.cond)return pm;const c=m.cond,out=[];m.dur=m.dur||{};m.tn="";
   if(c.amedrontado>0){c.amedrontado--;if(!c.amedrontado){delete c.amedrontado;delete m.dur.amedrontado}out.push(c.amedrontado?`assustado ${c.amedrontado}`:"amedrontado acabou")}
@@ -651,7 +675,7 @@ function render(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggl
   renderGroup();renderMons();renderSess();renderLog();renderLinks();status();
   if(document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||DBURL;$("netSala").value=NET.cfg.sala||""}}
 /* ---------- editores ---------- */
-let EDIT=null,D={};
+let EDIT=null,D={},SHIFT=0;
 const fld=(id,l,v,t="number")=>`<label class="mut" style="display:block;margin-top:8px;font-size:14px">${l}<input id="${id}" type="${t}" ${t==="number"?'inputmode="numeric"':""} class="w" value="${esc(v??"")}"></label>`;
 const condSel=`<div class="row" style="flex-wrap:nowrap;margin-top:8px"><select id="cSel" style="flex:2">${COND.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select><input id="cVal" type="number" inputmode="numeric" value="1" style="width:64px"></div><p class="hint">Valor 0 remove a condição.</p>`;
 function ED(k){const [t,id]=k.split(/:(.+)/);
@@ -660,9 +684,9 @@ function ED(k){const [t,id]=k.split(/:(.+)/);
       <div class="rk">O que mandar</div><div class="btn5">${["dmg","heal","tmp","cond","pers","msg"].map(x=>`<button class="mini ${(D.k||"dmg")===x?"acc":""}" data-a="k:${x}">${{dmg:"Dano",heal:"Cura",tmp:"Temp",cond:"Condição",pers:"Persist.",msg:"Recado"}[x]}</button>`).join("")}</div>
       ${D.k==="pers"?`<label class="mut" style="display:block;margin-top:8px;font-size:14px">Dano persistente (vazio remove)<input id="pTxt" class="w" placeholder="ex.: 1d6 fogo, 1d4 sangramento" value="${esc(p.pers||"")}"></label><p class="hint">A ficha lembra o jogador no fim de cada turno: rola o dano e faz teste puro CD 15 para parar.</p>`:D.k==="cond"?condSel:D.k==="msg"?`<textarea id="mTxt" rows="3" style="margin-top:8px" placeholder="Recado que aparece na tela do jogador"></textarea>`:fld("vIn",{dmg:"Quanto de dano",heal:"Quanto cura",tmp:"PV temporários"}[D.k||"dmg"],"")}`,
       label:"Enviar",save(){const k=D.k||"dmg";if(k==="cond")send(id,{k,c:$("cSel").value,v:+$("cVal").value||0});else if(k==="pers")send(id,{k,t:$("pTxt").value.trim()});else if(k==="msg"){const x=$("mTxt").value.trim();if(!x)return err("Escreva o recado.");send(id,{k,t:x})}else{const v=+$("vIn").value;if(!(v>0))return err("Digite um número.");send(id,{k,v})}D={};return"Enviado para "+p.n+"."}}}
-  if(t==="npc"){const m=S.mons.find(x=>x.id===id);if(!m)return null;
-    return{t:esc(m.n),b:statBlock(m,true)+`
-      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Adiar a vez</button>`:""}${S.combat.on&&S.order.some(o=>o.id===m.id)?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px"><input id="rIni" type="number" inputmode="numeric" value="${(S.order.find(o=>o.id===m.id)||{}).init??""}" style="width:80px" aria-label="Iniciativa"><button class="mini" data-a="reini" style="flex:1">Mudar iniciativa</button></div>`:""}${S.combat.on&&S.combat.cur!==m.id?`<button class="w" data-a="mreact" style="margin-top:10px" ${m.turn&&m.turn.react===false?"disabled":""}>${m.turn&&m.turn.react===false?"Reação já usada nesta rodada":"⟲ Usar a reação"}</button>`:""}<div class="rk">Mudar PV (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
+  if(t==="npc"){const m=S.mons.find(x=>x.id===id);if(!m)return null;const oi=S.order.find(o=>o.id===m.id);
+    return{t:esc(m.n),b:`<div class="edwho">PV ${m.hp}/${m.max}${S.combat.on&&oi?` · iniciativa ${oi.init}`:""}${S.combat.on&&S.combat.cur===m.id?" · é a vez dele":""}</div>`+statBlock(m,true)+`
+      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Adiar a vez</button>`:""}${S.combat.on&&S.order.some(o=>o.id===m.id)?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px"><input id="rIni" type="number" inputmode="numeric" value="${(S.order.find(o=>o.id===m.id)||{}).init??""}" style="width:80px" aria-label="Iniciativa"><button class="mini" data-a="reini" style="flex:1">Mudar iniciativa de ${esc(m.n)}</button></div>`:""}${S.combat.on&&S.combat.cur!==m.id?`<button class="w" data-a="mreact" style="margin-top:10px" ${m.turn&&m.turn.react===false?"disabled":""}>${m.turn&&m.turn.react===false?"Reação já usada nesta rodada":"⟲ Usar a reação"}</button>`:""}<div class="rk">Mudar PV de ${esc(m.n)} (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
       <div class="rk">Condições</div>${condChips(m.cond,m.dur)||`<p class="mut" style="margin:0">Nenhuma.</p>`}${condSel.replace('style="width:64px">','style="width:58px" aria-label="Valor"><input id="cDur" type="number" inputmode="numeric" placeholder="rod." aria-label="Rodadas" style="width:66px">').replace("Valor 0 remove a condição.","Valor 0 remove. Em “rod.” ponha quantas rodadas dura (vazio = até você tirar); conta no fim do turno dele. Assustado já cai 1 sozinho.")}<button class="w" data-a="mcond" style="margin-top:4px">Aplicar condição</button><div class="rk">Dano persistente</div><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mPers" placeholder="ex.: 1d6 fogo (vazio remove)" value="${esc(m.pers||"")}" style="flex:1"><button class="mini" data-a="mpers" style="flex:none">Aplicar</button></div><p class="hint">No fim do turno dele aparece o lembrete: role o dano, tire os PV e faça o teste puro CD 15.</p>
       <button class="w" data-a="mdel" style="margin-top:14px;color:var(--bad)">${D.del?"Será removido ao salvar (toque para desfazer)":"Remover do encontro"}</button>`,
       save(){if(D.del){S.mons=S.mons.filter(x=>x.id!==id);S.order=S.order.filter(o=>o.id!==id);if(S.combat.on&&S.combat.cur===id)S.combat.cur=(S.order[0]||{}).id||"";pushCombat()}}}}
@@ -688,7 +712,7 @@ function ED(k){const [t,id]=k.split(/:(.+)/);
   if(t==="newnote"||t==="note"){const n=t==="note"?S.notes.find(x=>x.id===id):{t:"",x:""};if(!n)return null;return{t:t==="note"?"Nota":"Nova nota",b:fld("fT","Título",n.t,"text")+`<textarea id="fX" rows="8" style="margin-top:8px">${esc(n.x)}</textarea>`+(t==="note"?`<button class="w" data-a="ndel" style="margin-top:10px;color:var(--bad)">${D.del?"Será apagada ao salvar (toque para desfazer)":"Apagar nota"}</button>`:""),save(){if(D.del){S.notes=S.notes.filter(x=>x.id!==id);return}const o={t:$("fT").value.trim(),x:$("fX").value};if(t==="note")Object.assign(n,o);else S.notes.push(Object.assign({id:uid()},o))}}}
   return null}
 let errFlag=false;function err(m){$("edErr").textContent=m;errFlag=true;return false}
-function openEd(k){EDIT=k;D={};SNAP=JSON.stringify(S);drawEd();$("sheet").classList.add("on")}
+function openEd(k){EDIT=k;try{const[t,i]=k.split(/:(.+)/);const nm=t==="npc"?(S.mons.find(x=>x.id===i)||{}).n:t==="pc"?(NET.P[i]||{}).n:"";if(t==="npc"||t==="pc")ELOG.add("acao",`abriu ${k}${nm?" ("+nm+")":""}`)}catch(_){}D={};SNAP=JSON.stringify(S);drawEd();$("sheet").classList.add("on")}
 let SNAP=null;
 function redraw(){const v={};$("sheetIn").querySelectorAll("input[id],textarea[id],select[id]").forEach(x=>v[x.id]=x.value);drawEd();Object.entries(v).forEach(([i,x])=>{const e=$(i);if(e&&e.type!=="file")e.value=x})}
 function drawEd(){const e=ED(EDIT);if(!e){closeEd(false);return}const sc=$("sheetIn").scrollTop;
@@ -711,9 +735,9 @@ function act(a){const [k,v]=a.split(/:(.+)/),[t,id]=EDIT.split(/:(.+)/);
   if(k==="delmesa"){D.del=!D.del;drawEd();return}
   if(k==="pnjenc"||k==="addp"){const n=S.npcs.find(x=>x.id===(k==="addp"?v:id));const m=Object.assign({},n,{id:uid(),pnj:n.id,max:n.hp,hp:n.hp,notes:n.abil||"",cond:{},ally:n.role==="Aliado"});["who","know","loc","role"].forEach(k=>delete m[k]);S.mons.push(m);if(S.combat.on){insOrder({id:m.id,kind:"npc",n:m.n},newIni());pushCombat()}lg(n.n+" entrou no encontro");persist();SNAP=JSON.stringify(S);toast(n.n+" entrou no encontro.");if(k==="addp")drawEd();else closeEd(true);render();return}
   if(k==="mdel"||k==="bdel"||k==="ndel"||k==="pdel"){D.del=!D.del;drawEd();return}
-  if(k==="mdmg"||k==="mheal"){const m=S.mons.find(x=>x.id===id),n=+$("vIn").value;if(!(n>0)){$("edErr").textContent="Digite um número.";return}m.hp=k==="mdmg"?Math.max(0,m.hp-n):Math.min(m.max,m.hp+n);if(m.hp===0)toast(m.n+" caiu.");drawEd();render();return}
+  if(k==="mdmg"||k==="mheal"){const m=S.mons.find(x=>x.id===id),n=+$("vIn").value;if(!(n>0)){$("edErr").textContent="Digite um número.";return}m.hp=k==="mdmg"?Math.max(0,m.hp-n):Math.min(m.max,m.hp+n);toast(m.hp===0?m.n+" caiu.":`${m.n}: ${k==="mdmg"?"−":"+"}${n} PV (agora ${m.hp}/${m.max}).`);ELOG.add("acao",`${k==="mdmg"?"dano":"cura"} ${n} em ${m.n} (${m.id}) → ${m.hp}/${m.max} · editor ${EDIT}`);drawEd();render();return}
   if(k==="mreact"){const m=S.mons.find(x=>x.id===id);m.turn=Object.assign({max:3,left:3,atk:0,react:true,h:[]},m.turn||{},{react:false});if(SNAP){const o=JSON.parse(SNAP),mm=o.mons.find(x=>x.id===id);if(mm)mm.turn=m.turn;SNAP=JSON.stringify(o)}persist();drawEd();render();return}
-  if(k==="reini"){const v=+$("rIni").value;if($("rIni").value.trim()===""||isNaN(v)){toast("Digite a iniciativa.");return}const i=S.order.findIndex(o=>o.id===id);if(i<0)return;const o=S.order.splice(i,1)[0];insOrder(o,v);persist();pushCombat();if(SNAP){const s=JSON.parse(SNAP);s.order=S.order;SNAP=JSON.stringify(s)}drawEd();render();toast(`${o.n}: iniciativa ${v}.`);return}
+  if(k==="reini"){const v=+$("rIni").value;if($("rIni").value.trim()===""||isNaN(v)){toast("Digite a iniciativa.");return}const i=S.order.findIndex(o=>o.id===id);if(i<0)return;const o=S.order.splice(i,1)[0];insOrder(o,v);persist();pushCombat();if(SNAP){const s=JSON.parse(SNAP);s.order=S.order;SNAP=JSON.stringify(s)}drawEd();render();ELOG.add("acao",`iniciativa de ${o.n} (${o.id}) → ${v} · editor ${EDIT}`);toast(`${o.n}: iniciativa ${v}.`);return}
   if(k==="mpers"){const m=S.mons.find(x=>x.id===id);m.pers=$("mPers").value.trim();toast(m.pers?`${m.n}: persistente ${m.pers}`:`${m.n}: persistente removido`);drawEd();render();return}
   if(k==="mcond"){const m=S.mons.find(x=>x.id===id);m.cond=m.cond||{};m.dur=m.dur||{};const c=$("cSel").value,n=+$("cVal").value||0,du=Math.max(0,Math.round(+($("cDur")||{}).value||0));if(n){m.cond[c]=n;if(du)m.dur[c]=du;else delete m.dur[c]}else{delete m.cond[c];delete m.dur[c]}drawEd();render();return}
   if(k==="toenc"||k==="add1"){const b=S.best.find(x=>x.id===(k==="toenc"?id:v)),q=k==="toenc"?Math.max(1,Math.min(12,+$("qty").value||1)):1;const same=S.mons.filter(m=>m.tpl===b.id).length;
@@ -721,6 +745,7 @@ function act(a){const [k,v]=a.split(/:(.+)/),[t,id]=EDIT.split(/:(.+)/);
     if(S.combat.on)pushCombat();lg(`${q>1?q+"× ":""}${b.n} entrou no encontro`);persist();SNAP=JSON.stringify(S);toast(`${q>1?q+"× ":""}${b.n} no encontro.`);if(k==="add1"){drawEd()}else closeEd(true);render();return}}
 /* ---------- eventos ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]");if(!b)return;const ds=b.dataset;
+  if(ds.o&&b.closest("#cOrder,#gList,#mEnc")&&Date.now()-SHIFT<800&&(()=>{const L=b.closest("#cOrder,#gList,#mEnc").id,y=e.pageY||(b.getBoundingClientRect().top+scrollY+4),w=PREVR.find(r=>r.l===L&&y>=r.a&&y<r.z);return w&&w.o!==ds.o})()){ELOG.add("acao",`toque ignorado em ${ds.o}: a lista tinha acabado de mudar de lugar`);toast("A lista mexeu bem na hora do toque. Confira e toque de novo.");return}
   if(ds.x==="cancel"){closeEd(false);return}if(ds.x==="save"){saveEd();return}
   if(ds.a){act(ds.a);return}
   if(ds.o){openEd(ds.o);return}
@@ -728,6 +753,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]"
   if(ds.sub){S.sub[ds.st]=ds.sub;persist(true);render();return}
   if(ds.blv){S.bLv=ds.blv;persist(true);renderMons();return}
   if(ds.x==="start"){UNDO=[];if(startCombat()){lg("Combate começou · "+S.order.map(o=>`${pname(o.id)} ${o.init}`).join(", "));lg("— Rodada 1 —");const ms=turnHooks("",S.combat.cur);persist();pushCombat();render();toast(["Combate começou."].concat(ms).join(" · "),ms.length?4500:2200)}return}
+  if(ds.x==="logs"){if(DEMO||!netOn()){$("logsAll").innerHTML=`<p class="mut" style="margin:0">Conecte a mesa primeiro.</p>`;return}b.textContent="Carregando…";ELOG.get(base()+"/erros.json").then(d=>{LOGS=d||{};logsDraw();b.textContent="Atualizar"}).catch(()=>{$("logsAll").innerHTML=`<p class="mut" style="margin:0">Sem conexão.</p>`;b.textContent="Carregar"});return}
+  if(ds.x==="logscopy"){if(!LOGS){toast("Toque em Carregar primeiro.");return}const t=logsTxt();if(navigator.share)navigator.share({title:"Registros da mesa",text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("Copiado.")}catch(_){prompt("Copie:",t)}}return}
+  if(ds.x==="logsdel"){if(DEMO||!netOn())return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Apagar"}},2500);return}ELOG.del(base()+"/erros.json").then(()=>{LOGS={};logsDraw();toast("Registros da mesa apagados.")});b.textContent="Apagar";delete b.dataset.arm;return}
   if(ds.x==="clrlog"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Limpar"}},2500);return}S.log=[];persist();render();toast("Histórico limpo.");return}
   if(ds.x&&ds.x.startsWith("ma:")){monAct(ds.x.slice(3));return}
   if(ds.x==="next"){const ms=next();if(ms.length)toast(ms.join(" · "),4500);return}
@@ -748,7 +776,11 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset.ini!==undefi
 document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.ini!==undefined)setTimeout(()=>{if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ini!==undefined))renderCombat()},50)});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeEd(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EDIT)closeEd(false)});
-window._S=()=>S;window._NET=NET;
+const rowList=()=>Array.from(document.querySelectorAll("#cOrder [data-o],#gList [data-o],#mEnc [data-o]")).map(x=>{const r=x.getBoundingClientRect();return r.height?{l:x.closest("#cOrder,#gList,#mEnc").id,o:x.dataset.o,a:Math.round(r.top+scrollY),z:Math.round(r.bottom+scrollY)}:null}).filter(Boolean);
+let PREVR=[];const sig=L=>L.map(r=>r.l+r.o+"@"+r.a).join("|");
+const wrapR=f=>function(){const a=rowList();f.apply(this,arguments);if(a.length&&sig(rowList())!==sig(a)){if(Date.now()-SHIFT>=800)PREVR=a;SHIFT=Date.now()}};
+render=wrapR(render);renderCombat=wrapR(renderCombat);
+window._S=()=>S;window._NET=NET;window._shift=v=>v===undefined?SHIFT:(SHIFT=v);window._prevr=()=>PREVR;
 render();netStart();
 }
 </script>

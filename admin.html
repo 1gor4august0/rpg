@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Diagnóstico · Mesa de Pathfinder</title>
+<style>
+:root{--bg:#0f1514;--card:#17201e;--ink:#e8efec;--mut:#9aa9a4;--line:#26332f;--acc:#5fd3b5;--bad:#ff8a7a;--warn:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:2}
+h1{font-size:20px;margin:0}
+main{max-width:860px;margin:0 auto;padding:12px 16px 60px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.acc{background:var(--acc);color:#06221b;border-color:var(--acc);font-weight:600}
+button.on{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.mut{color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sum b{display:block;font-size:24px}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.ent{border-top:1px solid var(--line);padding:6px 0;font-size:14px;word-break:break-word}
+.k{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-right:6px;border:1px solid var(--line)}
+.k.erro{color:var(--bad);border-color:var(--bad)}.k.rede{color:var(--warn);border-color:var(--warn)}.k.acao{color:var(--mut)}.k.sync,.k.ficha{color:var(--acc);border-color:var(--acc)}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px}
+#msg{min-height:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="justify-content:space-between">
+    <h1>Diagnóstico</h1>
+    <div class="row"><button class="acc" id="go">Atualizar</button><button id="share">Enviar tudo</button><button id="del">Apagar tudo</button></div>
+  </div>
+  <p id="msg" class="mut" style="margin:6px 0 0;font-size:14px"></p>
+</header>
+<main>
+  <p class="mut" style="margin:4px 0 8px;font-size:14px">Página do desenvolvedor. Mostra os registros de erro que as fichas e a tela do mestre mandam, de todas as mesas e também de aparelhos sem mesa. Não aparece em nenhum menu do app.</p>
+  <div class="sum" id="sum"></div>
+  <div class="row" id="filters"></div>
+  <div id="list"></div>
+</main>
+<script>
+const DB="https://mesa-pathfinder-default-rtdb.firebaseio.com",KEY="tkadk0bwoeo17s8oncx5",URL0=DB+"/diag/"+KEY;
+let DATA=null,FK="tudo",FA="tudo";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const ago=t=>{const s=(Date.now()-t)/1000;return s<90?"agora":s<3600?Math.round(s/60)+" min atrás":s<86400?Math.round(s/3600)+" h atrás":Math.round(s/86400)+" dias atrás"};
+const ua=u=>{u=String(u||"");const os=/iPhone|iPad/.test(u)?"iPhone/iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS/.test(u)?"Mac":/Linux/.test(u)?"Linux":"?";const br=/SamsungBrowser/.test(u)?"Samsung":/Edg\//.test(u)?"Edge":/Firefox/.test(u)?"Firefox":/CriOS|Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"?";return os+" · "+br};
+function devs(){return Object.entries(DATA||{}).filter(([k,x])=>x&&x.L).map(([k,x])=>Object.assign({key:k},x)).sort((a,b)=>b.t-a.t)}
+function ents(x){return(x.L||[]).filter(e=>FK==="tudo"||e.k===FK).slice().reverse()}
+function draw(){
+  const D=devs(),day=Date.now()-864e5;
+  const all=D.flatMap(x=>x.L||[]);
+  $("sum").innerHTML=[["Aparelhos",D.length],["Registros",all.length],["Últimas 24 h",all.filter(e=>e.t>day).length],["Erros de código",all.filter(e=>e.k==="erro").length],["Ações do mestre",all.filter(e=>e.k==="acao").length]].map(([l,v])=>`<div><span class="mut" style="font-size:13px">${l}</span><b>${v}</b></div>`).join("");
+  const apps=[...new Set(D.map(x=>x.app))];
+  $("filters").innerHTML=["tudo","erro","rede","sync","ficha","acao"].map(k=>`<button data-fk="${k}" class="${FK===k?"on":""}">${{tudo:"Tudo",erro:"Erros",rede:"Conexão",sync:"Sincronia",ficha:"Ficha",acao:"Ações do mestre"}[k]}</button>`).join("")+`<select id="fa"><option value="tudo">Todos os apps</option>${apps.map(a=>`<option value="${esc(a)}" ${FA===a?"selected":""}>${esc(a)}</option>`).join("")}</select>`;
+  const V=D.filter(x=>FA==="tudo"||x.app===FA);
+  $("list").innerHTML=V.length?V.map(x=>{const E=ents(x);return`<details class="card"><summary><b>${esc(x.nome||x.app)}</b> <span class="mut">· ${esc(ua(x.ua))}</span><span class="pill">mesa: ${esc(x.mesa||"?")}</span><br><span class="mut" style="font-size:13px">enviado ${ago(x.t)} (${fmt(x.t)}) · ${E.length} ${E.length===1?"registro":"registros"} · aparelho ${esc(x.dev)} · versão ${esc(x.v||"?")}</span></summary>
+    <p class="mut" style="font-size:12px;word-break:break-all;margin:8px 0">${esc(x.ua)}</p>${E.map(e=>`<div class="ent"><span class="k ${esc(e.k)}">${esc(e.k)}</span><span class="mut">${fmt(e.t)}</span>${e.n>1?` <b>×${e.n}</b>`:""}<br>${esc(e.m)}</div>`).join("")||`<p class="mut">Nada com esse filtro.</p>`}
+    <div class="row" style="margin-top:8px"><button data-deldev="${esc(x.key)}">Apagar este aparelho</button></div></details>`}).join(""):`<p class="mut">Nenhum registro${DATA?"":" carregado"}.</p>`}
+function load(){$("msg").textContent="Carregando…";fetch(URL0+".json").then(r=>{if(r.status===401||r.status===403)throw new Error("regras");return r.json()}).then(d=>{DATA=d||{};$("msg").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR");draw()}).catch(e=>{$("msg").textContent=e.message==="regras"?"O banco recusou a leitura: falta adicionar a regra \"diag\" no Firebase.":"Sem conexão com o banco."})}
+function txt(){return[`Diagnóstico · ${fmt(Date.now())}`,""].concat(devs().filter(x=>FA==="tudo"||x.app===FA).map(x=>[`== ${x.nome||x.app} · ${ua(x.ua)} · mesa: ${x.mesa||"?"} · aparelho ${x.dev} · versão ${x.v||"?"} · enviado ${fmt(x.t)}`,`   ${x.ua||""}`].concat(ents(x).map(e=>`${fmt(e.t)} · ${e.k} · ${e.m}${e.n>1?` (×${e.n})`:""}`)).join("\n"))).join("\n\n")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="go"){load();return}
+  if(b.dataset.fk){FK=b.dataset.fk;draw();return}
+  if(b.id==="share"){if(!DATA){$("msg").textContent="Toque em Atualizar primeiro.";return}const t=txt();if(navigator.share)navigator.share({title:"Diagnóstico",text:t}).catch(()=>{});else{navigator.clipboard.writeText(t).then(()=>$("msg").textContent="Copiado.",()=>prompt("Copie:",t))}return}
+  if(b.id==="del"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{delete b.dataset.arm;b.textContent="Apagar tudo"},2500);return}fetch(URL0+".json",{method:"DELETE"}).then(()=>{DATA={};draw();$("msg").textContent="Tudo apagado."});delete b.dataset.arm;b.textContent="Apagar tudo";return}
+  if(b.dataset.deldev){const k=b.dataset.deldev;fetch(URL0+"/"+encodeURIComponent(k)+".json",{method:"DELETE"}).then(()=>{delete DATA[k];draw();$("msg").textContent="Aparelho apagado."});return}
+});
+document.addEventListener("change",e=>{if(e.target.id==="fa"){FA=e.target.value;draw()}});
+load();setInterval(()=>{if(document.visibilityState!=="hidden")load()},60000);
+</script>
+</body>
+</html>

@@ -67,6 +67,7 @@ Os apps buscam a versão nova sempre que abrem com internet. Se alguém ainda vi
 | `lizzie.html` | Ficha da Lizzie (toda em português, fonte Lexend) |
 | `sete.html` | Ficha do 7 |
 | `mestre.html` | Tela do mestre |
+| `admin.html` | Página de diagnóstico (só para o desenvolvedor) |
 | `texts.json` | Textos completos das regras usados pela ficha do Derikk |
 | `*.webmanifest`, `*-192.png`, `*-512.png` | Nome e ícones de cada app instalável |
 | `sw.js` | Faz os apps funcionarem offline |
@@ -80,12 +81,19 @@ Os dados da mesa ficam no Firebase Realtime Database, projeto **mesa-pathfinder*
   "rules": {
     ".read": false,
     ".write": false,
-    "mesas": { "$sala": { ".read": true, ".write": true } }
+    "mesas": { "$sala": { ".read": true, ".write": true } },
+    "diag": { "$k": { ".read": true, ".write": true } }
   }
 }
 ```
 
+O caminho `diag` guarda os registros de erro dos aparelhos (veja Diagnóstico abaixo).
+
 Sem internet, as fichas continuam funcionando no aparelho e sincronizam quando a conexão volta.
+
+## Diagnóstico (desenvolvedor)
+
+https://1gor4august0.github.io/rpg/admin.html mostra os registros de erro de todas as fichas e da tela do mestre, de qualquer mesa, e as ações do mestre no combate (quem foi aberto, iniciativa mudada, dano e cura). Não aparece em nenhum menu. Os registros têm só mensagens de erro e o modelo do aparelho, nada da ficha.
 
 ## Avisos
 
