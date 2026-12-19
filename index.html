@@ -1105,7 +1105,8 @@ const isLizS=o=>!!o&&(o.real!==undefined||(o.focusSp||[]).includes("Elemental To
 const isDerS=o=>!!o&&(o.feats||[]).some(f=>/^(Arcane Tattoos|Unified Magical Theory|Hand of the Apprentice)$/.test(f.n));
 const isSeteS=o=>!!o&&(o.feats||[]).some(f=>/^Fúria\b/.test(f.n));
 const foreignS=o=>!!o&&(o.app?o.app!==SKEY0:((SKEY0!=="lizzie"&&isLizS(o))||(SKEY0!=="derikk"&&isDerS(o))||(SKEY0!=="sete"&&isSeteS(o))));
-const FOREIGN=(()=>{try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(foreignS(r)){localStorage.setItem(SKEY+":errado",JSON.stringify(r));localStorage.removeItem(SKEY);localStorage.removeItem(SKEY+":sync");return true}}catch(_){}return false})();
+const whoS=o=>(o.app?o.app+" (gravada pela versão nova do app)":(isLizS(o)?"lizzie":isDerS(o)?"derikk":isSeteS(o)?"sete":"?")+" (formato antigo, sem marca)")+(o.lvl?" · nível "+o.lvl:"");
+const FOREIGN=(()=>{try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(foreignS(r)){localStorage.setItem(SKEY+":errado",JSON.stringify(r));localStorage.removeItem(SKEY);localStorage.removeItem(SKEY+":sync");return whoS(r)}}catch(_){}return false})();
 const SYBOOT=!localStorage.getItem(SKEY);
 try{const raw=JSON.parse(localStorage.getItem(SKEY)||"null");
   if(raw&&raw.v===2)S=Object.assign(structuredClone(DEF),raw);
@@ -1346,7 +1347,7 @@ let PENDF=null;const APPID="derikk",APPNAME="Derikk",APPCLS="Mago";
 /* ====== mesa online ====== */
 const NET={cfg:{},es:[],combat:null,timer:0,ok:false,lastErr:""};
 function netLoad(){try{NET.cfg=JSON.parse(localStorage.getItem("mesa")||"{}")}catch(_){NET.cfg={}}
-  ELOG.setSync(L=>{if(SANDBOX||!L.length)return;const rec={app:APPID,nome:APPNAME,dev:DEV,ua:navigator.userAgent,v:document.lastModified,t:Date.now(),mesa:netOn()?(NET.cfg.test?"teste":"sim"):"não",L:L.slice(-40)};ELOG.put(DBURL+"/diag/"+DIAGK+"/"+APPID+"_"+DEV+".json",rec);if(netOn())ELOG.put(netBase()+"/erros/"+APPID+"_"+DEV+".json",rec)});if(JOINMSG)setTimeout(()=>toast(JOINMSG),300);if(FOREIGN){ELOG.add("ficha","a ficha estava com dados de outro personagem; a certa foi restaurada")}if(FOREIGN)setTimeout(()=>toast("Esta ficha estava com os dados de outro personagem (erro do app, já corrigido). Voltei para a ficha certa.",7000),JOINMSG?3500:300)}
+  ELOG.setSync(L=>{if(SANDBOX||!L.length)return;const rec={app:APPID,nome:APPNAME,dev:DEV,ua:navigator.userAgent,v:document.lastModified,t:Date.now(),mesa:netOn()?(NET.cfg.test?"teste":"sim"):"não",L:L.slice(-40)};ELOG.put(DBURL+"/diag/"+DIAGK+"/"+APPID+"_"+DEV+".json",rec);if(netOn())ELOG.put(netBase()+"/erros/"+APPID+"_"+DEV+".json",rec)});if(JOINMSG)setTimeout(()=>toast(JOINMSG),300);if(FOREIGN){ELOG.add("ficha",`a cópia deste aparelho tinha a ficha de ${FOREIGN}; foi guardada à parte e a certa foi restaurada`)}if(FOREIGN)setTimeout(()=>toast("Esta ficha estava com os dados de outro personagem (erro do app, já corrigido). Voltei para a ficha certa.",7000),JOINMSG?3500:300)}
 const netBase=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 const SANDBOX=false;
 const DIAGK="tkadk0bwoeo17s8oncx5";
@@ -1405,7 +1406,7 @@ function sheetPush(){if(!netOn())return;clearTimeout(SYT);SYT=setTimeout(()=>{co
 function sheetKeep(j,from){try{localStorage.setItem(SKEY+":antes",JSON.stringify({t:Date.now(),from,s:j}))}catch(_){}}
 function sheetAdopt(d){let o;try{o=JSON.parse(d.s)}catch(_){return}if(!SY.base&&!SYFRESH)sheetKeep(sheetJ(),"este");SYFRESH=false;const u=UISAVE();S=Object.assign(structuredClone(DEF),o,u);S.turn=Object.assign({},S.turn||{},{hist:[]});
   SY.base=d.t;SY.lt=d.t;syW();LASTJ=sheetJ();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}if(typeof sheetFix==="function"&&sheetFix())persist();netPush();render()}
-function sheetIn(d){const first=syFirst;syFirst=false;if(d&&d.s){let o=null;try{o=JSON.parse(d.s)}catch(_){}if(foreignS(o)){if(!first)return;d=null}}
+function sheetIn(d){const first=syFirst;syFirst=false;if(d&&d.s){let o=null;try{o=JSON.parse(d.s)}catch(_){}if(foreignS(o)){try{ELOG.add("ficha",`a cópia da nuvem tinha a ficha de ${whoS(o)}${first?"; foi substituída pela deste aparelho":"; ignorada"}`)}catch(_){}if(!first)return;d=null}}
   if(EDIT&&d&&d.s&&d.dev!==DEV&&d.t>SY.base){SYPEND=d;if(first)netPush();return}
   const dirty=SY.lt>SY.base;
   if(!d||!d.s){SYFRESH=false;if(first){sheetPush();netPush()}return}
