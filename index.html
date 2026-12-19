@@ -1087,6 +1087,11 @@ const SKEY0="derikk";
 const JOINMSG=(()=>{const m=location.hash.match(/mesa=([^&]+)/);if(!m)return"";let msg="";try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.db&&c.sala){let cur={};try{cur=JSON.parse(localStorage.getItem("mesa")||"{}")}catch(_){}
   const n={db:c.db,sala:c.sala,on:true};if(c.test){n.test=true;n.nome=c.nome||"";n.prev=cur.test?cur.prev:(cur.sala?cur:null)}localStorage.setItem("mesa",JSON.stringify(n));msg=c.test?"Mesa de teste: esta é uma cópia da sua ficha.":"Conectado à mesa "+c.sala+"."}}catch(_){}history.replaceState(null,"",location.pathname+location.search);return msg})();
 const SKEY=(()=>{try{const c=JSON.parse(localStorage.getItem("mesa")||"{}");if(c.test&&c.sala){const k=SKEY0+"~"+c.sala;if(!localStorage.getItem(k)&&localStorage.getItem(SKEY0))localStorage.setItem(k,localStorage.getItem(SKEY0));return k}}catch(_){}return SKEY0})();
+const isLizS=o=>!!o&&(o.real!==undefined||(o.focusSp||[]).includes("Elemental Toss"));
+const isDerS=o=>!!o&&(o.feats||[]).some(f=>/^(Arcane Tattoos|Unified Magical Theory|Hand of the Apprentice)$/.test(f.n));
+const isSeteS=o=>!!o&&(o.feats||[]).some(f=>/^Fúria\b/.test(f.n));
+const foreignS=o=>!!o&&(o.app?o.app!==SKEY0:((SKEY0!=="lizzie"&&isLizS(o))||(SKEY0!=="derikk"&&isDerS(o))||(SKEY0!=="sete"&&isSeteS(o))));
+const FOREIGN=(()=>{try{const r=JSON.parse(localStorage.getItem(SKEY)||"null");if(foreignS(r)){localStorage.setItem(SKEY+":errado",JSON.stringify(r));localStorage.removeItem(SKEY);localStorage.removeItem(SKEY+":sync");return true}}catch(_){}return false})();
 const SYBOOT=!localStorage.getItem(SKEY);
 try{const raw=JSON.parse(localStorage.getItem(SKEY)||"null");
   if(raw&&raw.v===2)S=Object.assign(structuredClone(DEF),raw);
@@ -1100,7 +1105,7 @@ try{const raw=JSON.parse(localStorage.getItem(SKEY)||"null");
   }}
 }catch(e){S=structuredClone(DEF)}
 S.feats.forEach(f=>{if(f.n==="Versatile Human")f.t="Herança";if(f.n==="Arcane Sense")f.t="Geral"});S.catT=S.catT||"Mago";
-if(!S.migKit){const ki=S.inv.findIndex(i=>/^Kit de aventureiro/i.test(i.n));if(ki>=0){S.inv.splice(ki,1,...[["Saco de dormir",1,.1,"Mochila","do kit"],["Giz",10,0,"Mochila","do kit"],["Pederneira e aço",1,0,"Mochila","do kit"],["Corda (15 m)",1,.1,"Mochila","do kit"],["Rações (1 semana)",2,.1,"Mochila","do kit"],["Sabão",1,0,"Mochila","do kit"],["Tocha",5,.1,"Mochila","do kit"],["Odre",1,.1,"Mochila","do kit"]].map(([n,q,b,l,d])=>({id:uid(),n,q,b,l,d})))}const ec=S.inv.find(i=>/^Explorer's Clothing/i.test(i.n));if(ec&&ec.b===0)ec.b=.1;S.migKit=true;try{localStorage.setItem("derikk",JSON.stringify(S))}catch(_){}}
+if(!S.migKit){const ki=S.inv.findIndex(i=>/^Kit de aventureiro/i.test(i.n));if(ki>=0){S.inv.splice(ki,1,...[["Saco de dormir",1,.1,"Mochila","do kit"],["Giz",10,0,"Mochila","do kit"],["Pederneira e aço",1,0,"Mochila","do kit"],["Corda (15 m)",1,.1,"Mochila","do kit"],["Rações (1 semana)",2,.1,"Mochila","do kit"],["Sabão",1,0,"Mochila","do kit"],["Tocha",5,.1,"Mochila","do kit"],["Odre",1,.1,"Mochila","do kit"]].map(([n,q,b,l,d])=>({id:uid(),n,q,b,l,d})))}const ec=S.inv.find(i=>/^Explorer's Clothing/i.test(i.n));if(ec&&ec.b===0)ec.b=.1;S.migKit=true}
 const spell=n=>S.custom[n]||SP[n];
 
 /* ====== cálculos ====== */
@@ -1327,7 +1332,7 @@ let PENDF=null;const APPID="derikk",APPNAME="Derikk",APPCLS="Mago";
 /* ====== mesa online ====== */
 const NET={cfg:{},es:[],combat:null,timer:0,ok:false,lastErr:""};
 function netLoad(){try{NET.cfg=JSON.parse(localStorage.getItem("mesa")||"{}")}catch(_){NET.cfg={}}
-  if(JOINMSG)setTimeout(()=>toast(JOINMSG),300)}
+  if(JOINMSG)setTimeout(()=>toast(JOINMSG),300);if(FOREIGN)setTimeout(()=>toast("Esta ficha estava com os dados de outro personagem (erro do app, já corrigido). Voltei para a ficha certa.",7000),JOINMSG?3500:300)}
 const netBase=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 const SANDBOX=false;
 const DBURL="https://mesa-pathfinder-default-rtdb.firebaseio.com";
@@ -1385,7 +1390,7 @@ function sheetPush(){if(!netOn())return;clearTimeout(SYT);SYT=setTimeout(()=>{co
 function sheetKeep(j,from){try{localStorage.setItem(SKEY+":antes",JSON.stringify({t:Date.now(),from,s:j}))}catch(_){}}
 function sheetAdopt(d){let o;try{o=JSON.parse(d.s)}catch(_){return}if(!SY.base&&!SYFRESH)sheetKeep(sheetJ(),"este");SYFRESH=false;const u=UISAVE();S=Object.assign(structuredClone(DEF),o,u);S.turn=Object.assign({},S.turn||{},{hist:[]});
   SY.base=d.t;SY.lt=d.t;syW();LASTJ=sheetJ();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}if(typeof sheetFix==="function"&&sheetFix())persist();netPush();render()}
-function sheetIn(d){const first=syFirst;syFirst=false;
+function sheetIn(d){const first=syFirst;syFirst=false;if(d&&d.s){let o=null;try{o=JSON.parse(d.s)}catch(_){}if(foreignS(o)){if(!first)return;d=null}}
   if(EDIT&&d&&d.s&&d.dev!==DEV&&d.t>SY.base){SYPEND=d;if(first)netPush();return}
   const dirty=SY.lt>SY.base;
   if(!d||!d.s){SYFRESH=false;if(first){sheetPush();netPush()}return}
@@ -1396,7 +1401,7 @@ function sheetIn(d){const first=syFirst;syFirst=false;
     sheetKeep(sheetJ(),"este");sheetAdopt(d);toast("Esta ficha e a do outro aparelho mudaram. Fiquei com a mais nova (a do outro). A desta está em Mais › Mesa online.");return}
   sheetAdopt(d);if(!first)toast("Ficha atualizada pelo seu outro aparelho.")}
 function sheetFlush(saved){const d=SYPEND;SYPEND=null;if(!d)return;if(saved){sheetKeep(d.s,"outro");toast("Seu outro aparelho mudou a ficha enquanto você editava. Fiquei com esta. A outra está em Mais › Mesa online.")}else sheetAdopt(d)}
-const persist=()=>{const had=!!localStorage.getItem(SKEY);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}const sj=sheetJ();if(sj!==LASTJ){if(LASTJ!==null||had){SY.lt=Math.max(Date.now(),SY.base+1);syW();sheetPush()}LASTJ=sj}netPush()};
+const persist=()=>{S.app=APPID;const had=!!localStorage.getItem(SKEY);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}const sj=sheetJ();if(sj!==LASTJ){if(LASTJ!==null||had){SY.lt=Math.max(Date.now(),SY.base+1);syW();sheetPush()}LASTJ=sj}netPush()};
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 
 
