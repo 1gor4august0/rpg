@@ -1326,6 +1326,7 @@ function netLoad(){try{NET.cfg=JSON.parse(localStorage.getItem("mesa")||"{}")}ca
   if(JOINMSG)setTimeout(()=>toast(JOINMSG),300)}
 const netBase=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 const SANDBOX=false;
+const DBURL="https://mesa-pathfinder-default-rtdb.firebaseio.com";
 const netOn=()=>!SANDBOX&&!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
 function netSnap(){const t=S.turn||{};return{n:APPNAME,cls:APPCLS,lvl:L(),hp:S.hp,max:hpMax(),tmp:S.tmp||0,ac:AC(),fort:fort(),ref:ref(),will:will(),per:per(),dc:typeof DCv==="function"?DCv():0,spd:speed(),
   cond:Object.fromEntries(Object.entries(S.cond||{}).filter(([k,v])=>v)),pers:S.pers||"",shield:!!S.shield,fx:(S.fx||[]).map(f=>({n:f.n,r:f.r})),hero:S.hero??1,xp:S.xp||0,
@@ -1833,7 +1834,7 @@ function render(){
   $("najRule").innerHTML=gl("Agarrar: depois de acertar a mordida. Constrição: alvo agarrado; Atletismo +8 contra a CD de Fortitude dele. Sucesso: dano e imobilizado até o próximo turno da serpente. Falha: continua agarrado. Falha crítica: escapa.");
   /* mais */
   renderTurn();
-netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}
+netStatus();if($("netDb")&&document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||DBURL;$("netSala").value=NET.cfg.sala||""}
   renderNotes();
   const cats=[...new Set(ACTS.filter(a=>actOk(a[1])).map(a=>a[0]))].filter(x=>!(NOMAG&&x==="Magia"));if(!cats.includes(S.aCat))S.aCat=cats[0];
   $("aCat").innerHTML=cats.map(x=>`<button data-acat="${x}" class="${S.aCat===x?"acc":""}">${x}</button>`).join("");
@@ -1889,7 +1890,7 @@ document.addEventListener("click",e=>{
     const f=new File([txt],fn,{type:"application/json"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:`Ficha ${APPNAME}`}).then(()=>$("bkFMsg").textContent="Enviado. No outro aparelho, use Abrir arquivo da ficha.",()=>{})}
     else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$("bkFMsg").textContent=`Arquivo "${fn}" baixado. No outro aparelho, use Abrir arquivo da ficha.`}return}
-  else if(b.id==="netGo"){const db=$("netDb").value.trim(),sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}const wasT=NET.cfg.test;NET.cfg={db,sala,on:true};localStorage.setItem("mesa",JSON.stringify(NET.cfg));if(wasT){location.reload();return}netStart();toast("Conectando…");return}
+  else if(b.id==="netGo"){const db=$("netDb").value.trim()||DBURL,sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}const wasT=NET.cfg.test;NET.cfg={db,sala,on:true};localStorage.setItem("mesa",JSON.stringify(NET.cfg));if(wasT){location.reload();return}netStart();toast("Conectando…");return}
   else if(b.id==="netBack"){const pv=NET.cfg.prev;localStorage.setItem("mesa",JSON.stringify(pv&&pv.sala?pv:{on:false}));location.reload();return}
   else if(b.id==="netRec"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo para trocar";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;syncUI()}},3000);return}let a=null;try{a=JSON.parse(localStorage.getItem(SKEY+":antes")||"null")}catch(_){}if(!a)return;const cur=sheetJ();try{const o=JSON.parse(a.s);const u=UISAVE();S=Object.assign(structuredClone(DEF),o,u);S.turn=Object.assign({},S.turn||{},{hist:[]})}catch(_){return}sheetKeep(cur,"este");delete b.dataset.arm;persist();render();toast("Ficha trocada. A que estava aqui ficou guardada, se quiser voltar.");return}
   else if(b.id==="netOff"){NET.cfg.on=false;localStorage.setItem("mesa",JSON.stringify(NET.cfg));netStart();render();return}

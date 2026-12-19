@@ -312,10 +312,11 @@ const persist=(local)=>{if(!local)S._t=Date.now();try{localStorage.setItem(skey(
 const NET={cfg:{},es:[],ok:false,err:"",P:{},lastDone:0};
 NET.cfg=ldCfg();if(NET.cfg.sala&&!MESAS.some(m=>m.sala===NET.cfg.sala)){MESAS.push({sala:NET.cfg.sala,nome:"Mesa principal",test:false});saveMesas()}
 const curMesa=()=>MESAS.find(m=>m.sala===NET.cfg.sala)||{};
-const netOn=()=>!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
+const netOn=()=>!DEMO&&!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
 const base=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 function req(path,method,body){if(!netOn())return Promise.resolve();return fetch(base()+path+".json",{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status}).catch(e=>{toast("Falha ao enviar ("+e+").")})}
 const DEMO=false;
+const DBURL="https://mesa-pathfinder-default-rtdb.firebaseio.com";
 let send=(id,cmd)=>req("/inbox/"+id,"POST",cmd);
 if(DEMO){const T=Date.now();NET.P={derikk:{n:"Derikk",cls:"Mago",lvl:2,hp:22,max:22,tmp:0,ac:17,fort:5,ref:7,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},lizzie:{n:"Lizzie",cls:"Feiticeira",lvl:2,hp:15,max:22,tmp:0,ac:15,fort:5,ref:5,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},sete:{n:"7",cls:"Bárbaro",lvl:2,hp:36,max:36,tmp:4,ac:15,fort:8,ref:6,will:7,per:7,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,extra:"Em Fúria",t:T}};
   send=(id,c)=>{const p=NET.P[id];if(!p)return;const v=+c.v||0;if(c.k==="dmg"){let d=v;const u=Math.min(p.tmp||0,d);p.tmp-=u;d-=u;p.hp=Math.max(0,p.hp-d)}else if(c.k==="heal")p.hp=Math.min(p.max,p.hp+v);else if(c.k==="tmp")p.tmp=Math.max(p.tmp||0,v);else if(c.k==="cond"){if(v)p.cond[c.c]=v;else delete p.cond[c.c]}else if(c.k==="xp")p.xp+=v;p.t=Date.now();setTimeout(render,0)}}
@@ -338,7 +339,7 @@ const LOCALK=["tab","sub","bLv","inits","delayed"];let gmT=0;
 function gmPush(){if(!netOn())return;clearTimeout(gmT);gmT=setTimeout(()=>{const o={};Object.keys(S).forEach(k=>{if(!LOCALK.includes(k)&&k!=="combat"&&k!=="order")o[k]=S[k]});req("/gm/data","PUT",o)},800)}
 function gmPull(d){if(!d||!d._t||d._t<=(S._t||0)||EDIT)return;LOCALK.forEach(k=>delete d[k]);Object.assign(S,d);persist(true);render();toast("Dados do mestre atualizados do outro aparelho.")}
 function pushCombat(){if(!netOn())return;const c=S.combat;req("/gm/combat","PUT",c.on?{on:true,round:c.round,cur:c.cur,order:S.order.map(o=>({id:o.id,n:o.n})),delayed:(S.delayed||[]).map(o=>({id:o.id,n:o.n}))}:{on:false})}
-function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os jogadores são de exemplo e nada sai deste aparelho. A versão de verdade é a do GitHub.`;$("netDot").style.color="var(--acc)";$("sub").textContent="Demonstração";return}const el=$("netSt");el.innerHTML=!netOn()?"Desconectado. Preencha o banco e o código, ou crie o banco (passo a passo abaixo).":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.err||"Conectando…")}`;
+function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os jogadores são de exemplo e nada sai deste aparelho. A versão de verdade é a do GitHub.`;$("netDot").style.color="var(--acc)";$("sub").textContent="Demonstração";const cd=$("netDb").closest(".card");if(cd)cd.querySelectorAll("input,button").forEach(x=>x.hidden=true);return}const el=$("netSt");el.innerHTML=!netOn()?"Desconectado. Preencha o banco e o código, ou crie o banco (passo a passo abaixo).":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.err||"Conectando…")}`;
   $("netDot").style.color=!netOn()?"var(--mut)":NET.ok?"var(--good)":"var(--bad)";$("sub").textContent=netOn()?`${curMesa().nome||"Mesa"}${curMesa().test?" · teste":""} (${NET.cfg.sala})`:"Mesa desconectada"}
 /* ---------- utilidades ---------- */
 /* ====== catálogo comum (Player Core, remaster) ====== */
@@ -637,7 +638,7 @@ function render(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggl
   document.querySelectorAll(".subnav").forEach(n=>{const t=n.dataset.for,cur=S.sub[t]||SUBS[t][0][0];n.innerHTML=SUBS[t].map(([k,l])=>`<button data-sub="${k}" data-st="${t}" class="${k===cur?"on":""}">${l}</button>`).join("");n.parentElement.querySelectorAll(":scope>.card[data-sub]").forEach(c=>c.hidden=c.dataset.sub!==cur)});
   if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ini!==undefined){}else renderCombat();
   renderGroup();renderMons();renderSess();renderLog();renderLinks();status();
-  if(document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||"";$("netSala").value=NET.cfg.sala||""}}
+  if(document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||DBURL;$("netSala").value=NET.cfg.sala||""}}
 /* ---------- editores ---------- */
 let EDIT=null,D={};
 const fld=(id,l,v,t="number")=>`<label class="mut" style="display:block;margin-top:8px;font-size:14px">${l}<input id="${id}" type="${t}" ${t==="number"?'inputmode="numeric"':""} class="w" value="${esc(v??"")}"></label>`;
@@ -721,7 +722,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]"
   if(ds.x==="end"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Encerrar"}},2500);return}endCombat();toast("Combate encerrado.");return}
   if(ds.link){const txt=`Ficha de ${ds.ln} conectada à mesa: ${ds.link}`;if(navigator.share)navigator.share({title:"Mesa",text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(ds.link);toast("Link copiado.")}catch(_){prompt("Copie o link:",ds.link)}}return}
   if(b.id==="netGen"){const a="abcdefghjkmnpqrstuvwxyz23456789";$("netSala").value=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>a[x%a.length]).join("");return}
-  if(b.id==="netGo"){const db=$("netDb").value.trim(),sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}if(!MESAS.some(m=>m.sala===sala)){MESAS.push({sala,nome:MESAS.length?"Mesa "+(MESAS.length+1):"Mesa principal",test:false});saveMesas()}if(sala!==NET.cfg.sala){persist(true);NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg));S=loadS(NET.cfg);NET.P={}}else{NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg))}netStart();toast("Conectando…");return}
+  if(b.id==="netGo"){const db=$("netDb").value.trim()||DBURL,sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}if(!MESAS.some(m=>m.sala===sala)){MESAS.push({sala,nome:MESAS.length?"Mesa "+(MESAS.length+1):"Mesa principal",test:false});saveMesas()}if(sala!==NET.cfg.sala){persist(true);NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg));S=loadS(NET.cfg);NET.P={}}else{NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg))}netStart();toast("Conectando…");return}
   if(b.id==="netOff"){NET.cfg.on=false;localStorage.setItem(CFGK,JSON.stringify(NET.cfg));NET.P={};netStart();return}
   if(b.id==="rulesCopy"){try{navigator.clipboard.writeText($("rules").value);toast("Regras copiadas.")}catch(_){$("rules").select()}return}
   if(b.id==="bkFile"){const f=new File([JSON.stringify({app:"mestre",t:Date.now(),S})],`Mestre ${new Date().toLocaleDateString("pt-BR").replace(/\//g,"-")}.json`,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Backup do mestre"}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}return}
