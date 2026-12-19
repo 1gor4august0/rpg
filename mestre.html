@@ -237,7 +237,7 @@ const sign=n=>(n>=0?"+":"")+n;
 const uid=()=>Math.random().toString(36).slice(2,9);
 let toastT;function toast(m,ms){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms||2200)}
 const PLAYERS=[["derikk","Derikk","./"],["lizzie","Lizzie","lizzie.html"],["sete","7","sete.html"]];
-const COND=[["agarrado","Agarrado",0],["amedrontado","Amedrontado",1],["atordoado","Atordoado",1],["cego","Cego",0],["condenado","Condenado",1],["confuso","Confuso",0],["controlado","Controlado",0],["deitado","Deitado",0],["desajeitado","Desajeitado",1],["desprevenido","Desprevenido",0],["drenado","Drenado",1],["enfraquecido","Enfraquecido",1],["enjoado","Enjoado",1],["estupefato","Estupefato",1],["fascinado","Fascinado",0],["fatigado","Fatigado",0],["ferido","Ferido",1],["fugindo","Fugindo",0],["imobilizado","Imobilizado",0],["inconsciente","Inconsciente",0],["invisivel","Invisível",0],["lento","Lento",1],["acelerado","Acelerado",0],["morrendo","Morrendo",1],["oculto","Oculto",0],["ofuscado","Ofuscado",0],["paralisado","Paralisado",0],["petrificado","Petrificado",0],["surdo","Surdo",0],["contido","Contido",0]];
+const COND=[["agarrado","Agarrado",0],["amedrontado","Assustado",1],["atordoado","Atordoado",1],["cego","Cego",0],["condenado","Condenado",1],["confuso","Confuso",0],["controlado","Controlado",0],["deitado","Prostrado",0],["desajeitado","Desajeitado",1],["desprevenido","Desprevenido",0],["drenado","Drenado",1],["enfraquecido","Enfraquecido",1],["enjoado","Enjoado",1],["estupefato","Estupefato",1],["fascinado","Fascinado",0],["fatigado","Fatigado",0],["ferido","Ferido",1],["fugindo","Fugindo",0],["imobilizado","Imobilizado",0],["inconsciente","Inconsciente",0],["invisivel","Invisível",0],["lento","Lento",1],["acelerado","Acelerado",0],["morrendo","Morrendo",1],["oculto","Ocultado",0],["ofuscado","Ofuscado",0],["paralisado","Paralisado",0],["petrificado","Petrificado",0],["surdo","Surdo",0],["contido","Restringido",0]];
 const CN=k=>(COND.find(c=>c[0]===k)||[k,k])[1];
 const SUBS={monstros:[["enc","Encontro"],["best","Bestiário"],["npcs","NPCs"]],sessao:[["hist","Histórico"],["tesouro","Tesouro"],["notas","Notas"]]};
 const BEST0=[
@@ -245,7 +245,7 @@ const BEST0=[
  {id:"b4",n:"Kobold guerreiro",lvl:-1,ac:16,hp:8,fort:4,ref:7,will:3,per:3,spd:"7,5 m",tp:"Humanoide · kobold",atk:"Lança +3 · 1d6+1 perfurante (arremessada +5, 6 m)\nFunda +5 · 1d4 concussão",notes:"Ataque furtivo: +1d4 de precisão contra desprevenido.\nFuga apressada ◆ (ao lado de um inimigo): anda o deslocamento +1,5 m com +2 na CA contra reações.\nVisão no escuro."},
  {id:"b5",n:"Rato gigante",lvl:-1,ac:15,hp:8,fort:6,ref:7,will:3,per:5,spd:"9 m, escalar 3 m",tp:"Animal",atk:"Mandíbula +7 (ágil, acuidade) · 1d6+1 perfurante + praga pútrida",notes:"Praga pútrida (doença, Fortitude CD 14): enjoado, depois lento e inconsciente nos estágios altos.\nVisão na penumbra, faro."},
  {id:"b6",n:"Centopeia gigante",lvl:-1,ac:15,hp:8,fort:7,ref:6,will:2,per:6,spd:"9 m, escalar 9 m",tp:"Animal",atk:"Mandíbulas +6 (acuidade) · 1d4−1 perfurante + veneno",notes:"Veneno (Fortitude CD 14, até 6 rodadas): 1d6 de veneno; estágio 2: 1d8 e desprevenido; estágio 3: 1d12, desajeitado 1 e desprevenido.\nVisão no escuro."},
- {id:"b3",n:"Esqueleto guarda",lvl:-1,ac:16,hp:4,fort:2,ref:8,will:2,per:2,spd:"7,5 m",tp:"Morto-vivo",atk:"Cimitarra +6 (vigorosa, varredura) · 1d6+2 cortante\nGarra +6 (ágil, acuidade) · 1d4+2 cortante\nArco curto +6 (letal d10) · 1d6 perfurante",notes:"Resistência 5 a frio, elétrico, fogo, perfurante e cortante. Cura com vazio.\nImune a mental, veneno, doença, paralisia, efeitos de morte."},
+ {id:"b3",n:"Esqueleto guarda",lvl:-1,ac:16,hp:4,fort:2,ref:8,will:2,per:2,spd:"7,5 m",tp:"Morto-vivo",atk:"Cimitarra +6 (enérgica, amplitude) · 1d6+2 cortante\nGarra +6 (ágil, acuidade) · 1d4+2 cortante\nArco curto +6 (letal d10) · 1d6 perfurante",notes:"Resistência 5 a frio, elétrico, fogo, perfurante e cortante. Cura com vazio.\nImune a mental, veneno, doença, paralisia, efeitos de morte."},
  {id:"b7",n:"Zumbi cambaleante",lvl:-1,ac:13,hp:20,fort:6,ref:0,will:2,per:0,spd:"7,5 m",tp:"Morto-vivo",atk:"Punho +7 · 1d6+3 concussão + Agarrar",notes:"Lento: lento 1 permanente e sem reações.\nMordida ◆ em quem está agarrado.\nFraqueza 5 a cortante e a vitalidade. Imune a mental, veneno, doença."},
  {id:"b8",n:"Vassoura animada",lvl:-1,ac:15,hp:6,fort:3,ref:6,will:3,per:3,spd:"4,5 m",tp:"Constructo",atk:"Cerdas +6 (ágil, acuidade, mágica) · 1d4 concussão + poeira",notes:"Poeira: Fortitude CD 15 ou gasta a próxima ação tossindo.\nDureza 2. Armadura de constructo: CA 13 quando cai abaixo da metade dos PV ou leva crítico."},
  {id:"b2",n:"Lobo",lvl:1,ac:15,hp:24,fort:6,ref:9,will:5,per:7,spd:"10,5 m",tp:"Animal",atk:"Mandíbula +9 · 1d6+2 perfurante + Derrubar",notes:"Ataque em matilha: +1d4 de dano contra quem está ao alcance de 2+ aliados do lobo.\nVisão na penumbra, faro."},
@@ -259,7 +259,24 @@ const BEST0=[
  {id:"b16",n:"Crocodilo",lvl:2,ac:17,hp:30,fort:9,ref:7,will:5,per:7,spd:"6 m, nadar 7,5 m",tp:"Animal",atk:"Mandíbula +10 · 1d10+4 perfurante + Agarrar\nCauda +10 (ágil) · 1d6+4 concussão",notes:"Rolar da morte ◆ (com alguém agarrado): Mandíbula com +2; se acertar, derruba.\nEmboscada aquática ◆. Prende a respiração por umas 2 horas."},
  {id:"b17",n:"Bugbear espreitador",lvl:2,ac:17,hp:34,fort:9,ref:8,will:5,per:7,spd:"7,5 m",tp:"Humanoide · bugbear",atk:"Espada bastarda +10 (2 mãos d12) · 1d8+4 cortante\nPunho +10 (ágil, não letal) · 1d4+4 concussão\nAzagaia +8 (arremessada 9 m) · 1d6+4 perfurante",notes:"Emboscada ◆: anda 3 m e tenta agarrar quem não o detectou; se conseguir, dá dano de punho.\nBrutal: +3 de dano contra quem ele está agarrando.\nVisão no escuro, faro."},
  {id:"b18",n:"Ogro guerreiro",lvl:3,ac:17,hp:50,fort:11,ref:6,will:5,per:5,spd:"7,5 m",tp:"Gigante",atk:"Gancho de ogro +12 (alcance 3 m, letal d10, derrubar) · 1d10+7 perfurante\nAzagaia +6 (arremessada 9 m) · 1d6+7 perfurante",notes:"Grande. Visão no escuro."},
- {id:"b19",n:"Urso-coruja",lvl:4,ac:21,hp:70,fort:13,ref:7,will:11,per:13,spd:"7,5 m",tp:"Animal",atk:"Garra +14 (ágil) · 1d10+6 perfurante + Agarrar\nBico +14 · 1d12+6 perfurante",notes:"Grito arrepiante ◆ (emanação 24 m, Vontade CD 20): amedrontado 1 a 3; falha crítica também foge 1 rodada. Imune por 1 minuto depois.\nRoer ◆ (alvo agarrado): Bico; se acertar, Vontade CD 22.\nVisão na penumbra, faro."}];
+ {id:"b19",n:"Urso-coruja",lvl:4,ac:21,hp:70,fort:13,ref:7,will:11,per:13,spd:"7,5 m",tp:"Animal",atk:"Garra +14 (ágil) · 1d10+6 perfurante + Agarrar\nBico +14 · 1d12+6 perfurante",notes:"Grito arrepiante ◆ (emanação 24 m, Vontade CD 20): assustado 1 a 3; falha crítica também foge 1 rodada. Imune por 1 minuto depois.\nRoer ◆ (alvo agarrado): Bico; se acertar, Vontade CD 22.\nVisão na penumbra, faro."},
+ {"id": "c1", "n": "Cão piscante", "lvl": 1, "ac": 16, "hp": 20, "fort": 7, "ref": 10, "will": 7, "per": 10, "spd": "12 m", "tp": "Fera", "atk": "Mandíbula +9 · 1d6+2 perfurante", "notes": "Piscar (constante): ataques contra ele exigem teste puro CD 5, como se estivesse ocultado.\nTeleporte ◆ (concentrar), 1 vez por rodada: some e reaparece num ponto que vê a até 12 m, sem provocar reações.\nVisão no escuro, visão na penumbra, faro. Fala Silvestre.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c2", "n": "Chupacabra", "lvl": 2, "ac": 18, "hp": 30, "fort": 8, "ref": 11, "will": 5, "per": 8, "spd": "9 m", "tp": "Fera · Pequeno", "atk": "Mandíbula +11 · 1d8+4 perfurante + Agarrar\nGarra +11 (ágil, acuidade) · 1d6+2 cortante", "notes": "Bote ◆◆: dá um Salto ou Anda e faz um Golpe de Mandíbula no fim.\nChupar ◆ (alvo agarrado por ele): 2d6 de perfurante; o alvo faz Fortitude CD 18 ou fica drenado 1. O chupacabra recupera PV igual ao dano.\nFurtividade +11 (+13 em mato ou pedras). Visão no escuro.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c3", "n": "Mão rastejante", "lvl": -1, "ac": 14, "hp": 7, "fort": 5, "ref": 2, "will": 5, "per": 5, "spd": "9 m, escalar 9 m", "tp": "Morto-vivo · Minúsculo", "atk": "Garra +8 (ágil, acuidade) · 1d4+1 cortante + Agarrar", "notes": "Marcar presa: escolhe uma criatura que tocou; sempre sabe em que direção ela está.\nEstrangular ◆ (alvo agarrado): 1d4+1 de concussão; o alvo não consegue falar até se soltar.\nPercepção às cegas 9 m (imprecisa), visão no escuro. Cura com vazio; dano de vitalidade fere.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c4", "n": "Draugr", "lvl": 1, "ac": 15, "hp": 20, "fort": 10, "ref": 4, "will": 7, "per": 7, "spd": "7,5 m, nadar 9 m", "tp": "Morto-vivo · água", "atk": "Machado longo +9 (amplitude) · 1d12+3 cortante + náusea\nPancada +9 · 1d8+3 concussão + náusea", "notes": "Náusea: quem é atingido faz Fortitude CD 17 ou fica enjoado 1.\nResistência 5 a fogo e 3 a perfurante.\nVisão no escuro. Cura com vazio; dano de vitalidade fere.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c5", "n": "Draco da floresta", "lvl": 3, "ac": 19, "hp": 45, "fort": 12, "ref": 9, "will": 6, "per": 12, "spd": "9 m, voar 18 m, nadar 9 m", "tp": "Dragão · Grande", "atk": "Mandíbula +12 (alcance 3 m) · 1d10+6 perfurante\nCauda +12 (ágil, alcance 3 m) · 1d8+4 concussão", "notes": "Nuvem ácida ◆◆: explosão de 3 m a até 18 m, 4d6 de ácido, Reflexos básico CD 20. A nuvem fica até o fim do próximo turno dele: quem terminar o turno dentro leva 1d6 de ácido. Espera 1d4 rodadas para usar de novo.\nDisparada ◆, 1 vez por minuto: Anda o dobro do deslocamento.\nRespira na água. Imune a paralisia e sono. Visão no escuro, faro. Fala Dracônico.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c6", "n": "Grick", "lvl": 2, "ac": 17, "hp": 30, "fort": 5, "ref": 8, "will": 11, "per": 11, "spd": "9 m, escalar 6 m", "tp": "Aberração", "atk": "Mandíbula +11 · 1d8+4 perfurante\nTentáculo +11 (ágil) · 1d6+2 concussão", "notes": "Ataque de tentáculos ◆◆: dois Golpes de Tentáculo no mesmo alvo; a penalidade de ataques múltiplos só aumenta depois dos dois.\nResistência 3 a dano físico (exceto de armas mágicas).\nFurtividade +12 em terreno rochoso. Visão no escuro, faro.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c7", "n": "Grindylow", "lvl": -1, "ac": 14, "hp": 7, "fort": 5, "ref": 8, "will": 2, "per": 5, "spd": "4,5 m, nadar 9 m", "tp": "Aberração · Pequeno · aquático", "atk": "Lança +8 · 1d6+1 perfurante (arremesso 6 m)\nMandíbula +8 (ágil) · 1d4 perfurante", "notes": "Tentáculos enroscantes: +2 de circunstância para Agarrar e Derrubar.\nJato ◆◆ (só na água): nada até 30 m em linha reta sem provocar reações.\nAnfíbio. Furtividade +9. Visão no escuro. Fala Aquan.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c8", "n": "Poltergeist", "lvl": 1, "ac": 16, "hp": 15, "fort": 4, "ref": 7, "will": 10, "per": 10, "spd": "voar 6 m", "tp": "Morto-vivo · incorpóreo", "atk": "Arremessar objeto +9 (telecinese, 18 m) · 1d6+3 concussão", "notes": "Incorpóreo: resistência 3 a tudo (exceto força, vitalidade e armas fantasmagóricas); atravessa objetos.\nInvisível naturalmente; aparece só quando usa Assombrar.\nAssombrar ◆◆ (emoção, medo, mental): quem o vir faz Vontade CD 17 ou fica assustado 2 (falha crítica: também fugindo 1 rodada).\nPreso ao local: se for destruído, volta em 2d4 dias até o assunto pendente ser resolvido.\nCura com vazio.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c9", "n": "Espantalho vivo", "lvl": 3, "ac": 18, "hp": 56, "fort": 9, "ref": 6, "will": 9, "per": 9, "spd": "6 m", "tp": "Constructo", "atk": "Pancada +12 · 1d10+6 concussão + medo", "notes": "Medo: quem é atingido faz Vontade CD 20 ou fica assustado 1.\nOlhar fascinante ◆◆ (visual, mental): uma criatura a até 9 m faz Vontade CD 20 ou fica fascinada por 1 rodada (falha crítica: também imobilizada).\nParado, parece um espantalho comum (Percepção CD 25 para notar).\nFraqueza 5 a fogo. Imune a frio, mental, veneno e doença.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c10", "n": "Boneca vinculada", "lvl": 1, "ac": 16, "hp": 20, "fort": 4, "ref": 10, "will": 7, "per": 7, "spd": "6 m", "tp": "Constructo · Minúsculo", "atk": "Adaga +9 (ágil, acuidade, versátil C) · 1d4+2 perfurante", "notes": "Magias inatas (CD 17, ataque +9): à vontade Luz, Mão Telecinética e Prestidigitação; 1×/dia Flutuar e mais 1 magia ligada à alma presa nela (por exemplo Medo ou Cura).\nResistência 2 a físico (exceto mágico).\nSofre −2 contra efeitos mentais (não é imune). Furtividade +10.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c11", "n": "Pugwampi", "lvl": -1, "ac": 14, "hp": 5, "fort": 2, "ref": 8, "will": 5, "per": 5, "spd": "9 m", "tp": "Fada · gremlin · Minúsculo", "atk": "Adaga +6 (ágil, acuidade) · 1d4 perfurante\nArco curto +6 (mortal d10, 18 m) · 1d6 perfurante", "notes": "Aura de azar (emanação 6 m): quem estiver nela rola duas vezes e fica com o pior na primeira rolagem de cada turno. Gnolls e outros gremlins não são afetados.\nFraqueza 2 a ferro frio.\nMagias inatas: Prestidigitação à vontade; 1×/dia Despedaçar (CD 16).\nFurtividade +10. Visão no escuro. Fala Gnoll.\nConvertido do Bestiary 2 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c12", "n": "Allip", "lvl": 2, "ac": 17, "hp": 23, "fort": 5, "ref": 8, "will": 11, "per": 8, "spd": "voar 9 m", "tp": "Morto-vivo · incorpóreo", "atk": "Toque da loucura +11 (acuidade, mágico) · 2d6 mental + estupefato 1", "notes": "Estupefato do toque soma a cada acerto, até 4.\nBalbucio (aura 18 m, auditivo, mental): quem começa o turno ouvindo faz Vontade CD 18 ou fica fascinado por 1 rodada; sucesso deixa imune por 24 horas.\nIncorpóreo: resistência 5 a tudo (exceto força, vitalidade e armas fantasmagóricas).\nQuem tenta ler a mente dele leva 2d6 mental e fica estupefato 1.\nCura com vazio. Fala Comum e Aklo.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c13", "n": "Bico-de-machado", "lvl": 1, "ac": 15, "hp": 20, "fort": 10, "ref": 10, "will": 4, "per": 7, "spd": "15 m", "tp": "Animal · Grande", "atk": "Bico +9 (alcance 3 m) · 1d10+3 cortante", "notes": "Investida súbita ◆◆: Anda duas vezes e faz um Golpe de Bico no fim; se acertar, o alvo fica desprevenido até o fim do turno.\nVisão na penumbra.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c14", "n": "Dragão-fada", "lvl": 1, "ac": 16, "hp": 15, "fort": 7, "ref": 10, "will": 7, "per": 7, "spd": "3 m, voar 18 m, nadar 9 m", "tp": "Dragão · Minúsculo", "atk": "Mandíbula +7 (ágil, acuidade) · 1d4 perfurante", "notes": "Sopro de euforia ◆◆: cone de 4,5 m; Fortitude CD 17 ou fica enjoado 1 e lento 1 por 1d4 rodadas, mas imune a medo nesse tempo. Espera 1d4 rodadas para usar de novo.\nInvisibilidade ◆◆ (só em si), 3×/dia.\nMagias (CD 17): 1º círculo 3×/dia — Graxa, Imagem Ilusória, Sono; truques: Luzes Dançantes e Mão Telecinética.\nImune a paralisia e sono. Telepatia 30 m. Fala Comum, Dracônico, Élfico e Silvestre.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c15", "n": "Mastim das sombras", "lvl": 4, "ac": 21, "hp": 60, "fort": 14, "ref": 11, "will": 11, "per": 14, "spd": "15 m", "tp": "Ínfero · sombra", "atk": "Mandíbula +14 · 2d8+5 perfurante + Derrubar\nCauda +14 (ágil) · 1d8+4 concussão", "notes": "Uivo ◆◆ (auditivo, emoção, medo, mental): quem ouvir a até 90 m faz Vontade CD 21 ou fica assustado 2 (falha crítica: também fugindo 1 rodada); sucesso deixa imune por 24 horas. Outros mastins não são afetados.\nMesclar-se às sombras: em qualquer luz que não seja forte, fica ocultado.\nVisão no escuro.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c16", "n": "Tatzlwyrm", "lvl": 1, "ac": 15, "hp": 20, "fort": 7, "ref": 10, "will": 7, "per": 7, "spd": "9 m, escalar 9 m", "tp": "Dragão", "atk": "Mandíbula +9 · 1d8+3 perfurante + Agarrar\nGarra +9 (ágil) · 1d6+2 cortante", "notes": "Bote ◆◆: Anda e faz um Golpe de Mandíbula no fim.\nRasgar ◆ (alvo agarrado): dois Golpes de Garra no alvo.\nBafo venenoso ◆ (alvo agarrado): Fortitude CD 17 ou 1d6 de veneno e enjoado 1.\nFurtividade +9 (+12 em mato fechado). Imune a paralisia e sono. Visão no escuro. Fala Dracônico.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."},
+ {"id": "c17", "n": "Troll do musgo", "lvl": 2, "ac": 17, "hp": 38, "fort": 11, "ref": 8, "will": 5, "per": 8, "spd": "9 m, escalar 3 m", "tp": "Gigante · troll · Grande", "atk": "Mandíbula +11 (alcance 3 m) · 1d10+4 perfurante\nGarra +11 (ágil, alcance 4,5 m) · 1d8+3 cortante", "notes": "Regeneração 5 (fogo desativa): recupera 5 PV no início do turno; só morre se estiver com a regeneração desativada.\nFraqueza 5 a fogo. Medo do fogo: ao levar dano de fogo, fica assustado 1.\nTroca de forma ◆ (concentrar): parece um monte de musgo e galhos.\nVisão no escuro, faro.\nConvertido do Bestiary 3 (1ª edição) com as tabelas do GM Core."}];
 
 const DEF={tab:"combate",sub:{sessao:"tesouro",monstros:"enc"},mons:[],best:structuredClone(BEST0),bestDel:[],npcs:[],bLv:"todos",partyLvl:2,_t:0,
   order:[],combat:{on:false,round:0,cur:""},inits:{},xp:[],loot:[],notes:[],log:[]};
@@ -292,7 +309,7 @@ function sse(path,fn){const es=new EventSource(base()+path+".json");let data=nul
   es.onopen=()=>{NET.ok=true;NET.err="";status()};es.onerror=()=>{NET.ok=false;NET.err="Reconectando…";status()};NET.es.push(es)}
 function netStart(){if(DEMO){render();return}NET.es.forEach(e=>e.close());NET.es=[];NET.started=false;if(!netOn()){status();render();return}
   sse("/players",(d,p)=>{NET.P=d||{};trackPlayers(p);if(!EDIT)render()});
-  let rinit=false;sse("/gm/req",d=>{if(!rinit){rinit=true;NET.lastReq=d&&d.t||0;return}if(!d||d.t<=(NET.lastReq||0))return;NET.lastReq=d.t;if(d.k==="delay"){if(delayAct(d.id))toast(`${pname(d.id)} atrasou o turno.`)}else if(d.k==="back"){if(backAct(d.id))toast(`${pname(d.id)} voltou: age depois de ${pname(S.combat.cur)}.`)}});
+  let rinit=false;sse("/gm/req",d=>{if(!rinit){rinit=true;NET.lastReq=d&&d.t||0;return}if(!d||d.t<=(NET.lastReq||0))return;NET.lastReq=d.t;if(d.k==="delay"){if(delayAct(d.id))toast(`${pname(d.id)} adiou o turno.`)}else if(d.k==="back"){if(backAct(d.id))toast(`${pname(d.id)} voltou: age depois de ${pname(S.combat.cur)}.`)}});
   let init=false;sse("/gm/done",d=>{if(!init){init=true;NET.lastDone=d&&d.t||0;return}if(d&&d.t>NET.lastDone){NET.lastDone=d.t;if(S.combat.on&&d.id===S.combat.cur){const ms=next();toast([`${pname(d.id)} passou o turno.`].concat(ms).join(" · "),ms.length?4500:2200)}}});
   let first=true;sse("/gm/data",d=>{if(first){first=false;if((!d||!d._t||d._t<(S._t||0))&&S._t){gmPush();return}}gmPull(d)});
   sse("/gm/combat",d=>{const adopt=()=>{S.combat={on:true,round:d.round,cur:d.cur};S.delayed=(d.delayed||[]).map(o=>({id:o.id,n:o.n,kind:NET.P[o.id]||PLAYERS.some(p=>p[0]===o.id)?"pc":"npc",init:0}));const old=S.order;S.order=d.order.map(o=>{const k=old.find(x=>x.id===o.id);return{id:o.id,n:o.n,kind:NET.P[o.id]||PLAYERS.some(p=>p[0]===o.id)?"pc":"npc",init:k?k.init:0}})};
@@ -310,7 +327,7 @@ function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os 
 const CW={
 punho:{n:"Punho",c:"u",dmg:"1d4",t:"concussão",ag:1,fin:1,x:"Desarmado, não letal",p:0,b:0},
 adaga:{n:"Adaga",c:"s",dmg:"1d4",t:"perfurante",ag:1,fin:1,thr:3,v:"cortante",p:20,b:.1},
-bordao:{n:"Bordão",c:"s",dmg:"1d4",t:"concussão",d2:"1d8",p:0,b:1},
+bordao:{n:"Cajado",c:"s",dmg:"1d4",t:"concussão",d2:"1d8",p:0,b:1},
 clava:{n:"Clava",c:"s",dmg:"1d6",t:"concussão",thr:3,p:0,b:1},
 foice:{n:"Foice",c:"s",dmg:"1d4",t:"cortante",ag:1,fin:1,x:"Derrubar",p:20,b:.1},
 lanca:{n:"Lança",c:"s",dmg:"1d6",t:"perfurante",thr:6,p:10,b:1},
@@ -319,48 +336,48 @@ maca:{n:"Maça",c:"s",dmg:"1d6",t:"concussão",x:"Empurrar",p:100,b:1},
 macaleve:{n:"Maça leve",c:"s",dmg:"1d4",t:"concussão",ag:1,fin:1,x:"Empurrar",p:40,b:.1},
 macaestrela:{n:"Maça-estrela",c:"s",dmg:"1d6",t:"concussão",v:"perfurante",p:100,b:1},
 manopla:{n:"Manopla",c:"s",dmg:"1d4",t:"concussão",ag:1,x:"Mão livre",p:20,b:.1},
-besta:{n:"Besta",c:"s",dmg:"1d8",t:"perfurante",rng:36,h:2,x:"Recarregar 1",p:300,b:1},
-bestamao:{n:"Besta de mão",c:"s",dmg:"1d6",t:"perfurante",rng:18,x:"Recarregar 1",p:300,b:.1},
-bestapesada:{n:"Besta pesada",c:"s",dmg:"1d10",t:"perfurante",rng:36,h:2,x:"Recarregar 2",p:400,b:2},
+besta:{n:"Besta",c:"s",dmg:"1d8",t:"perfurante",rng:36,h:2,x:"Recarga 1",p:300,b:1},
+bestamao:{n:"Besta de mão",c:"s",dmg:"1d6",t:"perfurante",rng:18,x:"Recarga 1",p:300,b:.1},
+bestapesada:{n:"Besta pesada",c:"s",dmg:"1d10",t:"perfurante",rng:36,h:2,x:"Recarga 2",p:400,b:2},
 dardo:{n:"Dardo",c:"s",dmg:"1d4",t:"perfurante",ag:1,thr:6,p:1,b:.1},
 azagaia:{n:"Azagaia",c:"s",dmg:"1d6",t:"perfurante",thr:9,p:10,b:.1},
-funda:{n:"Funda",c:"s",dmg:"1d6",t:"concussão",rng:15,prop:1,x:"Recarregar 1",p:0,b:.1},
+funda:{n:"Funda",c:"s",dmg:"1d6",t:"concussão",rng:15,prop:1,x:"Recarga 1",p:0,b:.1},
 espadacurta:{n:"Espada curta",c:"m",dmg:"1d6",t:"perfurante",ag:1,fin:1,v:"cortante",p:90,b:.1},
 espadalonga:{n:"Espada longa",c:"m",dmg:"1d8",t:"cortante",v:"perfurante",p:100,b:1},
 espadabastarda:{n:"Espada bastarda",c:"m",dmg:"1d8",t:"cortante",d2:"1d12",p:400,b:1},
-espadagrande:{n:"Espada grande",c:"m",dmg:"1d12",t:"cortante",h:2,v:"perfurante",p:200,b:2},
-cimitarra:{n:"Cimitarra",c:"m",dmg:"1d6",t:"cortante",x:"Vigorosa, varredura",p:100,b:1},
+espadagrande:{n:"Espada larga",c:"m",dmg:"1d12",t:"cortante",h:2,v:"perfurante",p:200,b:2},
+cimitarra:{n:"Cimitarra",c:"m",dmg:"1d6",t:"cortante",x:"Enérgica, amplitude",p:100,b:1},
 rapieira:{n:"Rapieira",c:"m",dmg:"1d6",t:"perfurante",fin:1,x:"Mortal d8, desarmar",p:200,b:1},
-machadobatalha:{n:"Machado de batalha",c:"m",dmg:"1d8",t:"cortante",x:"Varredura",p:100,b:1},
-machadinha:{n:"Machadinha",c:"m",dmg:"1d6",t:"cortante",ag:1,thr:3,x:"Varredura",p:40,b:.1},
-machadogrande:{n:"Machado grande",c:"m",dmg:"1d12",t:"cortante",h:2,x:"Varredura",p:200,b:2},
+machadobatalha:{n:"Machado de batalha",c:"m",dmg:"1d8",t:"cortante",x:"Amplitude",p:100,b:1},
+machadinha:{n:"Machadinha",c:"m",dmg:"1d6",t:"cortante",ag:1,thr:3,x:"Amplitude",p:40,b:.1},
+machadogrande:{n:"Machado longo",c:"m",dmg:"1d12",t:"cortante",h:2,x:"Amplitude",p:200,b:2},
 martelo:{n:"Martelo de guerra",c:"m",dmg:"1d8",t:"concussão",x:"Empurrar",p:100,b:1},
 marteloleve:{n:"Martelo leve",c:"m",dmg:"1d6",t:"concussão",ag:1,thr:6,p:30,b:.1},
-marreta:{n:"Marreta",c:"m",dmg:"1d12",t:"concussão",h:2,x:"Empurrar",p:300,b:2},
-mangual:{n:"Mangual",c:"m",dmg:"1d6",t:"concussão",x:"Desarmar, varredura, derrubar",p:80,b:1},
-clavagrande:{n:"Clava grande",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Balanço, empurrar",p:100,b:2},
+marreta:{n:"Malho",c:"m",dmg:"1d12",t:"concussão",h:2,x:"Empurrar",p:300,b:2},
+mangual:{n:"Mangual",c:"m",dmg:"1d6",t:"concussão",x:"Desarmar, amplitude, derrubar",p:80,b:1},
+clavagrande:{n:"Clava pesada",c:"m",dmg:"1d10",t:"concussão",h:2,x:"Oscilante, empurrar",p:100,b:2},
 alabarda:{n:"Alabarda",c:"m",dmg:"1d10",t:"perfurante",h:2,v:"cortante",x:"Alcance 3 m",p:200,b:2},
-glaive:{n:"Glaive",c:"m",dmg:"1d8",t:"cortante",h:2,x:"Alcance 3 m, mortal d8, vigorosa",p:100,b:2},
-falcione:{n:"Falcione",c:"m",dmg:"1d10",t:"cortante",h:2,x:"Vigorosa, varredura",p:300,b:2},
+glaive:{n:"Glaive",c:"m",dmg:"1d8",t:"cortante",h:2,x:"Alcance 3 m, mortal d8, enérgica",p:100,b:2},
+falcione:{n:"Falcione",c:"m",dmg:"1d10",t:"cortante",h:2,x:"Enérgica, amplitude",p:300,b:2},
 tridente:{n:"Tridente",c:"m",dmg:"1d8",t:"perfurante",thr:6,p:100,b:1},
 chicote:{n:"Chicote",c:"m",dmg:"1d4",t:"cortante",fin:1,x:"Alcance 3 m, não letal, desarmar, derrubar",p:10,b:1},
 picareta:{n:"Picareta",c:"m",dmg:"1d6",t:"perfurante",x:"Fatal d10",p:70,b:1},
 arcocurto:{n:"Arco curto",c:"m",dmg:"1d6",t:"perfurante",rng:18,h:2,x:"Mortal d10",p:300,b:1},
-arcolongo:{n:"Arco longo",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,x:"Mortal d10, rajada 9 m",p:600,b:2},
+arcolongo:{n:"Arco longo",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,x:"Mortal d10, saraivada 9 m",p:600,b:2},
 arcocurtocomp:{n:"Arco curto composto",c:"m",dmg:"1d6",t:"perfurante",rng:18,h:2,prop:1,x:"Mortal d10",p:1400,b:1},
-arcolongocomp:{n:"Arco longo composto",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,prop:1,x:"Mortal d10, rajada 9 m",p:2000,b:2}};
+arcolongocomp:{n:"Arco longo composto",c:"m",dmg:"1d8",t:"perfurante",rng:30,h:2,prop:1,x:"Mortal d10, saraivada 9 m",p:2000,b:2}};
 const CARM={
 acolchoada:{n:"Armadura acolchoada",c:"leve",ac:1,cap:3,str:0,chk:0,spd:0,x:"Conforto",p:20,b:.1},
 couro:{n:"Armadura de couro",c:"leve",ac:1,cap:4,str:0,chk:1,spd:0,p:200,b:1},
 courobatido:{n:"Couro batido",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,p:300,b:1},
-camisamalha:{n:"Camisa de malha",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,x:"Flexível, barulhenta",p:500,b:1},
+camisamalha:{n:"Camisão de malha",c:"leve",ac:2,cap:3,str:1,chk:1,spd:0,x:"Flexível, barulhenta",p:500,b:1},
 gibao:{n:"Gibão de peles",c:"média",ac:3,cap:2,str:2,chk:2,spd:1.5,p:200,b:2},
 escamas:{n:"Cota de escamas",c:"média",ac:3,cap:2,str:2,chk:2,spd:1.5,p:400,b:2},
 cotamalha:{n:"Cota de malha",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,x:"Flexível, barulhenta",p:600,b:2},
-peitoral:{n:"Peitoral",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,p:800,b:2},
-talas:{n:"Armadura de talas",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1300,b:3},
+peitoral:{n:"Peitoral de aço",c:"média",ac:4,cap:1,str:3,chk:2,spd:1.5,p:800,b:2},
+talas:{n:"Cota de talas",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1300,b:3},
 meia:{n:"Meia armadura",c:"pesada",ac:5,cap:1,str:3,chk:3,spd:3,p:1800,b:3},
-placas:{n:"Armadura de placas",c:"pesada",ac:6,cap:0,str:4,chk:3,spd:3,x:"Volumosa",p:3000,b:4}};
+placas:{n:"Armadura completa",c:"pesada",ac:6,cap:0,str:4,chk:3,spd:3,x:"Baluarte",p:3000,b:4}};
 const ADS={
 acolchoada:"Roupa grossa de tecido acolchoado. Barata e leve; dá para dormir com ela.",
 couro:"Couro endurecido. Leve e permite usar bem a DES.",
@@ -372,13 +389,13 @@ cotamalha:"Malha de metal cobrindo o corpo todo. Flexível, mas barulhenta.",
 peitoral:"Placa de metal sólida no peito. A armadura média mais protetora.",
 talas:"Tiras de metal sobre couro. Armadura pesada.",
 meia:"Placas de metal no tronco e nos membros principais. Armadura pesada.",
-placas:"Armadura de placas completa. A maior proteção, mas é pesada e lenta."};
+placas:"Armadura completa completa. A maior proteção, mas é pesada e lenta."};
 const CSHD={
 broquel:{n:"Broquel",ac:1,h:3,hp:6,bt:3,spd:0,p:100,b:.1,d:"Escudo pequeno preso no antebraço. Dá menos CA, mas você pode Erguer o escudo mesmo segurando algo leve nessa mão (que não seja uma arma)."},
 madeira:{n:"Escudo de madeira",ac:2,h:3,hp:12,bt:6,spd:0,p:100,b:1,d:"Escudo comum de madeira. Barato, mas quebra mais fácil que o de aço."},
 aco:{n:"Escudo de aço",ac:2,h:5,hp:20,bt:10,spd:0,p:200,b:1,d:"Escudo de metal. Mesma CA do de madeira, mas aguenta muito mais."},
-torre:{n:"Escudo de torre",ac:2,h:5,hp:20,bt:10,spd:1.5,p:1000,b:4,d:"Escudo enorme que cobre quase o corpo todo. Erguido, você pode usar Proteger-se atrás dele para +4 na CA. Pesado e deixa você mais lento, mesmo abaixado."}};
-const aTrL=a=>{const o=[],x=(a.x||"").toLowerCase();if(/conforto/.test(x))o.push(["COMFORT","Conforto"]);if(/flexível/.test(x))o.push(["FLEXIBLE","Flexível"]);if(/barulhenta/.test(x))o.push(["NOISY","Barulhenta"]);if(/volumosa/.test(x))o.push(["BULWARK","Volumosa"]);return o};
+torre:{n:"Escudo de corpo",ac:2,h:5,hp:20,bt:10,spd:1.5,p:1000,b:4,d:"Escudo enorme que cobre quase o corpo todo. Erguido, você pode usar Obter Cobertura atrás dele para +4 na CA. Pesado e deixa você mais lento, mesmo abaixado."}};
+const aTrL=a=>{const o=[],x=(a.x||"").toLowerCase();if(/conforto/.test(x))o.push(["COMFORT","Conforto"]);if(/flexível/.test(x))o.push(["FLEXIBLE","Flexível"]);if(/barulhenta/.test(x))o.push(["NOISY","Barulhenta"]);if(/baluarte/.test(x))o.push(["BULWARK","Baluarte"]);return o};
 const CITEM=[
 ["Mochila",.1,10,"Os 2 primeiros de Volume dentro dela não contam."],["Saco de dormir",.1,2,""],["Giz (10)",0,1,""],["Pé de cabra",.1,50,"+1 de item para Forçar Abertura."],
 ["Pederneira e isqueiro",0,5,"Acende fogo em 3 ações."],["Gancho de escalada",.1,10,""],["Martelo",.1,10,""],["Lanterna com capuz",.1,70,"Luz forte em 9 m por 6 horas com 1 óleo."],
@@ -440,15 +457,15 @@ const wTrL=w=>{const o=[];const pc=(k,l)=>o.push([k,l]);const x=(w.x||"").toLowe
  let m;if((m=x.match(/alcance (\d+) m/)))pc("REACH","Alcance "+m[1]+" m");
  if((m=x.match(/mortal (d\d+)/)))pc("DEADLY","Mortal "+m[1]);
  if((m=x.match(/fatal (d\d+)/)))pc("FATAL","Fatal "+m[1]);
- if(/vigorosa/.test(x))pc("FORCEFUL","Vigorosa");if(/varredura/.test(x))pc("SWEEP","Varredura");if(/balanço/.test(x))pc("BACKSWING","Balanço");
+ if(/enérgica/.test(x))pc("FORCEFUL","Enérgica");if(/amplitude/.test(x))pc("SWEEP","Amplitude");if(/oscilante/.test(x))pc("BACKSWING","Oscilante");
  if(/empurrar/.test(x))pc("SHOVE","Empurrar");if(/derrubar/.test(x))pc("TRIP","Derrubar");if(/desarmar/.test(x))pc("DISARM","Desarmar");
  if(/não letal/.test(x))pc("NONLETHAL","Não letal");if(/mão livre/.test(x))pc("FREEHAND","Mão livre");
  if(w.thr)pc("THROWN","Arremesso "+String(w.thr).replace(".",",")+" m");
  if(w.v)pc("VERSATILE","Versátil "+w.v);
  if(w.d2||w.dmg2)pc("TWOHAND","Duas mãos "+(w.d2||w.dmg2).replace(/^1/,""));
  if(w.prop)pc("PROPULSIVE","Propulsiva");
- if((m=x.match(/recarregar (\d)/)))pc("RELOAD","Recarregar "+m[1]);
- if((m=x.match(/rajada (\d+) m/)))pc("VOLLEY","Rajada "+m[1]+" m");
+ if((m=x.match(/recarga (\d)/)))pc("RELOAD","Recarga "+m[1]);
+ if((m=x.match(/saraivada (\d+) m/)))pc("VOLLEY","Saraivada "+m[1]+" m");
  (w.tr||[]).forEach(t=>{if(!o.some(a=>a[0]===t))pc(t,"")});if(w.c==="s"&&!T.has("SIMPLE"))pc("SIMPLE","Simples");if(w.c==="m")pc("MARTIAL","Marcial");const z=o.findIndex(a=>a[0]==="SIMPLE");if(z>=0)o.push(o.splice(z,1)[0]);return o};
 const coin=cp=>{cp=+cp||0;if(!cp)return"grátis";const g=Math.floor(cp/100),s=Math.floor(cp%100/10),c=cp%10;return[g?g+" po":"",s?s+" pp":"",c?c+" pc":""].filter(Boolean).join(" ")};
 const wTr=w=>[w.ag&&"AGILE",w.fin&&"FINESSE",w.thr&&"THROWN",w.v&&"VERSATILE",w.d2&&"TWOHAND"].filter(Boolean);
@@ -485,7 +502,7 @@ function atkHtml(t){return String(t).split("\n").filter(x=>x.trim()).map(l=>{con
 const MCOST={"◆◆◆":3,"◆◆":2,"◆":1,"⟲":"r","◇":0};
 function monActs(m){const L=[];String(m.atk||"").split("\n").map(x=>x.trim().replace(/^◆\s*/,"")).filter(Boolean).forEach((x,i)=>{const k=x.match(/^(.+?)\s([+−-])(\d+)(.*)$/);if(k)L.push({id:"s"+i,n:k[1],b:(k[2]==="+"?1:-1)*+k[3],ag:/ágil|agile/i.test(k[4]),c:1,st:1});else L.push({id:"s"+i,n:x.split(/[·(]/)[0].trim(),c:1,st:1})});
   String(m.notes||"").split("\n").forEach((x,i)=>{const k=x.match(/^(.+?)\s*(◆◆◆|◆◆|◆|⟲|◇)/);if(k&&k[1].length<40)L.push({id:"a"+i,n:k[1].replace(/[:.]$/,"").trim(),c:MCOST[k[2]]})});
-  [["Andar",1],["Passo",1],["Outra ação",1]].concat(m.spells||m.dc?[["Conjurar magia",2]]:[]).forEach(([n,c],i)=>L.push({id:"g"+i,n,c,gen:1}));return L}
+  [["Andar",1],["Dar um Passo",1],["Outra ação",1]].concat(m.spells||m.dc?[["Conjurar magia",2]]:[]).forEach(([n,c],i)=>L.push({id:"g"+i,n,c,gen:1}));return L}
 function monPanel(m){const t=m.turn||{max:3,left:3,atk:0,react:true,h:[]};const A=monActs(m);
   const pip=`<div class="row" style="gap:4px;margin:8px 0 6px;align-items:center">${Array.from({length:t.max},(_,i)=>`<span style="font-size:22px;color:${i<t.left?"var(--acc)":"var(--line)"}">◆</span>`).join("")}<span style="font-size:20px;margin-left:8px;color:${t.react?"var(--good)":"var(--line)"}">⟲</span><span class="mut" style="font-size:14px;margin-left:8px">${t.left} ${t.left===1?"ação":"ações"}${t.atk?` · ${t.atk} ataque${t.atk>1?"s":""} feito${t.atk>1?"s":""}`:""}</span></div>`;
   const btn=a=>{const r=a.c==="r",dis=r?!t.react:t.left<a.c;let lb=esc(a.n);if(a.b!==undefined){const pen=Math.min(t.atk,2)*(a.ag?4:5);lb+=` <b>${sign(a.b-pen)}</b>`}
@@ -526,7 +543,7 @@ function trackPlayers(p){const now=Date.now();
 function offP(id){if(DEMO||!netOn())return"";const x=NET.P[id];if(!x)return"";if(x.away)return"saiu do app";const d=Date.now()-(SEEN[id]||0);return d>75000?`sem sinal há ${d<120000?"1 min":Math.round(d/60000)+" min"}`:""}
 /* fim/início de turno dos monstros */
 function npcEnd(o,id){const m=o.mons.find(x=>x.id===id);if(!m||!m.cond)return[];const c=m.cond,out=[];m.dur=m.dur||{};m.tn="";
-  if(c.amedrontado>0){c.amedrontado--;if(!c.amedrontado){delete c.amedrontado;delete m.dur.amedrontado}out.push(c.amedrontado?`amedrontado ${c.amedrontado}`:"amedrontado acabou")}
+  if(c.amedrontado>0){c.amedrontado--;if(!c.amedrontado){delete c.amedrontado;delete m.dur.amedrontado}out.push(c.amedrontado?`assustado ${c.amedrontado}`:"amedrontado acabou")}
   Object.keys(m.dur).forEach(k=>{m.dur[k]--;if(m.dur[k]<=0){delete m.dur[k];if(c[k]){delete c[k];out.push(CN(k)+" acabou")}}});
   return out.length?[`${m.n}: ${out.join(", ")}`]:[]}
 function npcStart(o,id){const m=o.mons.find(x=>x.id===id);if(!m)return[];const c=m.cond=m.cond||{};m.tn="";
@@ -536,7 +553,7 @@ function npcStart(o,id){const m=o.mons.find(x=>x.id===id);if(!m)return[];const c
   m.turn={max:base,left,atk:0,react:!/sem reaç/i.test(m.notes||""),h:[]};
   const why=[st?`atordoado ${st}`:"",sl?`lento ${sl}`:"",c.acelerado?"acelerado":""].filter(Boolean);
   m.tn=`${left} ${left===1?"ação":"ações"}${why.length?" ("+why.join(", ")+")":""}`;
-  const fx=[c.amedrontado?`amedrontado ${c.amedrontado}`:"",c.enjoado?`enjoado ${c.enjoado}`:"",c.fugindo?"fugindo":"",c.confuso?"confuso":"",c.controlado?"controlado":""].filter(Boolean);
+  const fx=[c.amedrontado?`assustado ${c.amedrontado}`:"",c.enjoado?`enjoado ${c.enjoado}`:"",c.fugindo?"fugindo":"",c.confuso?"confuso":"",c.controlado?"controlado":""].filter(Boolean);
   return why.length||fx.length?[`${m.n}: ${m.tn}${fx.length?" · "+fx.join(", "):""}`]:[]}
 function turnHooks(prev,cur){const run=o=>(prev?npcEnd(o,prev):[]).concat(cur?npcStart(o,cur):[]);const ms=run(S);if(SNAP){const o=JSON.parse(SNAP);run(o);SNAP=JSON.stringify(o)}ms.forEach(lg);
   const off=NET.P[cur]&&offP(cur);if(off)ms.push(`${pname(cur)}: ${off}`);return ms}
@@ -550,7 +567,7 @@ function startCombat(){const L=participants();if(!L.length){toast("Ninguém no e
   S.delayed=[];S.combat={on:true,round:1,cur:S.order[0].id};return true}
 const downNpc=id=>{const m=S.mons.find(x=>x.id===id);return!!(m&&m.hp<=0)};
 function next(){const c=S.combat;if(!c.on||!S.order.length)return[];const prev=c.cur,r0=c.round;let i=S.order.findIndex(o=>o.id===c.cur);for(let n=0;n<S.order.length;n++){i++;if(i>=S.order.length){i=0;c.round++}if(!downNpc(S.order[i].id))break}c.cur=S.order[i].id;if(c.round!==r0)lg(`— Rodada ${c.round} —`);const ms=turnHooks(prev,c.cur);persist();pushCombat();render();return ms}
-function delayAct(id){const c=S.combat;if(!c.on||c.cur!==id)return false;let i=S.order.findIndex(o=>o.id===id);const o=S.order.splice(i,1)[0];S.delayed=S.delayed||[];S.delayed.push(o);if(!S.order.length){S.order.push(S.delayed.shift())}const r0=c.round;if(i>=S.order.length){i=0;c.round++}c.cur=S.order[i].id;lg(`${pname(id)} atrasou o turno`);if(c.round!==r0)lg(`— Rodada ${c.round} —`);const ms=turnHooks(id,c.cur);persist();pushCombat();render();if(ms.length)setTimeout(()=>toast(ms.join(" · "),4500),2300);return true}
+function delayAct(id){const c=S.combat;if(!c.on||c.cur!==id)return false;let i=S.order.findIndex(o=>o.id===id);const o=S.order.splice(i,1)[0];S.delayed=S.delayed||[];S.delayed.push(o);if(!S.order.length){S.order.push(S.delayed.shift())}const r0=c.round;if(i>=S.order.length){i=0;c.round++}c.cur=S.order[i].id;lg(`${pname(id)} adiou o turno`);if(c.round!==r0)lg(`— Rodada ${c.round} —`);const ms=turnHooks(id,c.cur);persist();pushCombat();render();if(ms.length)setTimeout(()=>toast(ms.join(" · "),4500),2300);return true}
 function backAct(id){S.delayed=S.delayed||[];const k=S.delayed.findIndex(o=>o.id===id);if(k<0||!S.combat.on)return false;const o=S.delayed.splice(k,1)[0];const i=S.order.findIndex(x=>x.id===S.combat.cur);o.init=S.order[i]?S.order[i].init:o.init;S.order.splice(i+1,0,o);lg(`${pname(id)} voltou: age depois de ${pname(S.combat.cur)}`);persist();pushCombat();render();return true}
 function endCombat(){if(S.combat.on)lg(`Combate encerrado na rodada ${S.combat.round}`);S.mons.forEach(m=>{m.tn="";m.dur={}});S.combat={on:false,round:0,cur:""};S.order=[];S.delayed=[];persist();pushCombat();render()}
 function renderCombat(){const c=S.combat;$("hRound").textContent=c.on?c.round:"";$("hRound").parentElement.hidden=!c.on;
@@ -564,7 +581,7 @@ function renderCombat(){const c=S.combat;$("hRound").textContent=c.on?c.round:""
   $("cOrder").innerHTML=S.order.map((o,i)=>{const isC=o.id===c.cur;let hp="",chips="",extra="";
     if(o.kind==="pc"){const p=NET.P[o.id];if(p){hp=hpBar(p.hp,p.max);chips=condChips(p.cond);extra=`PV ${p.hp}/${p.max}${p.tmp?` +${p.tmp}`:""} · CA ${p.ac}${offP(o.id)?" · "+offP(o.id):""}`}else extra="desconectado"}
     else{const m=S.mons.find(x=>x.id===o.id);if(m){hp=hpBar(m.hp,m.max);chips=condChips(m.cond,m.dur);extra=`PV ${m.hp}/${m.max} · CA ${m.ac}`}else extra="removido"}
-    const al=o.kind==="npc"&&(S.mons.find(x=>x.id===o.id)||{}).ally;return`<button class="it2${isC?" cur":""}${o.kind==="npc"&&downNpc(o.id)?" used":""}" data-o="${o.kind}:${esc(o.id)}"><span class="l"><b>${esc(pname(o.id))}</b> ${o.kind==="pc"?`<span class="pc">jogador</span>`:al?`<span class="pc">aliado</span>`:""}<small>${esc(extra)}</small>${hp}${chips?`<span class="chips" style="margin-top:4px">${chips}</span>`:""}</span><span class="r">${o.init}</span></button>`}).join("")+(dl.length?`<div class="rk">Atrasaram o turno</div>`+dl.map(o=>`<div class="erow"><span><b>${esc(pname(o.id))}</b> ${o.kind==="pc"?`<span class="pc">jogador</span>`:""}<small class="mut" style="display:block;font-size:13px">volta depois de quem estiver agindo</small></span><button class="mini acc" data-back="${esc(o.id)}">Voltar agora</button></div>`).join(""):"")}
+    const al=o.kind==="npc"&&(S.mons.find(x=>x.id===o.id)||{}).ally;return`<button class="it2${isC?" cur":""}${o.kind==="npc"&&downNpc(o.id)?" used":""}" data-o="${o.kind}:${esc(o.id)}"><span class="l"><b>${esc(pname(o.id))}</b> ${o.kind==="pc"?`<span class="pc">jogador</span>`:al?`<span class="pc">aliado</span>`:""}<small>${esc(extra)}</small>${hp}${chips?`<span class="chips" style="margin-top:4px">${chips}</span>`:""}</span><span class="r">${o.init}</span></button>`}).join("")+(dl.length?`<div class="rk">Adiaram o turno</div>`+dl.map(o=>`<div class="erow"><span><b>${esc(pname(o.id))}</b> ${o.kind==="pc"?`<span class="pc">jogador</span>`:""}<small class="mut" style="display:block;font-size:13px">volta depois de quem estiver agindo</small></span><button class="mini acc" data-back="${esc(o.id)}">Voltar agora</button></div>`).join(""):"")}
 /* ---------- grupo ---------- */
 function renderGroup(){const ids=Object.keys(NET.P);
   $("gList").innerHTML=ids.length?ids.map(id=>{const p=NET.P[id];return`<button class="it2" data-o="pc:${esc(id)}" style="display:block"><div class="row sb" style="flex-wrap:nowrap"><b style="font-size:18px">${esc(p.n)}</b><span class="mut" style="font-size:13px">${esc(p.cls||"")} ${p.lvl||""} · ${offP(id)?`<span class="off">${esc(offP(id))}</span>`:DEMO||!netOn()?"":"online"}</span></div>
@@ -609,14 +626,14 @@ const fld=(id,l,v,t="number")=>`<label class="mut" style="display:block;margin-t
 const condSel=`<div class="row" style="flex-wrap:nowrap;margin-top:8px"><select id="cSel" style="flex:2">${COND.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select><input id="cVal" type="number" inputmode="numeric" value="1" style="width:64px"></div><p class="hint">Valor 0 remove a condição.</p>`;
 function ED(k){const [t,id]=k.split(/:(.+)/);
   if(t==="pc"){const p=NET.P[id];if(!p)return{t:esc(pname(id)),b:`<p class="mut">Jogador desconectado.</p>`};
-    return{t:esc(p.n),b:(S.combat.on&&S.combat.cur===id?`<button class="w" data-a="pdelay" style="margin-bottom:10px">Atrasar a vez de ${esc(p.n)}</button>`:"")+`<p class="mut" style="margin:0">PV ${p.hp}/${p.max}${p.tmp?` (+${p.tmp})`:""} · CA ${p.ac} · Fort ${sign(p.fort)} · Ref ${sign(p.ref)} · Von ${sign(p.will)}</p>${condChips(p.cond)?`<div class="chips" style="margin-top:6px">${condChips(p.cond)}</div>`:""}
+    return{t:esc(p.n),b:(S.combat.on&&S.combat.cur===id?`<button class="w" data-a="pdelay" style="margin-bottom:10px">Adiar a vez de ${esc(p.n)}</button>`:"")+`<p class="mut" style="margin:0">PV ${p.hp}/${p.max}${p.tmp?` (+${p.tmp})`:""} · CA ${p.ac} · Fort ${sign(p.fort)} · Ref ${sign(p.ref)} · Von ${sign(p.will)}</p>${condChips(p.cond)?`<div class="chips" style="margin-top:6px">${condChips(p.cond)}</div>`:""}
       <div class="rk">O que mandar</div><div class="btn5">${["dmg","heal","tmp","cond","msg"].map(x=>`<button class="mini ${(D.k||"dmg")===x?"acc":""}" data-a="k:${x}">${{dmg:"Dano",heal:"Cura",tmp:"Temp",cond:"Condição",msg:"Recado"}[x]}</button>`).join("")}</div>
       ${D.k==="cond"?condSel:D.k==="msg"?`<textarea id="mTxt" rows="3" style="margin-top:8px" placeholder="Recado que aparece na tela do jogador"></textarea>`:fld("vIn",{dmg:"Quanto de dano",heal:"Quanto cura",tmp:"PV temporários"}[D.k||"dmg"],"")}`,
       label:"Enviar",save(){const k=D.k||"dmg";if(k==="cond")send(id,{k,c:$("cSel").value,v:+$("cVal").value||0});else if(k==="msg"){const x=$("mTxt").value.trim();if(!x)return err("Escreva o recado.");send(id,{k,t:x})}else{const v=+$("vIn").value;if(!(v>0))return err("Digite um número.");send(id,{k,v})}D={};return"Enviado para "+p.n+"."}}}
   if(t==="npc"){const m=S.mons.find(x=>x.id===id);if(!m)return null;
     return{t:esc(m.n),b:statBlock(m,true)+`
-      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Atrasar a vez</button>`:""}${S.combat.on&&S.combat.cur!==m.id?`<button class="w" data-a="mreact" style="margin-top:10px" ${m.turn&&m.turn.react===false?"disabled":""}>${m.turn&&m.turn.react===false?"Reação já usada nesta rodada":"⟲ Usar a reação"}</button>`:""}<div class="rk">Mudar PV (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
-      <div class="rk">Condições</div>${condChips(m.cond,m.dur)||`<p class="mut" style="margin:0">Nenhuma.</p>`}${condSel.replace('style="width:64px">','style="width:58px" aria-label="Valor"><input id="cDur" type="number" inputmode="numeric" placeholder="rod." aria-label="Rodadas" style="width:66px">').replace("Valor 0 remove a condição.","Valor 0 remove. Em “rod.” ponha quantas rodadas dura (vazio = até você tirar); conta no fim do turno dele. Amedrontado já cai 1 sozinho.")}<button class="w" data-a="mcond" style="margin-top:4px">Aplicar condição</button>
+      ${S.combat.on&&S.combat.cur===m.id?`<button class="w" data-a="mdelay" style="margin-top:10px">Adiar a vez</button>`:""}${S.combat.on&&S.combat.cur!==m.id?`<button class="w" data-a="mreact" style="margin-top:10px" ${m.turn&&m.turn.react===false?"disabled":""}>${m.turn&&m.turn.react===false?"Reação já usada nesta rodada":"⟲ Usar a reação"}</button>`:""}<div class="rk">Mudar PV (${m.hp} / ${m.max})</div><div class="row" style="flex-wrap:nowrap"><input id="vIn" type="number" inputmode="numeric" placeholder="valor" style="flex:1"><button class="mini" data-a="mdmg">Dano</button><button class="mini" data-a="mheal">Cura</button></div>
+      <div class="rk">Condições</div>${condChips(m.cond,m.dur)||`<p class="mut" style="margin:0">Nenhuma.</p>`}${condSel.replace('style="width:64px">','style="width:58px" aria-label="Valor"><input id="cDur" type="number" inputmode="numeric" placeholder="rod." aria-label="Rodadas" style="width:66px">').replace("Valor 0 remove a condição.","Valor 0 remove. Em “rod.” ponha quantas rodadas dura (vazio = até você tirar); conta no fim do turno dele. Assustado já cai 1 sozinho.")}<button class="w" data-a="mcond" style="margin-top:4px">Aplicar condição</button>
       <button class="w" data-a="mdel" style="margin-top:14px;color:var(--bad)">${D.del?"Será removido ao salvar (toque para desfazer)":"Remover do encontro"}</button>`,
       save(){if(D.del){S.mons=S.mons.filter(x=>x.id!==id);S.order=S.order.filter(o=>o.id!==id);if(S.combat.on&&S.combat.cur===id)S.combat.cur=(S.order[0]||{}).id||"";pushCombat()}}}}
   if(t==="best"||t==="newmon"){const b=t==="best"?S.best.find(x=>x.id===id):{n:"",lvl:1,ac:15,hp:20,fort:7,ref:7,will:7,per:7,spd:"7,5 m",atk:"",notes:""};if(!b)return null;
