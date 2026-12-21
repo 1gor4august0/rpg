@@ -15,9 +15,16 @@ Fichas interativas dos personagens e tela do mestre para a nossa campanha de **P
 
 1. O mestre abre a tela do mestre e vai em **Config › Links para os jogadores**.
 2. Ele toca em **Enviar link** ao lado de cada jogador e manda o link pelo WhatsApp.
-3. Cada jogador abre o link dele **uma vez** no aparelho onde vai usar a ficha. Pronto: a ficha fica conectada à mesa.
+3. Cada jogador abre o link dele **uma vez** no aparelho onde vai usar a ficha e entra com a conta Google em **Mais › Mesa online › Entrar com Google**.
+4. Quando todos tiverem entrado, o mestre fecha a entrada em **Config › Jogadores e contas**. Daí em diante, o link sozinho não dá acesso a ninguém novo.
 
-O link do mestre já leva o código da mesa. **Não compartilhe o código fora do grupo**: quem tem o código consegue ler e alterar os dados da mesa.
+## Contas e segurança
+
+- Todo mundo entra com a própria conta Google. Sem entrar, a ficha funciona só no aparelho, sem sincronizar.
+- **Mestre:** a primeira conta que conecta a tela do mestre numa mesa vira a dona dela. Só a dona mexe no combate, nos monstros e nas notas.
+- **Jogadores:** a primeira conta que abre uma ficha na mesa fica ligada a ela. Ninguém mais altera aquela ficha.
+- Em **Config › Jogadores e contas**, o mestre vê quem entrou, fecha ou abre a entrada, **libera** uma ficha (quando o jogador troca de conta) e **remove** alguém da mesa.
+- **Administrador** (o Igor) lê e altera tudo, em qualquer mesa, e não fica preso a nenhuma ficha. Admins são cadastrados no banco em `admins`.
 
 ## Instalar como app
 
@@ -67,33 +74,33 @@ Os apps buscam a versão nova sempre que abrem com internet. Se alguém ainda vi
 | `lizzie.html` | Ficha da Lizzie (toda em português, fonte Lexend) |
 | `sete.html` | Ficha do 7 |
 | `mestre.html` | Tela do mestre |
-| `admin.html` | Página de diagnóstico (só para o desenvolvedor) |
+| `admin.html` | Página do administrador: mesas, contas e registros de erro |
+| `fb-app.js`, `fb-auth.js` | Login do Google (Firebase Authentication, licença Apache 2.0) |
+| `regras-firebase.json` | Regras do banco (cópia para referência) |
 | `texts.json` | Textos completos das regras usados pela ficha do Derikk |
 | `*.webmanifest`, `*-192.png`, `*-512.png` | Nome e ícones de cada app instalável |
 | `sw.js` | Faz os apps funcionarem offline |
 
 ## Sincronização (Firebase)
 
-Os dados da mesa ficam no Firebase Realtime Database, projeto **mesa-pathfinder**, no plano gratuito. As regras do banco liberam só o caminho das mesas:
+Os dados ficam no Firebase Realtime Database, projeto **mesa-pathfinder**, no plano gratuito, e o login usa o Firebase Authentication (provedor Google). As regras do banco estão em `regras-firebase.json`. Resumo:
 
-```json
-{
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "mesas": { "$sala": { ".read": true, ".write": true } },
-    "diag": { "$k": { ".read": true, ".write": true } }
-  }
-}
-```
-
-O caminho `diag` guarda os registros de erro dos aparelhos (veja Diagnóstico abaixo).
+- `mesas/<código>`: só a dona da mesa e quem entrou nela leem. Cada jogador escreve só na própria ficha; o mestre escreve em tudo da mesa dele.
+- `mesas/<código>/acesso`: quem entrou, a conta ligada a cada ficha, quem foi removido e se a entrada está aberta.
+- `diag`: registros de erro. Qualquer aparelho envia; só admin lê.
+- `admins`: lista de administradores. Só admin altera.
 
 Sem internet, as fichas continuam funcionando no aparelho e sincronizam quando a conexão volta.
 
-## Diagnóstico (desenvolvedor)
+## Administração (desenvolvedor)
 
-https://1gor4august0.github.io/rpg/admin.html mostra os registros de erro de todas as fichas e da tela do mestre, de qualquer mesa, e as ações do mestre no combate (quem foi aberto, iniciativa mudada, dano e cura). Não aparece em nenhum menu. Os registros têm só mensagens de erro e o modelo do aparelho, nada da ficha.
+https://1gor4august0.github.io/rpg/admin.html (só para admins, não aparece em nenhum menu):
+
+- **Mesas:** todas as mesas do banco, quem é o mestre, quem entrou, a conta de cada ficha. Dá para abrir qualquer mesa como mestre, liberar o mestre e apagar mesas.
+- **Diagnóstico:** registros de erro de todos os aparelhos e as ações do mestre no combate. Os registros têm só mensagens de erro e o modelo do aparelho, nada da ficha.
+- **Admins:** quem é administrador.
+
+Mesas de teste continuam funcionando do mesmo jeito: são mesas normais que o mestre marca como teste, e nelas a ficha usa uma cópia.
 
 ## Avisos
 

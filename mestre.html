@@ -201,25 +201,18 @@ textarea{width:100%}
   <div class="card"><h2>Tamanho do texto</h2><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center"><button data-fz="-1" style="flex:1" aria-label="Diminuir texto">A−</button><span id="fzTxt" class="mut" style="flex:1;text-align:center">100%</span><button data-fz="1" style="flex:1" aria-label="Aumentar texto">A+</button></div><button class="w" data-fz="0" style="margin-top:6px">Tamanho normal</button><p class="hint">Só muda neste aparelho.</p></div>
   <div class="card"><h2>Registro de erros</h2><p class="hint" style="margin:0 0 8px">Guarda neste aparelho os erros do app e as falhas de conexão. Se algo der errado, toque em Enviar registro e mande para quem cuida do app.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-elog="ver" style="flex:1">Ver registro</button><button class="acc" data-elog="enviar" style="flex:1">Enviar registro</button><button data-elog="limpar" style="flex:none">Limpar</button></div><div id="errList" hidden style="margin-top:8px;max-height:320px;overflow:auto"></div></div>
   <div class="card"><h2>Registros de todos os aparelhos</h2><p class="hint" style="margin:0 0 8px">Erros que as fichas e o mestre mandaram para esta mesa. Abra de qualquer aparelho conectado nela.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="acc" data-x="logs" style="flex:1">Carregar</button><button data-x="logscopy" style="flex:1">Enviar tudo</button><button data-x="logsdel" style="flex:none">Apagar</button></div><div id="logsAll" style="margin-top:8px"></div></div>
-  <div class="card"><h2>Mesa online</h2><p id="netSt" style="margin:6px 0 8px"></p>
+  <div class="card"><h2>Mesa online</h2><p id="netSt" style="margin:6px 0 8px"></p><div id="netAuth" hidden></div>
     <input id="netDb" class="w" placeholder="Endereço do banco (https://…firebaseio.com)" autocomplete="off">
     <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="netSala" placeholder="Código da mesa" autocomplete="off" style="flex:1"><button class="mini" id="netGen">Gerar</button></div>
     <button class="acc w" id="netGo" style="margin-top:8px">Conectar</button>
     <button class="w" id="netOff" style="margin-top:8px">Desconectar</button>
   </div>
+  <div class="card" id="memCard" hidden><div class="row sb"><h2>Jogadores e contas</h2><button class="mini" data-x="memup">Atualizar</button></div><div id="mem"></div></div>
   <div class="card"><div class="row sb"><h2>Mesas</h2><button class="mini acc" data-o="newmesa">+ Nova</button></div><p class="hint" style="margin:4px 0 8px">Cada mesa tem seus próprios jogadores, combate, monstros e notas. Use uma mesa de teste para experimentar sem mexer na de verdade: nos jogadores, ela usa uma cópia da ficha.</p><div id="mesas"></div></div>
   <div class="card"><h2>Links para os jogadores</h2><p class="hint" style="margin:4px 0 8px">Cada jogador abre o link dele uma vez no aparelho onde usa a ficha. Depois fica conectado sozinho.</p><div id="links"></div></div>
   <div class="card"><h2>Backup do mestre</h2><p class="mut" style="margin:0 0 8px">Bestiário, encontro, tesouro e notas já ficam salvos na mesa e aparecem em outro aparelho conectado nela. Este arquivo é uma cópia extra de segurança.</p>
     <button class="acc w" id="bkFile">Enviar backup como arquivo</button><button class="w" id="bkOpen" style="margin-top:8px">Abrir arquivo de backup…</button><input type="file" id="bkFileIn" accept=".json,application/json,text/plain" hidden><p class="mut" id="bkMsg"></p></div>
-  <div class="card"><h2>Primeira vez: criar o banco</h2><ol style="padding-left:20px;margin:6px 0">
-    <li>Entre em <b>console.firebase.google.com</b> com uma conta Google e crie um projeto (pode recusar o Analytics).</li>
-    <li>No menu <b>Criação › Realtime Database</b>, toque em <b>Criar banco de dados</b>, escolha <b>Estados Unidos</b> e <b>Modo bloqueado</b>.</li>
-    <li>Na aba <b>Regras</b>, apague tudo, cole as regras abaixo e toque em <b>Publicar</b>.</li>
-    <li>Copie o endereço que aparece no topo da aba Dados (termina em <b>firebaseio.com</b> ou <b>firebasedatabase.app</b>) e cole aqui em cima.</li></ol>
-    <textarea id="rules" rows="5" readonly>{"rules":{".read":false,".write":false,"mesas":{"$sala":{".read":true,".write":true}}}}</textarea>
-    <button class="w" id="rulesCopy" style="margin-top:8px">Copiar regras</button>
-    <p class="hint">Só quem tem o código da mesa acessa os dados dela. Use um código difícil (o botão Gerar faz isso).</p></div>
-</section>
+  </section>
 </main>
 
 <nav id="nav" style="grid-template-columns:repeat(5,minmax(0,1fr))">
@@ -233,6 +226,62 @@ textarea{width:100%}
 <div id="toast" hidden></div>
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
 
+<script>
+/* AUTH>> login Google (Firebase Auth) — compartilhado entre fichas, mestre e admin */
+window.AUTH=(()=>{
+  const CFG={apiKey:"AIzaSyAIu2_Pu7wHdtOrR6ZK7DxJvqPfPXbR67I",authDomain:"mesa-pathfinder.firebaseapp.com",projectId:"mesa-pathfinder",databaseURL:"https://mesa-pathfinder-default-rtdb.firebaseio.com",appId:"1:115332206510:web:3ca7309b018dd00ab2c23f",messagingSenderId:"115332206510"};
+  const A={on:false,failed:false,user:null,token:null,admin:false,subs:[],cfg:CFG,log:()=>{},toast:()=>{}};
+  let res;A.ready=new Promise(r=>res=r);
+  const TDB=()=>{try{return localStorage.getItem("auth-db")||""}catch(_){return""}};
+  const isDb=u=>u.startsWith(CFG.databaseURL+"/")||(!!TDB()&&u.startsWith(TDB()+"/"));
+  const add=(u,t)=>t?u+(u.includes("?")?"&":"?")+"auth="+encodeURIComponent(t):u;
+  const F0=window.fetch.bind(window);A.fetch0=F0;
+  A.tok=f=>A.user?A.user.getIdToken(!!f).then(t=>(A.token=t)).catch(()=>A.token):Promise.resolve(null);
+  window.fetch=(u,o)=>{const s=String(u&&u.url||u);if(!A.on||!isDb(s))return F0(u,o);
+    return A.ready.then(()=>A.tok()).then(t=>F0(add(s,t),o)).then(r=>r.status===401&&A.user?A.tok(true).then(t=>F0(add(s,t),o)):r)};
+  const ES0=window.EventSource;
+  if(ES0){const ES=function(u,o){const s=String(u);return new ES0(A.on&&isDb(s)?add(s,A.token):s,o)};ES.prototype=ES0.prototype;ES.CONNECTING=0;ES.OPEN=1;ES.CLOSED=2;window.EventSource=ES}
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("não carregou "+src));document.head.appendChild(s)});
+  A.msg=e=>{const c=String(e&&e.code||e&&e.message||e);return/popup-closed|cancelled-popup/.test(c)?"Login cancelado.":/unauthorized-domain/.test(c)?"Este endereço não está liberado no Firebase (Authentication › Domínios autorizados).":/network/.test(c)?"Sem internet para entrar.":/operation-not-allowed/.test(c)?"O login com Google não está ativado no Firebase.":"Não deu para entrar ("+c+")."};
+  A.need=db=>A.on&&!!db&&(db.replace(/\/+$/,"")===CFG.databaseURL||db.replace(/\/+$/,"")===TDB());
+  A.sub=f=>A.subs.push(f);
+  A.name=()=>A.user?(A.user.displayName||A.user.email||"conta Google"):"";
+  A.init=(o={})=>{if(A.on||A.failed)return A.ready;Object.assign(A,{log:o.log||A.log,toast:o.toast||A.toast});
+    if(o.off||/__/.test(CFG.apiKey)&&!window.firebase){res();return A.ready}
+    A.on=true;const t0=setTimeout(()=>res(),6000);
+    (window.firebase?Promise.resolve():load("fb-app.js").then(()=>load("fb-auth.js"))).then(()=>{
+      if(!firebase.apps.length)firebase.initializeApp(CFG);const au=firebase.auth();A.au=au;
+      au.getRedirectResult().catch(e=>{A.log("erro","login (redirecionamento): "+(e.code||e.message));A.toast(A.msg(e))});
+      let first=true;
+      au.onIdTokenChanged(u=>{const prev=A.user&&A.user.uid;A.user=u;
+        (u?u.getIdToken().then(t=>{A.token=t}).then(()=>prev===u.uid&&!first?null:F0(add((TDB()||CFG.databaseURL).replace(/\/+$/,"")+"/admins/"+u.uid+".json",A.token)).then(r=>r.ok?r.json():null).then(v=>{A.admin=v===true}).catch(()=>{})):Promise.resolve().then(()=>{A.token=null;A.admin=false}))
+        .catch(e=>A.log("erro","login: "+(e&&e.message||e)))
+        .finally(()=>{const ch=prev!==(u&&u.uid);if(first){first=false;clearTimeout(t0);res()}else A.subs.forEach(f=>{try{f(ch)}catch(e){A.log("erro","login: "+e.message)}})})})
+    }).catch(e=>{A.failed=true;A.on=false;A.log("rede","login: "+e.message);clearTimeout(t0);res()});
+    return A.ready};
+  A.login=()=>{if(!A.au){A.toast(A.failed?"Sem internet para entrar.":"Ainda carregando, tente de novo.");return Promise.resolve()}
+    const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+    return A.au.signInWithPopup(p).catch(e=>{if(/popup-blocked|operation-not-supported/.test(e.code))return A.au.signInWithRedirect(p);A.log("erro","login: "+(e.code||e.message));A.toast(A.msg(e))})};
+  A.logout=()=>A.au?A.au.signOut():Promise.resolve();
+  /* entrar na mesa: o mestre vira dono; o jogador vira membro e dono da ficha dele */
+  A.join=(base,o)=>{const uid=A.user.uid,J=(p,m,b)=>window.fetch(base+p+".json",m?{method:m,body:JSON.stringify(b)}:undefined);
+    const fail=why=>({ok:false,why});
+    if(o.gm){const claim=()=>J("/dono","PUT",uid).then(r=>r.ok?{ok:true}:A.admin?{ok:true,adm:true}:fail("outra"));
+      const mem=x=>x.ok&&!x.adm?J("/acesso/membros/"+uid,"PUT",{n:A.name(),a:"mestre",t:Date.now()}).then(()=>x,()=>x):x;
+      return J("/dono").then(r=>r.status===401?claim():r.ok?r.json().then(d=>d===uid?{ok:true}:d?(A.admin?{ok:true,adm:true}:fail("outra")):claim()):fail("rede")).then(mem).catch(()=>fail("rede"))}
+    return J("/acesso/membros/"+uid,"PUT",{n:A.name(),a:o.app,t:Date.now()}).then(r=>{
+      if(r.status===401)return A.admin?{ok:true,adm:true}:fail("fechada");if(!r.ok)return fail("rede");
+      const adm=x=>A.admin&&!x.ok&&x.why==="dona"?{ok:true,adm:true}:x;
+      return J("/acesso/donos/"+o.app).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>d===uid?{ok:true}:d?fail("dona"):J("/acesso/donos/"+o.app,"PUT",uid).then(r=>r.ok?{ok:true}:fail("dona"))).then(adm)}).catch(()=>fail("rede"))};
+  /* textos e botões */
+  A.why={login:"Falta entrar com a conta Google.",espera:"Entrando…",fechada:"Esta conta não conseguiu entrar: o mestre fechou a entrada de novos jogadores ou tirou esta conta da mesa. Fale com ele.",dona:"Esta ficha está ligada a outra conta Google. Entre com a conta certa ou peça ao mestre para liberar a ficha.",outra:"Esta mesa pertence a outra conta Google. Entre com a conta do mestre.",rede:"Sem conexão com a mesa. Tentando de novo quando a internet voltar."};
+  A.box=(st,local)=>{if(!A.on)return A.failed?`<p class="mut" style="margin:0 0 8px;font-size:14px">Sem internet para carregar o login. ${local}</p>`:"";
+    return A.user?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><span style="flex:1;min-width:160px">Conta Google: <b>${String(A.name()).replace(/[&<>"]/g,"")}</b>${A.admin?' <span class="pc">admin</span>':""}</span><button class="mini" data-auth="out">Sair</button></div>${st&&st!=="espera"&&A.why[st]?`<p style="margin:0 0 8px;color:var(--bad)">${A.why[st]}</p>`:""}`
+      :`<p style="margin:0 0 8px">Para usar a mesa, entre com sua conta Google. ${local}</p><button class="acc w" data-auth="in" style="margin-bottom:8px">Entrar com Google</button>`};
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(!b)return;e.stopPropagation();if(b.dataset.auth==="in")A.login();else if(b.dataset.auth==="out"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Sair"}},2500);return}A.logout()}},true);
+  return A})();
+/* <<AUTH */
+</script>
 <script>
 {
 const ELOG=(()=>{let F=window.fetch.bind(window),syT=0;const UP={fn:null};const K="erros:"+((location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index");const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(_){return[]}};
@@ -334,12 +383,15 @@ const persist=(local)=>{if(!local)S._t=Date.now();try{localStorage.setItem(skey(
 const NET={cfg:{},es:[],ok:false,err:"",P:{},lastDone:0};
 NET.cfg=ldCfg();if(NET.cfg.sala&&!MESAS.some(m=>m.sala===NET.cfg.sala)){MESAS.push({sala:NET.cfg.sala,nome:"Mesa principal",test:false});saveMesas()}
 const curMesa=()=>MESAS.find(m=>m.sala===NET.cfg.sala)||{};
-const netOn=()=>!DEMO&&!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
+let AUTHST="";
+const cfgOn=()=>!DEMO&&!!(NET.cfg.on&&NET.cfg.db&&NET.cfg.sala);
+const netOn=()=>cfgOn()&&(!AUTH.need(NET.cfg.db)||AUTHST==="ok");
 const base=()=>NET.cfg.db.replace(/\/+$/,"")+"/mesas/"+encodeURIComponent(NET.cfg.sala);
 function req(path,method,body){if(!netOn())return Promise.resolve();return fetch(base()+path+".json",{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status}).catch(e=>{toast("Falha ao enviar ("+e+").")})}
 const DEMO=false;
 const DIAGK="tkadk0bwoeo17s8oncx5";
 const DBURL="https://mesa-pathfinder-default-rtdb.firebaseio.com";
+AUTH.init({off:DEMO,log:(k,m)=>ELOG.add(k,m),toast:m=>toast(m,4000)});
 let send=(id,cmd)=>req("/inbox/"+id,"POST",cmd);
 if(DEMO){const T=Date.now();NET.P={derikk:{n:"Derikk",cls:"Mago",lvl:2,hp:22,max:22,tmp:0,ac:17,fort:5,ref:7,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},lizzie:{n:"Lizzie",cls:"Feiticeira",lvl:2,hp:15,max:22,tmp:0,ac:15,fort:5,ref:5,will:7,per:5,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,t:T},sete:{n:"7",cls:"Bárbaro",lvl:2,hp:36,max:36,tmp:4,ac:15,fort:8,ref:6,will:7,per:7,dc:18,spd:"7,5 m",cond:{},fx:[],hero:1,xp:0,extra:"Em Fúria",t:T}};
   send=(id,c)=>{const p=NET.P[id];if(!p)return;const v=+c.v||0;if(c.k==="dmg"){let d=v;const u=Math.min(p.tmp||0,d);p.tmp-=u;d-=u;p.hp=Math.max(0,p.hp-d)}else if(c.k==="heal")p.hp=Math.min(p.max,p.hp+v);else if(c.k==="tmp")p.tmp=Math.max(p.tmp||0,v);else if(c.k==="cond"){if(v)p.cond[c.c]=v;else delete p.cond[c.c]}else if(c.k==="xp")p.xp+=v;p.t=Date.now();setTimeout(render,0)}}
@@ -349,7 +401,14 @@ function sse(path,fn){const es=new EventSource(base()+path+".json");es.onerror=(
   const set=(p,d,patch)=>{if(p==="/"){if(patch&&data&&typeof data==="object")Object.assign(data,d);else data=d}else{data=data&&typeof data==="object"?data:{};const ks=p.split("/").filter(Boolean);let o=data;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]&&typeof o[ks[i]]==="object"?o[ks[i]]:{};o=o[ks[i]]}const k=ks[ks.length-1];if(patch&&d&&typeof d==="object")o[k]=Object.assign(o[k]||{},d);else if(d===null)delete o[k];else o[k]=d}fn(data,p)};
   es.addEventListener("put",e=>{const j=JSON.parse(e.data);set(j.path,j.data,false)});es.addEventListener("patch",e=>{const j=JSON.parse(e.data);set(j.path,j.data,true)});
   es.onopen=()=>{NET.ok=true;NET.err="";status()};es.onerror=()=>{NET.ok=false;NET.err="Reconectando…";status()};NET.es.push(es)}
-function netStart(){if(DEMO){render();return}NET.es.forEach(e=>e.close());NET.es=[];NET.started=false;if(!netOn()){status();render();return}
+function netStart(){if(DEMO){render();return}NET.es.forEach(e=>e.close());NET.es=[];
+  if(cfgOn()&&AUTH.need(NET.cfg.db)){AUTHST="espera";status();AUTH.ready.then(()=>{if(!cfgOn())return;
+    if(!AUTH.user){AUTHST="login";status();render();return}
+    AUTH.join(base(),{gm:true}).then(r=>{AUTHST=r.ok?"ok":r.why;NET.adm=!!r.adm;if(!r.ok)ELOG.add("sync","entrar na mesa: "+r.why);status();if(r.ok)netStart0();else{render();if(r.why==="rede")setTimeout(()=>{if(AUTHST==="rede")netStart()},15000)}})});return}
+  AUTHST="";netStart0()}
+AUTH.sub(ch=>{if(!cfgOn()||!AUTH.need(NET.cfg.db))return;if(ch||AUTHST!=="ok")netStart();else netStart0()});
+function netStart0(){NET.es.forEach(e=>e.close());NET.es=[];NET.started=false;if(!netOn()){status();render();return}
+  if(AUTH.need(NET.cfg.db)){NET.M={};NET.D={};NET.B={};NET.open=true;memLoad()}
   sse("/players",(d,p)=>{NET.P=d||{};trackPlayers(p);iniSync();if(!EDIT)render()});
   let rinit=false;sse("/gm/req",d=>{if(!rinit){rinit=true;NET.lastReq=d&&d.t||0;return}if(!d||d.t<=(NET.lastReq||0))return;NET.lastReq=d.t;if(d.k==="delay"){if(delayAct(d.id))toast(`${pname(d.id)} adiou o turno.`)}else if(d.k==="back"){if(backAct(d.id))toast(`${pname(d.id)} voltou: age depois de ${pname(S.combat.cur)}.`)}});
   let init=false;sse("/gm/done",d=>{if(!init){init=true;NET.lastDone=d&&d.t||0;return}if(d&&d.t>NET.lastDone){NET.lastDone=d.t;if(S.combat.on&&d.id===S.combat.cur){const ms=next();toast([`${pname(d.id)} passou o turno.`].concat(ms).join(" · "),ms.length?4500:2200)}}});
@@ -362,8 +421,8 @@ const LOCALK=["tab","sub","bLv","inits","delayed"];let gmT=0;
 function gmPush(){if(!netOn())return;clearTimeout(gmT);gmT=setTimeout(()=>{const o={};Object.keys(S).forEach(k=>{if(!LOCALK.includes(k)&&k!=="combat"&&k!=="order")o[k]=S[k]});req("/gm/data","PUT",o)},800)}
 function gmPull(d){if(!d||!d._t||d._t<=(S._t||0)||EDIT)return;LOCALK.forEach(k=>delete d[k]);Object.assign(S,d);persist(true);render();toast("Dados do mestre atualizados do outro aparelho.")}
 function pushCombat(){if(!netOn())return;const c=S.combat;req("/gm/combat","PUT",c.on?{on:true,round:c.round,cur:c.cur,order:S.order.map(o=>({id:o.id,n:o.n})),delayed:(S.delayed||[]).map(o=>({id:o.id,n:o.n}))}:{on:false})}
-function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os jogadores são de exemplo e nada sai deste aparelho. A versão de verdade é a do GitHub.`;$("netDot").style.color="var(--acc)";$("sub").textContent="Demonstração";const cd=$("netDb").closest(".card");if(cd)cd.querySelectorAll("input,button").forEach(x=>x.hidden=true);return}const el=$("netSt");el.innerHTML=!netOn()?"Desconectado. Preencha o banco e o código, ou crie o banco (passo a passo abaixo).":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.err||"Conectando…")}`;
-  $("netDot").style.color=!netOn()?"var(--mut)":NET.ok?"var(--good)":"var(--bad)";$("sub").textContent=netOn()?`${curMesa().nome||"Mesa"}${curMesa().test?" · teste":""} (${NET.cfg.sala})`:"Mesa desconectada"}
+function status(){if(DEMO){$("netSt").innerHTML=`<b>Modo demonstração.</b> Os jogadores são de exemplo e nada sai deste aparelho. A versão de verdade é a do GitHub.`;$("netDot").style.color="var(--acc)";$("sub").textContent="Demonstração";const cd=$("netDb").closest(".card");if(cd)cd.querySelectorAll("input,button").forEach(x=>x.hidden=true);return}const ab=$("netAuth");if(ab){const h=cfgOn()&&AUTH.need(NET.cfg.db)||AUTH.user?AUTH.box(AUTHST,"Sem entrar, nada sincroniza com os jogadores."):"";ab.innerHTML=h+(NET.adm&&AUTHST==="ok"?`<p class="hint" style="margin:0 0 8px">Você está nesta mesa como administrador.</p>`:"");ab.hidden=!h}const el=$("netSt");el.innerHTML=cfgOn()&&AUTHST&&AUTHST!=="ok"?esc(AUTH.why[AUTHST]||"Desconectado."):!netOn()?"Desconectado. Preencha o código da mesa ou toque em Gerar.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.err||"Conectando…")}`;
+  $("netDot").style.color=!cfgOn()?"var(--mut)":netOn()&&NET.ok?"var(--good)":"var(--bad)";$("sub").textContent=netOn()?`${curMesa().nome||"Mesa"}${curMesa().test?" · teste":""} (${NET.cfg.sala})`:"Mesa desconectada"}
 /* ---------- utilidades ---------- */
 /* ====== catálogo comum (Player Core, remaster) ====== */
 const CW={
@@ -664,6 +723,16 @@ const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"
 function renderLog(){const L=(S.log||[]).slice(-250).reverse();$("logL").innerHTML=L.length?L.map(e=>e.x.startsWith("— ")?`<div class="lgi rd">${esc(e.x)} <span class="mut" style="font-weight:400">${hm(e.t)}</span></div>`:`<div class="lgi"><span class="mut">${hm(e.t)}</span>${esc(e.x)}</div>`).join(""):`<p class="mut" style="margin:0">Nada ainda. Começa a anotar quando alguém leva dano, cura, ganha condição ou quando o combate anda.</p>`}
 function renderMesas(){$("mesas").innerHTML=MESAS.map(m=>`<button class="it2${m.sala===NET.cfg.sala?" cur":""}" data-o="mesa:${esc(m.sala)}"><span class="l"><b>${esc(m.nome)}</b> ${m.test?`<span class="pc">teste</span>`:""}<small>${esc(m.sala)}${m.sala===NET.cfg.sala?" · em uso":""}</small></span><span class="r">›</span></button>`).join("")||`<p class="mut">Conecte uma mesa primeiro.</p>`}
 function switchMesa(sala){if(sala===NET.cfg.sala)return;persist(true);NET.cfg=Object.assign({},NET.cfg,{sala,on:true});localStorage.setItem(CFGK,JSON.stringify(NET.cfg));S=loadS(NET.cfg);NET.P={};netStart();render()}
+function memLoad(){if(!netOn()||!AUTH.need(NET.cfg.db))return Promise.resolve();return fetch(base()+"/acesso.json").then(r=>r.ok?r.json():null).then(d=>{d=d||{};NET.M=d.membros||{};NET.D=d.donos||{};NET.B=d.banidos||{};NET.open=d.aberta!==false;NET.memT=Date.now();renderMem()}).catch(()=>{})}
+setInterval(()=>{if(S.tab==="config"&&document.visibilityState!=="hidden"&&!EDIT)memLoad()},20000);
+function renderMem(){const c=$("memCard");if(!c)return;const on=netOn()&&AUTH.need(NET.cfg.db);c.hidden=!on;if(!on)return;
+  const M=NET.M||{},D=NET.D||{},B=NET.B||{},nm=u=>(M[u]&&M[u].n)||(typeof B[u]==="string"?B[u]:"conta sem nome"),me=AUTH.user&&AUTH.user.uid;
+  const chars=u=>PLAYERS.filter(([id])=>D[id]===u).map(([,n])=>n);
+  $("mem").innerHTML=`<div class="erow"><span><b>Entrada de novos jogadores: ${NET.open?"aberta":"fechada"}</b><small class="mut" style="display:block;font-size:13px">${NET.open?"Quem tiver o link ou o código consegue entrar. Feche depois que todos entrarem.":"Só quem já entrou continua acessando. O link sozinho não serve mais."}</small></span><button class="mini${NET.open?" acc":""}" data-x="mopen">${NET.open?"Fechar":"Abrir"}</button></div>`
+   +`<div class="rk">Quem está na mesa</div>`+(Object.keys(M).length?Object.keys(M).map(u=>`<div class="erow"><span><b>${esc(nm(u))}</b>${u===me?' <span class="pc">você</span>':""}<small class="mut" style="display:block;font-size:13px">${chars(u).length?"Ficha: "+esc(chars(u).join(", ")):"Sem ficha"}</small></span>${u===me?"":`<button class="mini" data-mrm="${esc(u)}">Remover</button>`}</div>`).join(""):`<p class="mut" style="margin:0">Ninguém entrou ainda.</p>`)
+   +`<div class="rk">Fichas</div>`+PLAYERS.map(([id,n])=>`<div class="erow"><span><b>${esc(n)}</b><small class="mut" style="display:block;font-size:13px">${D[id]?"Ligada à conta de "+esc(nm(D[id])):"Livre: fica com a primeira conta que abrir"}</small></span>${D[id]?`<button class="mini" data-mfree="${esc(id)}">Liberar</button>`:""}</div>`).join("")
+   +(Object.keys(B).length?`<div class="rk">Removidos</div>`+Object.keys(B).map(u=>`<div class="erow"><b>${esc(nm(u))}</b><button class="mini" data-munban="${esc(u)}">Deixar voltar</button></div>`).join(""):"")
+   +`<p class="hint" style="margin:8px 0 0">Liberar uma ficha serve para quando o jogador troca de conta Google. Remover tira a pessoa da mesa e impede que ela entre de novo pelo link.</p>`}
 function renderLinks(){renderMesas();if(!netOn()){$("links").innerHTML=`<p class="mut">Conecte a mesa primeiro.</p>`;return}
   const cm=curMesa(),code=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({db:NET.cfg.db,sala:NET.cfg.sala},cm.test?{test:true,nome:cm.nome}:{}))))));const root=location.href.replace(/[^/]*([?#].*)?$/,"");
   const gcode=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({db:NET.cfg.db,sala:NET.cfg.sala,nome:cm.nome,test:!!cm.test})))));
@@ -672,7 +741,7 @@ function renderLinks(){renderMesas();if(!netOn()){$("links").innerHTML=`<p class
 function render(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+S.tab));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));
   document.querySelectorAll(".subnav").forEach(n=>{const t=n.dataset.for,cur=S.sub[t]||SUBS[t][0][0];n.innerHTML=SUBS[t].map(([k,l])=>`<button data-sub="${k}" data-st="${t}" class="${k===cur?"on":""}">${l}</button>`).join("");n.parentElement.querySelectorAll(":scope>.card[data-sub]").forEach(c=>c.hidden=c.dataset.sub!==cur)});
   if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ini!==undefined){}else renderCombat();
-  renderGroup();renderMons();renderSess();renderLog();renderLinks();status();
+  renderGroup();renderMons();renderSess();renderLog();renderLinks();renderMem();status();
   if(document.activeElement!==$("netDb")&&document.activeElement!==$("netSala")){$("netDb").value=NET.cfg.db||DBURL;$("netSala").value=NET.cfg.sala||""}}
 /* ---------- editores ---------- */
 let EDIT=null,D={},SHIFT=0;
@@ -749,7 +818,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]"
   if(ds.x==="cancel"){closeEd(false);return}if(ds.x==="save"){saveEd();return}
   if(ds.a){act(ds.a);return}
   if(ds.o){openEd(ds.o);return}
-  if(ds.t){S.tab=ds.t;persist(true);render();scrollTo(0,0);return}
+  if(ds.t){S.tab=ds.t;persist(true);render();scrollTo(0,0);if(ds.t==="config")memLoad();return}
   if(ds.sub){S.sub[ds.st]=ds.sub;persist(true);render();return}
   if(ds.blv){S.bLv=ds.blv;persist(true);renderMons();return}
   if(ds.x==="start"){UNDO=[];if(startCombat()){lg("Combate começou · "+S.order.map(o=>`${pname(o.id)} ${o.init}`).join(", "));lg("— Rodada 1 —");const ms=turnHooks("",S.combat.cur);persist();pushCombat();render();toast(["Combate começou."].concat(ms).join(" · "),ms.length?4500:2200)}return}
@@ -764,6 +833,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-o]"
   if(ds.x==="end"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Encerrar"}},2500);return}endCombat();toast("Combate encerrado.");return}
   if(ds.link){const txt=`Ficha de ${ds.ln} conectada à mesa: ${ds.link}`;if(navigator.share)navigator.share({title:"Mesa",text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(ds.link);toast("Link copiado.")}catch(_){prompt("Copie o link:",ds.link)}}return}
   if(b.id==="netGen"){const a="abcdefghjkmnpqrstuvwxyz23456789";$("netSala").value=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>a[x%a.length]).join("");return}
+  if(ds.x==="memup"){memLoad().then(()=>toast("Atualizado."));return}
+  if(ds.x==="mopen"){req("/acesso/aberta","PUT",NET.open?false:null).then(()=>{toast(NET.open?"Entrada fechada.":"Entrada aberta.");memLoad()});return}
+  if(ds.mfree){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Liberar"}},2500);return}req("/acesso/donos/"+ds.mfree,"DELETE").then(()=>{toast("Ficha liberada.");memLoad()});return}
+  if(ds.mrm){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Remover"}},2500);return}const u=ds.mrm,p={["acesso/membros/"+u]:null,["acesso/banidos/"+u]:((NET.M||{})[u]||{}).n||"conta"};Object.entries(NET.D||{}).forEach(([c,x])=>{if(x===u)p["acesso/donos/"+c]=null});req("","PATCH",p).then(()=>{toast("Removido da mesa.");memLoad()});return}
+  if(ds.munban){req("/acesso/banidos/"+ds.munban,"DELETE").then(()=>{toast("Pode entrar de novo.");memLoad()});return}
   if(b.id==="netGo"){const db=$("netDb").value.trim()||DBURL,sala=$("netSala").value.trim();if(!/^https:\/\//.test(db)||!sala){$("netSt").textContent="Preencha o endereço (começa com https://) e o código.";return}if(!MESAS.some(m=>m.sala===sala)){MESAS.push({sala,nome:MESAS.length?"Mesa "+(MESAS.length+1):"Mesa principal",test:false});saveMesas()}if(sala!==NET.cfg.sala){persist(true);NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg));S=loadS(NET.cfg);NET.P={}}else{NET.cfg={db,sala,on:true};localStorage.setItem(CFGK,JSON.stringify(NET.cfg))}netStart();toast("Conectando…");return}
   if(b.id==="netOff"){NET.cfg.on=false;localStorage.setItem(CFGK,JSON.stringify(NET.cfg));NET.P={};netStart();return}
   if(b.id==="rulesCopy"){try{navigator.clipboard.writeText($("rules").value);toast("Regras copiadas.")}catch(_){$("rules").select()}return}

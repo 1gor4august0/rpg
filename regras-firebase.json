@@ -1,0 +1,54 @@
+{
+  "rules": {
+    ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+    ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+    "admins": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "diag": {
+      "$k": {
+        "$dev": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['app', 'dev', 't'])"
+        }
+      }
+    },
+    "mesas": {
+      "$sala": {
+        ".read": "auth != null && (data.child('dono').val() === auth.uid || data.child('acesso/membros/' + auth.uid).exists())",
+        ".write": "auth != null && data.child('dono').val() === auth.uid",
+        "dono": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "acesso": {
+          "membros": {
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid && newData.exists() && !root.child('mesas/' + $sala + '/acesso/banidos/' + $uid).exists() && (data.exists() || root.child('mesas/' + $sala + '/acesso/aberta').val() !== false)"
+            }
+          },
+          "donos": {
+            "$c": {
+              ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()"
+            }
+          }
+        },
+        "players": {
+          "$c": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/donos/' + $c).val() === auth.uid && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" }
+        },
+        "sheets": {
+          "$c": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/donos/' + $c).val() === auth.uid && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" }
+        },
+        "inbox": {
+          "$c": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/donos/' + $c).val() === auth.uid && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" }
+        },
+        "gm": {
+          "done": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" },
+          "req": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" }
+        },
+        "erros": {
+          "$k": { ".write": "auth != null && root.child('mesas/' + $sala + '/acesso/membros/' + auth.uid).exists()" }
+        }
+      }
+    }
+  }
+}
