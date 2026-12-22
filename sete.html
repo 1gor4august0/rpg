@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Lexend,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:Lexend,system-ui,sans-serif;margin:0;line-height:1.1}
+h1,h2,h3{font-family:var(--hf);margin:0;line-height:1.1}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
 button:disabled{opacity:.45}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -26,19 +26,19 @@ p{max-width:62ch}
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:#2a0b10;color:var(--ink);border-bottom:2px solid var(--acc);padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+header{position:sticky;top:0;z-index:5;background:var(--card);color:var(--ink);border-bottom:2px solid var(--acc);padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
 header .row{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto;flex-wrap:nowrap}
 header img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#fff;border:2px solid rgba(255,255,255,.6);flex:none}
 header h1{font-size:24px}
 header small{opacity:.85;font-size:13px}
 .hp{margin-left:auto;text-align:right;flex:none}
-.hp b{font-size:26px;font-family:Lexend,sans-serif}
+.hp b{font-size:26px;font-family:var(--hf)}
 .hp span{font-size:13px;opacity:.85}
 </style>
 <header>
   <div class="row">
     <img id="face" alt="Emblema do 7">
-    <div><h1>7 <span id="netDot" hidden style="font-size:14px;vertical-align:middle">●</span></h1><small id="sub">Bárbaro vampiro · nível 2</small></div>
+    <div><h1>7 <span id="netDot" hidden style="font-size:14px;vertical-align:middle">●</span></h1><small id="sub">Bárbaro vampiro, nível 2</small></div>
     <div class="hp"><b id="hpTop">22</b><span id="hpTopMax"> / 22 PV</span></div>
   </div>
 </header>
@@ -55,7 +55,7 @@ section.tab{display:none}section.tab.on{display:block}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;min-height:64px}
 button.stat{width:100%}
 .stat .k{font-size:12px;color:var(--mut)}
-.stat .v{font-family:Lexend,sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+.stat .v{font-family:var(--hf);font-size:24px;font-weight:700;line-height:1.1}
 .stat .v.mod{color:var(--bad)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sb{justify-content:space-between}
@@ -66,7 +66,7 @@ button.stat{width:100%}
 .big{font-size:20px;font-weight:700;min-width:56px}
 .acc{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .w{width:100%}
-.lvl{font-family:Lexend,sans-serif;font-size:44px;font-weight:700;line-height:1}
+.lvl{font-family:var(--hf);font-size:44px;font-weight:700;line-height:1}
 @media(max-width:420px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <main>
@@ -105,7 +105,7 @@ button.stat{width:100%}
 .edfoot button{flex:1}
 .stp{display:flex;align-items:center;gap:8px}
 .stp button{min-width:48px;font-size:20px;font-weight:700;padding:0}
-.stp b{min-width:44px;text-align:center;font-family:Lexend,sans-serif;font-size:24px}
+.stp b{min-width:44px;text-align:center;font-family:var(--hf);font-size:24px}
 .erow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .tog{min-width:110px}
 .tog.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -134,7 +134,7 @@ details.full[open] summary::after{content:"▴"}
   <div class="card" id="wait" style="border-color:var(--acc)"><h2>Ficha provisória</h2><p style="margin:0">Os números aqui ainda são de exemplo. Quando a ficha do 7 chegar, tudo é preenchido.</p></div>
   <div class="card tap" role="button" tabindex="0" data-o="hp">
     <div class="row sb"><h2>Pontos de vida</h2><span class="chev">›</span></div>
-    <div class="row" style="align-items:baseline;gap:6px"><span style="font-family:Lexend,sans-serif;font-size:44px;font-weight:700;line-height:1" id="mHp">22</span><span class="mut" id="mHpMax">/ 22</span><span class="pill" id="mTmp" hidden></span></div>
+    <div class="row" style="align-items:baseline;gap:6px"><span style="font-family:var(--hf);font-size:44px;font-weight:700;line-height:1" id="mHp">22</span><span class="mut" id="mHpMax">/ 22</span><span class="pill" id="mTmp" hidden></span></div>
     <div class="hpbar"><i id="mHpBar"></i></div>
   </div>
   <div class="card tap" role="button" tabindex="0" data-o="conds">
@@ -274,7 +274,7 @@ details.full[open] summary::after{content:"▴"}
   </div>
   <div class="card tap" role="button" tabindex="0" data-sub="dinheiro" data-o="money">
     <div class="row sb"><h2>Dinheiro</h2><span class="chev">›</span></div>
-    <div style="font-family:Lexend,sans-serif;font-size:40px;font-weight:700;line-height:1.1" id="mTot"></div>
+    <div style="font-family:var(--hf);font-size:40px;font-weight:700;line-height:1.1" id="mTot"></div>
     <div class="grid g4" id="coins" style="margin-top:8px"></div>
   </div>
 </section>
@@ -299,13 +299,13 @@ details.full[open] summary::after{content:"▴"}
     <div id="gloss" style="margin-top:8px"></div>
   </div>
   <div class="card" data-sub="mesa"><h2>Tamanho do texto</h2><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center"><button data-fz="-1" style="flex:1" aria-label="Diminuir texto">A−</button><span id="fzTxt" class="mut" style="flex:1;text-align:center">100%</span><button data-fz="1" style="flex:1" aria-label="Aumentar texto">A+</button></div><button class="w" data-fz="0" style="margin-top:6px">Tamanho normal</button><p class="hint">Só muda neste aparelho.</p></div>
-  <div class="card" data-sub="mesa"><h2>Registro de erros</h2><p class="hint" style="margin:0 0 8px">Guarda neste aparelho os erros do app e as falhas de conexão. Se algo der errado, toque em Enviar registro e mande para quem cuida do app.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-elog="ver" style="flex:1">Ver registro</button><button class="acc" data-elog="enviar" style="flex:1">Enviar registro</button><button data-elog="limpar" style="flex:none">Limpar</button></div><div id="errList" hidden style="margin-top:8px;max-height:320px;overflow:auto"></div></div>
+  <div class="card" data-sub="mesa"><h2>Registro de erros</h2><p class="hint" style="margin:0 0 8px">Erros e quedas de conexão deste aparelho. Se algo travar, toque em Enviar registro.</p><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-elog="ver" style="flex:1">Ver registro</button><button class="acc" data-elog="enviar" style="flex:1">Enviar registro</button><button data-elog="limpar" style="flex:none">Limpar</button></div><div id="errList" hidden style="margin-top:8px;max-height:320px;overflow:auto"></div></div>
   <div class="card" data-sub="mesa">
     <h2>Mesa online</h2>
     <p id="netSt" style="margin:0 0 8px"></p>
     <div id="netAuth" hidden></div>
-    <div id="netTest" hidden style="margin:0 0 10px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px"><b>Mesa de teste</b><p class="mut" style="margin:4px 0 8px">Aqui você mexe numa cópia da ficha. Sua ficha de verdade não muda.</p><button class="acc w" id="netBack">Voltar para a ficha de verdade</button></div>
-    <p class="mut" style="margin:0 0 8px">Com a mesa ligada, o mestre vê seus PV e condições na hora, pode mandar dano, cura, XP e itens, e avisa quando é a sua vez. O jeito fácil é abrir o link que o mestre mandar.</p>
+    <div id="netTest" hidden style="margin:0 0 10px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px"><b>Mesa de teste</b><p class="mut" style="margin:4px 0 8px">Isto é uma cópia. A ficha de verdade não muda.</p><button class="acc w" id="netBack">Voltar para a ficha de verdade</button></div>
+    <p class="mut" style="margin:0 0 8px">Ligada à mesa, a ficha recebe dano, cura, XP e itens do mestre e avisa quando é sua vez. Para conectar, abra o link que o mestre mandou.</p>
     <input id="netDb" class="w" placeholder="Endereço do banco (https://…firebaseio.com)" autocomplete="off">
     <input id="netSala" class="w" placeholder="Código da mesa" style="margin-top:8px" autocomplete="off">
     <button class="acc w" id="netGo" style="margin-top:8px">Conectar</button>
@@ -314,7 +314,7 @@ details.full[open] summary::after{content:"▴"}
   </div>
   <div class="card" data-sub="backup">
     <h2>Backup da ficha</h2>
-    <p class="mut" style="margin:0 0 8px">A ficha fica guardada só neste aparelho. Para passar para outro (celular, notebook), envie o arquivo e abra ele lá.</p>
+    <p class="mut" style="margin:0 0 8px">Sem mesa, a ficha fica só neste aparelho. Para levar para outro, envie o arquivo e abra lá.</p>
     <button class="acc w" id="bkFile">Enviar ficha como arquivo</button>
     <button class="w" id="bkOpen" style="margin-top:8px">Abrir arquivo da ficha…</button>
     <input type="file" id="bkFileIn" accept=".json,application/json,text/plain" hidden>
@@ -350,6 +350,46 @@ nav button.on{color:var(--acc);font-weight:700}
 .spell .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .spell h3{font-size:18px;margin:0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:11;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:90vw;text-align:center}
+
+/* SKIN>>
+
+/* visual de ficha de papel: faixas de título, campos com legenda embaixo, pouca borda arredondada */
+:root{--hf:Lexend,system-ui,sans-serif;--bf:Lexend,system-ui,sans-serif;--bfs:18px;--band:color-mix(in srgb,var(--acc) 30%,var(--bg));--field:color-mix(in srgb,var(--bg) 65%,var(--card));--r:3px}
+body{font-family:var(--bf);font-size:var(--bfs);font-variant-numeric:lining-nums tabular-nums}
+.hint{font-size:14.5px}.mut{font-size:15px}.it2 .l small,.ref small{font-size:14px}
+h1,h2,h3{font-family:var(--hf);font-weight:700}
+button{border-radius:5px}
+input,select,textarea{border-radius:4px}
+header{background:var(--card);border-bottom:3px solid var(--acc)}
+header img{border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+header h1{font-size:27px;letter-spacing:.01em;line-height:1.05}
+.hp b{font-family:var(--hf);font-size:34px;font-weight:600}
+.card{background:var(--card);border:0;border-radius:0;padding:0 14px 12px;margin:0 -14px 18px}
+@media(min-width:620px){.card{margin:0 0 18px;border-radius:var(--r)}}
+.card>:first-child{margin-top:12px}
+.card>h2:first-child,.card>.row.sb:first-child:has(>h2){background:var(--band);margin:0 -14px 12px;padding:7px 14px 6px;min-height:42px;border-radius:0}
+@media(min-width:620px){.card>h2:first-child,.card>.row.sb:first-child:has(>h2){border-radius:var(--r) var(--r) 0 0}}
+.card>h2:first-child,.card>.row.sb:first-child>h2{font-size:22px;line-height:1.25}
+.card>.row.sb:first-child>h2{margin:0}
+.card>.row.sb:first-child .chev{color:var(--ink);opacity:.8}
+.card h3{font-size:19px;border-bottom:1px solid var(--line);padding-bottom:2px}
+.stat{background:var(--field);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column-reverse;justify-content:center;gap:2px;padding:6px 4px 5px}
+.stat .v{font-family:var(--hf);font-size:29px;font-weight:600}
+.stat .k{font-size:12.5px;border-top:1px solid var(--line);padding-top:2px;margin:0 8px}
+.lvl,.stp b{font-family:var(--hf)}
+.subnav{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}
+.subnav button{border-radius:0;border-bottom:3px solid transparent;min-height:44px}
+.subnav button.on{background:none;color:var(--ink);border-bottom-color:var(--acc)}
+.it2,.list>button{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:10px 2px}
+.pill{border-radius:2px;background:var(--band);color:var(--ink)}
+.chip{border-radius:3px}
+.hpbar,.bar{border-radius:0;height:8px}
+.spell{border-radius:var(--r)}
+nav button.on{box-shadow:inset 0 3px 0 var(--acc)}
+.sheet>div{border-radius:8px 8px 0 0}
+.sheet h2{font-size:27px}
+#toast{border-radius:4px}
+/* <<SKIN */
 </style>
 <nav id="nav">
   <button data-t="mesa"><svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8v8M8 12h8"/></svg>Mesa</button>
@@ -411,10 +451,10 @@ window.AUTH=(()=>{
       const adm=x=>A.admin&&!x.ok&&x.why==="dona"?{ok:true,adm:true}:x;
       return J("/acesso/donos/"+o.app).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>d===uid?{ok:true}:d?fail("dona"):J("/acesso/donos/"+o.app,"PUT",uid).then(r=>r.ok?{ok:true}:fail("dona"))).then(adm)}).catch(()=>fail("rede"))};
   /* textos e botões */
-  A.why={login:"Falta entrar com a conta Google.",espera:"Entrando…",fechada:"Esta conta não conseguiu entrar: o mestre fechou a entrada de novos jogadores ou tirou esta conta da mesa. Fale com ele.",dona:"Esta ficha está ligada a outra conta Google. Entre com a conta certa ou peça ao mestre para liberar a ficha.",outra:"Esta mesa pertence a outra conta Google. Entre com a conta do mestre.",rede:"Sem conexão com a mesa. Tentando de novo quando a internet voltar."};
+  A.why={login:"Entre com a conta Google para conectar.",espera:"Entrando…",fechada:"A mesa está fechada para esta conta. Fale com o mestre.",dona:"Esta ficha é de outra conta Google. Troque de conta ou peça ao mestre para liberar.",outra:"Esta mesa é de outra conta Google.",rede:"Sem conexão com a mesa. Tentando de novo."};
   A.box=(st,local)=>{if(!A.on)return A.failed?`<p class="mut" style="margin:0 0 8px;font-size:14px">Sem internet para carregar o login. ${local}</p>`:"";
     return A.user?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><span style="flex:1;min-width:160px">Conta Google: <b>${String(A.name()).replace(/[&<>"]/g,"")}</b>${A.admin?' <span class="pc">admin</span>':""}</span><button class="mini" data-auth="out">Sair</button></div>${st&&st!=="espera"&&A.why[st]?`<p style="margin:0 0 8px;color:var(--bad)">${A.why[st]}</p>`:""}`
-      :`<p style="margin:0 0 8px">Para usar a mesa, entre com sua conta Google. ${local}</p><button class="acc w" data-auth="in" style="margin-bottom:8px">Entrar com Google</button>`};
+      :`<p style="margin:0 0 8px">Entre com a conta Google para usar a mesa. ${local}</p><button class="acc w" data-auth="in" style="margin-bottom:8px">Entrar com Google</button>`};
   document.addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(!b)return;e.stopPropagation();if(b.dataset.auth==="in")A.login();else if(b.dataset.auth==="out"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Toque de novo";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Sair"}},2500);return}A.logout()}},true);
   return A})();
 /* <<AUTH */
@@ -1407,7 +1447,7 @@ function netStart0(){NET.es.forEach(e=>e.close());NET.es=[];NET.combat=null;if(!
   netSSE("/inbox/"+APPID,(d,p,x)=>{if(p==="/"){if(d&&typeof d==="object")Object.entries(d).forEach(([k,c])=>netApply(k,c))}else{const k=p.split("/").filter(Boolean)[0];if(x)netApply(k,x)}});
   netSSE("/gm/combat",d=>netCombat(d));syFirst=true;netSSE("/sheets/"+APPID,d=>sheetIn(d));setTimeout(()=>{if(syFirst)netPush()},3000)}
 function syncUI(){const el=$("netSync");if(!el)return;el.textContent=netOn()?"Sua ficha fica guardada na mesa. Abra o link da mesa em outro aparelho (celular, notebook) e a ficha aparece igual nos dois.":"";let a=null;try{a=JSON.parse(localStorage.getItem(SKEY+":antes")||"null")}catch(_){}const b=$("netRec");if(b){b.hidden=!a;if(a&&!b.dataset.arm)b.textContent=`Recuperar a ficha ${a.from==="outro"?"do outro aparelho":"deste aparelho"} que foi substituída`}}
-function netStatus(){if(SANDBOX){const el=$("netSt");if(el)el.innerHTML="<b>Cópia de teste do chat.</b> Esta versão nunca conecta a uma mesa: nada do que você faz aqui chega na mesa de verdade.";["netDb","netSala","netGo","netOff","netSync","netAuth"].forEach(i=>{const x=$(i);if(x)x.hidden=true});return}syncUI();const tb=$("netTest");if(tb)tb.hidden=!NET.cfg.test;const nd=$("netDot");if(nd)nd.textContent=NET.cfg.test?"● teste":"●";const ab=$("netAuth");if(ab){const h=cfgOn()&&AUTH.need(NET.cfg.db)||AUTH.user?AUTH.box(AUTHST,"Sem entrar, a ficha funciona só neste aparelho."):"";ab.innerHTML=h;ab.hidden=!h}const el=$("netSt");if(el)el.innerHTML=cfgOn()&&AUTHST&&AUTHST!=="ok"?esc(AUTH.why[AUTHST]||"Desconectado."):!netOn()?"Desconectado.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.lastErr||"Conectando…")}`;
+function netStatus(){if(SANDBOX){const el=$("netSt");if(el)el.innerHTML="<b>Cópia de teste do chat.</b> Esta versão nunca conecta a uma mesa: nada do que você faz aqui chega na mesa de verdade.";["netDb","netSala","netGo","netOff","netSync","netAuth"].forEach(i=>{const x=$(i);if(x)x.hidden=true});return}syncUI();const tb=$("netTest");if(tb)tb.hidden=!NET.cfg.test;const nd=$("netDot");if(nd)nd.textContent=NET.cfg.test?"● teste":"●";const ab=$("netAuth");if(ab){const h=cfgOn()&&AUTH.need(NET.cfg.db)||AUTH.user?AUTH.box(AUTHST,"Sem conta, a ficha fica só neste aparelho."):"";ab.innerHTML=h;ab.hidden=!h}const el=$("netSt");if(el)el.innerHTML=cfgOn()&&AUTHST&&AUTHST!=="ok"?esc(AUTH.why[AUTHST]||"Desconectado."):!netOn()?"Desconectado.":NET.ok?`<span style="color:var(--good)">● Conectado</span> à mesa <b>${esc(NET.cfg.sala)}</b>.`:`<span style="color:var(--bad)">●</span> ${esc(NET.lastErr||"Conectando…")}`;
   const d=$("netDot");if(d){d.hidden=!cfgOn();d.style.color=netOn()&&NET.ok?"var(--good)":"var(--bad)"}}
 const netMine=()=>!NET.combat||NET.combat.cur===APPID;
 const netDelayed=()=>!!(NET.combat&&(NET.combat.delayed||[]).some(o=>o.id===APPID));
@@ -1511,7 +1551,7 @@ function renderTurn(){ensureTurn();const t=S.turn;
     <div class="row" style="margin-top:10px"><button data-tt="undo" ${t.hist.length?"":"disabled"} style="flex:1">Desfazer</button><button class="acc" data-o="endturn" style="flex:2" ${netMine()?"":"disabled"}>Passar o turno</button></div>
     ${canAct()?`<p style="color:var(--bad);margin:10px 0 0">${canAct()} (veja as condições na Mesa).</p>`:""}${c("morrendo")?`<button class="w" data-o="hp" style="margin-top:8px">Teste de recuperação (CD ${10+c("morrendo")})</button>`:""}
     ${(c("lento")||c("atordoado")||c("acelerado"))?`<p class="hint">${c("acelerado")?"Acelerado: +1 ação. ":""}${c("lento")?`Lento ${c("lento")}: −${c("lento")} ação. `:""}${c("atordoado")?`Atordoado ${c("atordoado")} ainda.`:""}</p>`:""}`
-    :netOn()?`<p style="margin:0 0 10px">Fora de combate. Quando o mestre começar, seu turno aparece aqui sozinho. Sua iniciativa: Percepção ${sign(init())}.</p><div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:6px"><input id="iniIn" type="number" inputmode="numeric" placeholder="Iniciativa que você tirou" value="${esc(NET.iniDraft??"")}" style="flex:1"><button class="acc" data-tt="ini" style="flex:none">Enviar ao mestre</button></div>${NET.ini?`<p class="hint" style="margin:0 0 10px">Enviada: <b>${NET.ini.v}</b> ✓</p>`:`<p class="hint" style="margin:0 0 10px">Role 1d20 ${sign(init())} e mande o resultado. Aparece direto na tela do mestre.</p>`}<button class="w" data-tt="start">Começar sem o mestre</button>`:`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`);
+    :netOn()?`<p style="margin:0 0 10px">Fora de combate. Quando o mestre começar, seu turno aparece aqui sozinho. Sua iniciativa: Percepção ${sign(init())}.</p><div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:6px"><input id="iniIn" type="number" inputmode="numeric" placeholder="Iniciativa que você tirou" value="${esc(NET.iniDraft??"")}" style="flex:1"><button class="acc" data-tt="ini" style="flex:none">Enviar ao mestre</button></div>${NET.ini?`<p class="hint" style="margin:0 0 10px">Enviada: <b>${NET.ini.v}</b> ✓</p>`:`<p class="hint" style="margin:0 0 10px">Role 1d20 ${sign(init())} e mande o resultado para o mestre.</p>`}<button class="w" data-tt="start">Começar sem o mestre</button>`:`<p style="margin:0 0 10px">Fora de combate. Comece quando rolarem iniciativa (Percepção ${sign(init())}).</p><button class="acc w" data-tt="start">Começar combate</button>`);
   $("tFxCard").hidden=!S.fx.length;
   $("tFx").innerHTML=S.fx.map(f=>row("fx:"+f.id,`<b>${esc(f.n)}</b><small>${f.sus?(f.sust?"sustentada neste turno":"sustente ou acaba no fim do turno"):f.kind==="shield"?"até o início do seu próximo turno":""}</small>`,f.r>10?"~"+Math.ceil(f.r/10)+" min":f.r+(f.r===1?" rodada":" rodadas"))).join("");
   $("tG").innerHTML=TG.map(g=>`<button data-tg="${g}" class="${S.tg===g?"acc":""}">${g}</button>`).join("");
@@ -1654,7 +1694,7 @@ function showTerm(i){const g=GL[i];$("tsheetIn").innerHTML=`<h2>${esc(g[0])}</h2
 
 function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
   switch(kind){
-  case"hp":return{t:"Pontos de vida",b:`<div style="text-align:center;margin:6px 0"><span style="font-family:Lexend,sans-serif;font-size:52px;font-weight:700">${S.hp}</span><span class="mut"> / ${hpMax()} · temp. ${S.tmp}</span></div>
+  case"hp":return{t:"Pontos de vida",b:`<div style="text-align:center;margin:6px 0"><span style="font-family:var(--hf);font-size:52px;font-weight:700">${S.hp}</span><span class="mut"> / ${hpMax()} · temp. ${S.tmp}</span></div>
     <div class="row" style="justify-content:center"><button class="big" data-a="hp:-5">−5</button><button class="big" data-a="hp:-1">−1</button><button class="big" data-a="hp:1">+1</button><button class="big" data-a="hp:5">+5</button></div>
     <div class="row" style="margin-top:10px;justify-content:center"><input id="hpIn" type="number" inputmode="numeric" placeholder="valor" style="width:96px"><button data-a="hpx:dmg">Dano</button><button data-a="hpx:heal">Cura</button><button data-a="hpx:tmp">Temporário</button></div>
     <p class="hint" style="text-align:center">Dano tira primeiro dos PV temporários. Chegar a 0 aplica morrendo ${1+c("ferido")} sozinho (+1 se foi crítico: ajuste nas condições).</p>${c("morrendo")||S.hp===0?`<div class="rk">Morte e ferimentos</div><p>Morrendo <b>${c("morrendo")}</b> · ferido <b>${c("ferido")}</b> · morre em <b>${deathAt()}</b></p>${c("morrendo")?`<p class="hint">Teste de recuperação no início do turno: teste puro CD ${10+c("morrendo")}.</p><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button data-a="rc:-2">Sucesso crítico (−2)</button><button data-a="rc:-1">Sucesso (−1)</button><button data-a="rc:1">Falha (+1)</button><button data-a="rc:2">Falha crítica (+2)</button></div>${S.hero?`<button class="w acc" data-a="heroic" style="margin-top:8px">Gastar todos os Pontos de Heroísmo (${S.hero}): escapar da morte</button>`:""}`:""}${DRAFT.msg?`<p style="color:var(--acc)">${esc(DRAFT.msg)}</p>`:""}`:""}`};
@@ -1682,7 +1722,7 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     let L3=FCAT.map((f,i)=>[f,i]).filter(([f])=>q?(f[1]+" "+f[4]).toLowerCase().includes(q):f[0]===tp);
     if(now)L3=L3.filter(([f])=>f[2]<=L()&&reqOk(f[3])!==false&&!(f[3]&&!/:/.test(f[3])&&!have.has(f[3].toLowerCase())));
     L3.sort((a,b)=>a[0][2]-b[0][2]||a[0][1].localeCompare(b[0][1]));const sel=DRAFT.fsel!=null?FCAT[DRAFT.fsel]:null,tn=t=>t==="Classe"?CL:t;
-    return{t:"Escolher talento",info:1,label:"Salvar",done:"Talentos salvos.",save(){},b:`${sel?`<div style="margin:0 0 12px;padding:12px;border:1px solid var(--acc);border-radius:12px"><b style="font-size:18px">${esc(sel[1])}</b><p class="mut" style="margin:2px 0 6px">${esc(tn(sel[0]))} · nível ${sel[2]}${sel[3]?" · requer "+esc(reqTxt(sel[3])):""}</p><p style="margin:0 0 8px;font-size:16px">${gl(sel[4])}</p>${have.has(sel[1].toLowerCase())?`<p class="mut" style="margin:0">Você já tem.</p>`:`<button class="acc w" data-a="ftake:${DRAFT.fsel}">Pegar este talento</button>${room(sel[0])>0?"":`<p class="hint" style="color:var(--bad)">Não sobra vaga de talento ${esc(tn(sel[0]).toLowerCase())} no seu nível. Confira com o mestre.</p>`}`}</div>`:""}<div class="row" style="gap:6px">${T.map(([k,l])=>`<button class="mini${tp===k&&!q?" acc":""}" data-a="ftp:${k}">${esc(l)}</button>`).join("")}</div><input id="fq" class="w" style="margin-top:8px" placeholder="Buscar talento" value="${esc(DRAFT.fq||"")}"><button class="w tog${now?" on":""}" data-a="fnowt" style="margin:8px 0">${now?"Mostrando só o que dá pra pegar agora":"Mostrando todos"}</button>${L3.map(([f,i])=>`<button class="it2${DRAFT.fsel===i?" cur":""}" data-a="fsel:${i}"><span class="l"><b>${esc(f[1])}</b><small>nível ${f[2]}${f[3]?" · "+esc(reqTxt(f[3])):""}</small></span><span class="r">${have.has(f[1].toLowerCase())?"já tem":"›"}</span></button>`).join("")||`<p class="mut">Nada aqui${now?" para o seu nível agora":""}.</p>`}<p class="hint">Lista dos talentos mais usados, resumidos. Confira o texto completo no livro ou com o mestre.</p>`}}
+    return{t:"Escolher talento",info:1,label:"Salvar",done:"Talentos salvos.",save(){},b:`${sel?`<div style="margin:0 0 12px;padding:12px;border:1px solid var(--acc);border-radius:12px"><b style="font-size:18px">${esc(sel[1])}</b><p class="mut" style="margin:2px 0 6px">${esc(tn(sel[0]))} · nível ${sel[2]}${sel[3]?" · requer "+esc(reqTxt(sel[3])):""}</p><p style="margin:0 0 8px;font-size:16px">${gl(sel[4])}</p>${have.has(sel[1].toLowerCase())?`<p class="mut" style="margin:0">Você já tem.</p>`:`<button class="acc w" data-a="ftake:${DRAFT.fsel}">Pegar este talento</button>${room(sel[0])>0?"":`<p class="hint" style="color:var(--bad)">Não sobra vaga de talento ${esc(tn(sel[0]).toLowerCase())} no seu nível. Confira com o mestre.</p>`}`}</div>`:""}<div class="row" style="gap:6px">${T.map(([k,l])=>`<button class="mini${tp===k&&!q?" acc":""}" data-a="ftp:${k}">${esc(l)}</button>`).join("")}</div><input id="fq" class="w" style="margin-top:8px" placeholder="Buscar talento" value="${esc(DRAFT.fq||"")}"><button class="w tog${now?" on":""}" data-a="fnowt" style="margin:8px 0">${now?"Mostrando só o que dá pra pegar agora":"Mostrando todos"}</button>${L3.map(([f,i])=>`<button class="it2${DRAFT.fsel===i?" cur":""}" data-a="fsel:${i}"><span class="l"><b>${esc(f[1])}</b><small>nível ${f[2]}${f[3]?" · "+esc(reqTxt(f[3])):""}</small></span><span class="r">${have.has(f[1].toLowerCase())?"já tem":"›"}</span></button>`).join("")||`<p class="mut">Nada aqui${now?" para o seu nível agora":""}.</p>`}<p class="hint">Talentos mais comuns, resumidos. O texto completo está no livro.</p>`}}
   case"armor":{const a0=curArm(),gl={leve:"Leves",média:"Médias",pesada:"Pesadas"},sk=DRAFT.asel,sa=sk&&CARM[sk];let top="";
     if(sa){const o=S.armor;S.armor=sk;const acW=AC(),spW=speed(),un=!armRank(sa),ok=armMeets(sa);S.armor=o;const acN=AC();
       top=`<div style="margin:0 0 12px;padding:12px;border:1px solid var(--acc);border-radius:12px"><b style="font-size:20px">${esc(sa.n)}</b><p class="mut" style="margin:2px 0 6px">${sa.c==="leve"?"Leve":sa.c==="média"?"Média":"Pesada"} · Volume ${wVol(sa.b)} · ${coin(sa.p)}</p><p style="font-size:16px;margin:0 0 8px">${esc(ADS[sk]||"")}</p>
@@ -1708,7 +1748,7 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
       <p class="hint" style="margin:4px 0 8px">Erguer um Escudo custa ◆ e dura até o início do seu próximo turno. Bloqueio com Escudo precisa do talento Bloqueio com Escudo.${hasFeat("shield block")?" Você tem o talento.":" Você ainda não tem o talento."}</p>
       ${S.shld===sk?`<p class="mut" style="margin:8px 0 0">Você está usando este.</p>`:`<label class="erow"><span>Pôr no inventário</span><input type="checkbox" id="sInv" ${DRAFT.sInv===false?"":"checked"} style="width:24px;height:24px"></label><label class="erow"><span>Pagar do dinheiro</span><input type="checkbox" id="sPay" ${DRAFT.sPay?"checked":""} style="width:24px;height:24px"></label><button class="acc w" data-a="shq:${sk}" style="margin-top:8px">Usar este escudo</button>`}</div>`}
     const cur=s0?`<div class="rk">Seu escudo</div><div class="erow"><span><b>${esc(s0.n)}</b><div class="mut">PV ${+S.shHP||0}/${s0.hp} · quebra com ${s0.bt} ou menos${!S.shHP?" · destruído":shBroken()?" · quebrado":""}</div></span></div><label class="mut" style="display:block">PV atuais do escudo (depois de consertar)<input id="shHPin" type="number" inputmode="numeric" min="0" max="${s0.hp}" class="w" value="${+S.shHP||0}"></label><button class="w" data-a="shfix" style="margin:6px 0 4px">Consertar tudo (${s0.hp} PV)</button><p class="hint" style="margin:0 0 8px">Consertar usa a perícia Ofício (Reparar), 10 minutos.</p>`:"";
-    return{t:"Escudo",b:top+cur+`<button class="w tog${!s0?" on":""}" data-a="shq:" style="margin-bottom:8px">Sem escudo</button><div class="rk">Escudos</div>`+Object.entries(CSHD).map(([k,x])=>`<button class="it2${S.shld===k||sk===k?" cur":""}" data-a="ssel:${k}"><span class="l"><b>${esc(x.n)} · +${x.ac} CA</b><small>dureza ${x.h} · PV ${x.hp} · Volume ${wVol(x.b)}${x.spd?` · −${String(x.spd).replace(".",",")} m`:""} · ${coin(x.p)}</small></span><span class="r">${S.shld===k?"✓":"›"}</span></button>`).join("")+`<p class="hint">Toque num escudo para ver os detalhes. O escudo ocupa uma mão: com arma de duas mãos não dá para usar os dois ao mesmo tempo.</p>`,
+    return{t:"Escudo",b:top+cur+`<button class="w tog${!s0?" on":""}" data-a="shq:" style="margin-bottom:8px">Sem escudo</button><div class="rk">Escudos</div>`+Object.entries(CSHD).map(([k,x])=>`<button class="it2${S.shld===k||sk===k?" cur":""}" data-a="ssel:${k}"><span class="l"><b>${esc(x.n)} · +${x.ac} CA</b><small>dureza ${x.h} · PV ${x.hp} · Volume ${wVol(x.b)}${x.spd?` · −${String(x.spd).replace(".",",")} m`:""} · ${coin(x.p)}</small></span><span class="r">${S.shld===k?"✓":"›"}</span></button>`).join("")+`<p class="hint">Escudo ocupa uma mão: não combina com arma de duas mãos.</p>`,
     save(){const s=curSh();if(s&&$("shHPin"))S.shHP=Math.max(0,Math.min(s.hp,+$("shHPin").value||0))}}}
   case"weapon":return{t:"Arma equipada",b:Object.entries(allW()).map(([k,w])=>`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:8px"><button class="w tog${curW()===w?" on":""}" data-a="wpn:${k}" style="flex:1;text-align:left">${esc(w.n)} · ${w.dmg} ${esc(w.t)}</button>${S.wpns&&S.wpns[k]?`<button data-a="wdel:${k}" aria-label="Tirar ${esc(w.n)}" style="flex:none">×</button>`:""}</div>`).join("")+(()=>{const r=wRu(curW()),o=(id,l,v,opts)=>`<label class="mut" style="display:block;margin-top:6px;font-size:14px">${l}<select id="${id}" class="w">${opts.map((t,i)=>`<option value="${i}" ${i===v?"selected":""}>${t}</option>`).join("")}</select></label>`;return`<div class="rk">Runas de ${esc(curW().n)}</div>`+o("rP","Potência (+ no ataque)",r.p,["Nenhuma","+1","+2","+3"])+o("rS","Impactante (mais dados de dano)",r.s,["Nenhuma","Impactante (2 dados)","Impactante maior (3 dados)","Impactante superior (4 dados)"])+`<p class="hint">Ataque agora: ${sign(watk(curW()))} · dano ${wdmg(curW())}.</p>`})()+`<button class="w" data-o="wcat" style="margin:4px 0 8px">+ Arma da lista…</button>`+``};
   case"innring":return{t:"Anel \"Sempre na Escuridão\"",info:1,b:`<p style="font-size:16px">Enquanto usa o anel, você tem <b>visão no escuro</b>: enxerga na escuridão total como se fosse penumbra, em preto e branco.</p><p>O anel também permite criar escuridão 1 vez por dia e dá +2 em Furtividade, conforme a descrição do mestre.</p><p class="mut">Item da campanha: confira os detalhes com o mestre.</p>`};
@@ -1770,7 +1810,7 @@ function ED(k){const [kind,arg]=[k.split(":")[0],k.slice(k.indexOf(":")+1)];
     return{t:kind==="item"?"Editar item":"Novo item",label:kind==="item"?"Salvar":"Adicionar item",b:catH+`${useH}<input id="eN" class="w" value="${esc(it.n)}" placeholder="Nome do item"><div class="grid" style="margin-top:8px"><label class="mut">Quantidade<input id="eQ" type="number" inputmode="numeric" value="${it.q}" class="w"></label><label class="mut">Volume<select id="eB" class="w">${(()=>{const o=[[0,"Desprezível (—)"],[.1,"Leve (L)"],[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]],b=+it.b||0;if(!o.some(x=>x[0]===b))o.push([b,String(b).replace(".",",")]);return o.map(([v,l])=>`<option value="${v}" ${v===b?"selected":""}>${l}</option>`).join("")})()}</select></label><label class="mut">Onde<input id="eL" list="locs" value="${esc(it.l)}" class="w"></label></div><datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist><input id="eD" class="w" style="margin-top:8px" value="${esc(it.d)}" placeholder="Nota (opcional)">${kind==="item"?`<button class="w" data-a="idel" style="margin-top:10px;color:var(--bad)">${DRAFT.del?"Será apagado ao salvar (toque para desfazer)":"Apagar item"}</button>`:""}`,
       save(){const n=$("eN").value.trim();if(!n){$("edErr").textContent="Dê um nome.";return false}const v={n,q:Math.max(0,+$("eQ").value||0),b:+$("eB").value,l:$("eL").value.trim()||"Mochila",d:$("eD").value.trim()};if(pk&&$("ePay")&&$("ePay").checked&&!payCp(pk[2]*v.q)){$("edErr").textContent="Dinheiro insuficiente.";return false}
         if(kind==="newitem")S.inv.push({id:uid(),...v});else if(DRAFT.del)S.inv=S.inv.filter(i=>i.id!==arg);else Object.assign(it,v)}}}
-  case"money":{const m=S.money,tot=m.pp*10+m.gp+m.sp/10+m.cp/100;return{t:"Dinheiro",b:`<div style="font-family:Lexend,sans-serif;font-size:36px;font-weight:700">${tot.toLocaleString("pt-BR",{maximumFractionDigits:2})} PO</div>
+  case"money":{const m=S.money,tot=m.pp*10+m.gp+m.sp/10+m.cp/100;return{t:"Dinheiro",b:`<div style="font-family:var(--hf);font-size:36px;font-weight:700">${tot.toLocaleString("pt-BR",{maximumFractionDigits:2})} PO</div>
     <div class="row" style="margin-top:8px"><input id="mIn" type="number" inputmode="decimal" placeholder="valor em PO" style="width:130px"><button data-a="mon:1">Ganhar</button><button data-a="mon:-1">Gastar</button></div>
     <div class="rk">Corrigir moedas</div><div class="grid g4">${[["pp","Platina"],["gp","Ouro"],["sp","Prata"],["cp","Cobre"]].map(([k,l])=>`<label class="mut" style="text-align:center">${l}<input data-mc="${k}" type="number" inputmode="numeric" value="${m[k]}" class="w" style="text-align:center;font-weight:700"></label>`).join("")}</div>`}}
   case"note":{const isNew=arg==="new";const n=isNew?{title:"",body:""}:S.notes.find(x=>x.id===arg);if(!n)return null;return{t:isNew?"Nova anotação":"Anotação",label:isNew?"Criar anotação":"Salvar",b:`<input id="ntT" class="w" value="${esc(n.title)}" placeholder="Título" style="font-weight:700"><textarea id="ntB" rows="12" class="w" style="margin-top:8px" placeholder="Escreva aqui">${esc(n.body)}</textarea>${isNew?"":`<button class="w" data-a="ndel" style="margin-top:10px;color:var(--bad)">${DRAFT.del?"Será apagada ao salvar (toque para desfazer)":"Apagar anotação"}</button>`}`,
@@ -1822,7 +1862,7 @@ function act0(a){const p=a.split(":");const v=+p[p.length-1];
 /* ====== telas ====== */
 function render(){
   const mx=hpMax();S.hp=Math.min(S.hp,mx);
-  $("sub").textContent=`Bárbaro vampiro · nível ${L()}`;$("wait").hidden=!!S.real;$("hpTop").textContent=S.hp;$("hpTopMax").textContent=` / ${mx} PV`;
+  $("sub").textContent=`Bárbaro vampiro, nível ${L()}`;$("wait").hidden=!!S.real;$("hpTop").textContent=S.hp;$("hpTopMax").textContent=` / ${mx} PV`;
   const ws=checks(),ne=ws.filter(x=>x[0]==="erro").length;
   /* mesa */
   $("mHp").textContent=S.hp;$("mHpMax").textContent=`/ ${mx}`;$("mTmp").hidden=!S.tmp;$("mTmp").textContent=`+${S.tmp} temp.`;
@@ -1836,7 +1876,7 @@ function render(){
   {let t=0,f=0;for(let r=1;r<=10;r++){const n=slotsAt(r,L());t+=n;f+=n-(S.spent[r]||0)}
   $("mRes").innerHTML=row("rage",`<b>Fúria</b><small>${S.rage?`+2 de dano corpo a corpo, −1 na CA`:(S.fx||[]).some(f=>f.kind==="ragecd")?"pode entrar, mas sem PV temporários por enquanto":"toque para entrar em Fúria"}</small>`,S.rage?"Ativa":"–")+row("hero",`<b>Pontos de Heroísmo</b><small>rerrolar ou escapar da morte</small>`,(S.hero??1)+" / 3")}
   {const w=curW(),atk=watk(w),m=wAg(w)?[0,4,8]:[0,5,10];
-   $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:Lexend,sans-serif;font-size:22px">${w.n}</b><span class="pill">${w.hands||(w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão")}</span></div>
+   $("mWpn").innerHTML=`<div class="row sb" style="flex-wrap:nowrap"><b style="font-family:var(--hf);font-size:22px">${w.n}</b><span class="pill">${w.hands||(w.h===2?"2 mãos":w.d2?"1 ou 2 mãos":"1 mão")}</span></div>
    <div class="ref"><span>Golpe ◆<small>1º / 2º / 3º ataque</small></span><b>${m.map(x=>sign(atk-x)).join(" / ")}</b></div>
    <div class="ref"><span>Dano</span><b>${wdmg(w)} ${w.t}${w.d2||w.dmg2?` (2 mãos: ${wdmg(Object.assign({},w,{dmg:w.d2||w.dmg2}))})`:""}</b></div>${w.c==="m"&&!martRank()?`<p class="mut" style="margin:4px 0 0;font-size:13px;color:var(--bad)">Sem treino em armas marciais: o ataque não soma o nível.</p>`:""}
    <div class="trt" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${wChips(w)}</div>
@@ -1864,7 +1904,7 @@ function render(){
   $("attrs").innerHTML=Object.entries(S.attr).map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${sign(v)}</div></div>`).join("");
   $("skills").innerHTML=SKL.map(s=>{const r=S.sk[s[0]]||0,lg=(S.skLog||[]).filter(x=>x.s===s[0]).sort((a,b)=>a.to-b.to);const hist=lg.length?lg.map(x=>`${RANKS[x.to].toLowerCase()} no nv ${x.lvl}`).join(", "):"";return row("skill:"+s[0],`<b>${s[0]}</b><small>${RANKS[r]}${hist?` · ${hist}`:r?" · desde o início":""}${s[0]==="Arcanismo"&&r&&hasFeat("assurance")?` · Assurance ${10+prof(r)}`:""}</small>`,sign(skMod(s)))}).join("");
   const pOther=ws.filter(x=>x[0]==="aviso"&&/perícia para distribuir|aumentos de atributo/.test(x[1]));
-  $("pend").innerHTML=pf.map(([t,n])=>`<div class="pend"><span>${n} talento${n>1?"s":""} ${TN[t]} para escolher</span><button class="acc" data-o="newfeat">Adicionar</button></div>`).join("")+pOther.map(x=>`<div class="pend"><span>${esc(x[1])}</span><button data-sub2="perso:${/atributo/.test(x[1])?"resumo":"pericias"}">Ajustar</button></div>`).join("")||`<p class="mut" style="margin:0">Nada pendente. Quando subir de nível, as escolhas aparecem aqui.</p>`;
+  $("pend").innerHTML=pf.map(([t,n])=>`<div class="pend"><span>${n} talento${n>1?"s":""} ${TN[t]} para escolher</span><button class="acc" data-o="newfeat">Adicionar</button></div>`).join("")+pOther.map(x=>`<div class="pend"><span>${esc(x[1])}</span><button data-sub2="perso:${/atributo/.test(x[1])?"resumo":"pericias"}">Ajustar</button></div>`).join("")||`<p class="mut" style="margin:0">Nada pendente.</p>`;
   $("slotsF").innerHTML=Object.entries(expAdj(L())).map(([t,n])=>{const h=S.feats.filter(f=>f.t===t).length;return`<div class="stat"><div class="k">${t==="Classe"?"Classe":t==="Ancestralidade"?"Ancestral.":t}</div><div class="v${h!==n?" mod":""}">${h}/${n}</div></div>`}).join("");
   $("fCount").textContent=S.feats.length;
   $("feats").innerHTML=(S.feats.length?"":`<p class="mut">Nenhum ainda.</p>`)+S.feats.slice().sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n)).map(f=>row("feat:"+f.id,`<b>${esc(f.n)}</b><small>${esc(f.t==="Classe"?"Bárbaro":f.t)} · nível ${f.l}</small>`,"")).join("");
